@@ -166,18 +166,19 @@ class BehaviourTest : ScreenTest() {
         compose.onNodeWithContentDescription("Ready to record.", substring = true).assertIsDisplayed()
     }
 
-    /** Instagram and Messenger, installed: a switch each, under the names
-     *  Settings uses. The state is seeded as a reading would put it - this
-     *  is the fake phone, which has no shell permission for supported() to
-     *  find (see MainViewModel's first state). */
+    /** Instagram and Messenger installed: a switch each, under the names
+     *  Settings uses. The screen is drawn over the state a reading would
+     *  put - as the Settings pictures are - because the fake phone holds
+     *  no shell permission for VoipApps.supported to find, which would
+     *  leave every messenger switch off the screen. */
     @Test fun instagramAndMessengerGetTheirOwnSwitchesWhenInstalled() {
-        val vm = viewModel(Fixtures.ready().copy(
+        val state = Fixtures.ready().copy(
             screen = Screen.MESSENGER_CALLS,
             voipInstalled = com.jemcik.jemrec.calls.VoipApps.KNOWN.filter {
                 it.pkg in setOf("com.instagram.android", "com.facebook.orca")
             },
-        ))
-        showApp(vm)
+        )
+        show { AppScaffold(state, viewModel(state)) }
         compose.waitForIdle()
         compose.onNodeWithText("Instagram").assertExists()
         compose.onNodeWithText("Messenger").assertExists()
