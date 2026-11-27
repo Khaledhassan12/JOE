@@ -94,7 +94,7 @@ cannot. Dependabot proposes their updates, keeping both.
 
 ## Tests
 
-2883 JVM tests, no device needed - 2457 for the app and 426 for the daemon:
+2885 JVM tests, no device needed - 2459 for the app and 426 for the daemon:
 
     ./gradlew test
 

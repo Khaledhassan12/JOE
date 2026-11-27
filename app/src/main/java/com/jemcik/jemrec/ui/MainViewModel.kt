@@ -94,8 +94,15 @@ class MainViewModel @JvmOverloads constructor(
 
     // Whether messenger calls can work here is known at once (a cached
     // permission check): the Settings card must not show their switches'
-    // text for a moment on a phone where they cannot work.
-    private val _state = MutableStateFlow(initial.copy(voipSupported = VoipApps.supported(app)))
+    // text for a moment on a phone where they cannot work. A state a test
+    // seeds keeps its own answer, as asSaved's reads below do: Robolectric
+    // holds no shell permission to ask, and the seeded phone - with the
+    // apps installed - is what the test is about (build of 1.8.1,
+    // 2026-11-27: the Instagram and Messenger switches read "cannot be
+    // recorded").
+    private val _state = MutableStateFlow(
+        if (initial.listUnread) initial.copy(voipSupported = VoipApps.supported(app)) else initial,
+    )
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     init {
