@@ -1911,8 +1911,9 @@ SETUP = [
           "can add one to its call history."),
 
     ("h2", "Messenger calls"),
-    ("p", "**Messenger calls**, in Settings, records WhatsApp, Telegram, Signal "
-          "and Viber calls too, and Google Meet calls and meetings — both sides, "
+    ("p", "**Messenger calls**, in Settings, records WhatsApp, Telegram, Signal, "
+          "Viber, Instagram and Messenger calls too, and Google Meet calls and "
+          "meetings — both sides, "
           "you on the left channel and the other person on the right (up to "
           "JemRec 0.24, the other way round). Each app "
           "has its own switch, and all are off until you turn one on. The ones "
@@ -1947,13 +1948,14 @@ SETUP = [
           "on - the last 60, deleted when you turn it off. JemRec's recorder grants it, so turning "
           "it on needs JemRec ready to record."),
     ("p", "Tested on an Honor with Viber, Telegram and WhatsApp, both directions, "
-          "and with Google Meet: calls both ways and a meeting. Signal takes the "
-          "same path and has not been tested yet."),
+          "and with Google Meet: calls both ways and a meeting. Signal, Instagram "
+          "and Messenger take the same path and have not been measured here."),
 
     ("h2", "The answering machine"),
     ("p", "**Answering machine**, in Settings, answers the phone calls you do not "
           "take, plays a greeting you recorded, and keeps what the caller says as "
-          "a recording. Phone calls only: not WhatsApp, Telegram, Viber or Google Meet calls. It is off until you turn it on, and it needs two things "
+          "a recording. Phone calls only: not WhatsApp, Telegram, Viber, Google Meet, "
+          "Instagram or Messenger calls. It is off until you turn it on, and it needs two things "
           "first: your greeting, and the checks under *Test on this phone*."),
     ("p", "**Your greeting.** Tap **Record**, say it, and tap **Stop** — 30 "
           "seconds at most. JemRec trims the silence at both ends and evens the "
@@ -3386,8 +3388,8 @@ def how_steps() -> str:
 
 WHY = [
     ("both", "Both sides of every call",
-     "Phone calls, and WhatsApp, Telegram, Viber and Google Meet calls on Android "
-     "14 or newer."),
+     "Phone calls, and WhatsApp, Telegram, Viber, Google Meet, Instagram and "
+     "Messenger calls on Android 14 or newer."),
     ("self", "No root, no computer, no second app",
      "The phone pairs with its own Wireless debugging and sets itself up in a "
      "few minutes &mdash; once, if you let JemRec keep the pairing."),
@@ -3455,7 +3457,8 @@ FEATURES = [
      "numbers on their own switch.",
      "whose-calls-to-keep"),
     ("Messenger calls",
-     "WhatsApp, Telegram, Viber, and Google Meet calls and meetings, both "
+     "WhatsApp, Telegram, Viber, Google Meet, Instagram and Messenger calls "
+     "and meetings, both "
      "sides, each switched on separately, with the caller&rsquo;s name from "
      "the app&rsquo;s notification. Android 14+.",
      "messenger-calls"),
@@ -3807,7 +3810,7 @@ INDEX_BODY = f"""
       <span class="eyebrow">Call recorder for Android 12 and newer</span>
       <h1>Both sides of every call. <span>No root.</span></h1>
     </div>
-    <p class="lead">Phone calls, and WhatsApp, Telegram, Viber and Google Meet calls. No
+    <p class="lead">Phone calls, and WhatsApp, Telegram, Viber, Google Meet, Instagram and Messenger calls. No
        computer and no second app &mdash; the phone pairs with its own Wireless
        debugging and sets itself up.</p>
     {STORES}
@@ -3915,7 +3918,7 @@ INDEX_BODY = f"""
             <td class="y" colspan="6"><span aria-hidden="true">&#10003;</span> Android 12 and newer</td></tr>
         <tr><th scope="row">Messenger calls</th>
             <td class="n" colspan="2">Android does not allow it</td>
-            <td class="y" colspan="4"><span aria-hidden="true">&#10003;</span> WhatsApp, Telegram, Viber, Google Meet</td></tr>
+            <td class="y" colspan="4"><span aria-hidden="true">&#10003;</span> WhatsApp, Telegram, Viber, Google Meet, Instagram, Messenger</td></tr>
       </table>
     </div>
     <ul class="table-card devices tested">
@@ -3928,8 +3931,8 @@ INDEX_BODY = f"""
     </ul>
   </div>
   <p class="muted works-note">Google Meet was tested on the Honor: calls both ways
-     and a meeting. Signal takes the same path as the other messengers and has
-     not been tested yet.</p>
+     and a meeting. Signal, Instagram and Messenger take the same path as the
+     other messengers and have not been measured here.</p>
   <div class="note info">
     <p><strong>Six is not a compatibility list.</strong> The one thing nobody
        can promise for a phone they have not held is its audio hardware: some
@@ -4093,11 +4096,12 @@ HOW_BODY = f"""
 
   <h2 id="what-it-does">What it does</h2>
 
-  <h3>WhatsApp, Telegram, Viber and Google Meet calls too</h3>
+  <h3>WhatsApp, Telegram, Viber, Google Meet, Instagram and Messenger calls too</h3>
   <p>Messenger calls and Google Meet, both sides, each app switched on separately &mdash; and
      the caller&rsquo;s name, if you let JemRec read the app&rsquo;s call
-     notification. Tested with WhatsApp, Telegram, Viber and Google Meet; Signal takes the
-     same path and is not tested yet. Android allows this from version 14; on
+     notification. Tested with WhatsApp, Telegram, Viber and Google Meet; Signal,
+     Instagram and Messenger take the same path and have not been measured here.
+     Android allows this from version 14; on
      an older one, Settings says so.</p>
 
   <h3>An answering machine, if you want one</h3>

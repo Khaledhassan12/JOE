@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.core.content.edit
 import com.jemcik.jemrec.Prefs
+import com.jemcik.jemrec.R
 import com.jemcik.jemrec.recordings.DaemonFile
 
 /**
@@ -43,9 +44,17 @@ object VoipApps {
      * prompt, and as VoipCallNotes reads its call notifications, which drop
      * a text naming the app - its tag in file names, and its name in
      * Settings, where two builds of one app can be installed side by side
-     * and have to be told apart.
+     * and have to be told apart. [iconRes] is a supplied brand mark: unlike
+     * the others, read from the installed app, these stay the same in every
+     * look and theme, as a launcher icon does.
      */
-    data class App(val pkg: String, val label: String, val tag: String, val settingsName: String = label)
+    data class App(
+        val pkg: String,
+        val label: String,
+        val tag: String,
+        val settingsName: String = label,
+        val iconRes: Int? = null,
+    )
 
     /**
      * Telegram comes three ways (issue #93): from the Play Store; from
@@ -66,6 +75,8 @@ object VoipApps {
         App("org.thoughtcrime.securesms", "Signal", "signal"),
         App("com.viber.voip", "Viber", "viber"),
         App("com.google.android.apps.tachyon", "Google Meet", "meet"),
+        App("com.instagram.android", "Instagram", "instagram", iconRes = R.drawable.ic_instagram),
+        App("com.facebook.orca", "Messenger", "messenger", iconRes = R.drawable.ic_messenger),
     )
 
     /** For a package not on the list, which should never be recording - but

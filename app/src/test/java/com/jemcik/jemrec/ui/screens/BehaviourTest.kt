@@ -166,6 +166,19 @@ class BehaviourTest : ScreenTest() {
         compose.onNodeWithContentDescription("Ready to record.", substring = true).assertIsDisplayed()
     }
 
+    @Test fun instagramAndMessengerGetTheirOwnSwitchesWhenInstalled() {
+        val vm = viewModel(Fixtures.ready().copy(
+            screen = Screen.MESSENGER_CALLS,
+            voipInstalled = com.jemcik.jemrec.calls.VoipApps.KNOWN.filter {
+                it.pkg in setOf("com.instagram.android", "com.facebook.orca")
+            },
+        ))
+        showApp(vm)
+        compose.waitForIdle()
+        compose.onNodeWithText("Instagram").assertExists()
+        compose.onNodeWithText("Messenger").assertExists()
+    }
+
     /** About, at Settings' foot: the version this is, and a tap that opens
      *  the newest release in the browser - JemRec asks no server itself. */
     @Test fun aboutShowsTheVersionAndOpensTheNewestRelease() {

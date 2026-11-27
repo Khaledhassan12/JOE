@@ -18,7 +18,7 @@ the phone sets itself up.
 [![Android](https://img.shields.io/badge/Android-12%2B%20(API%2031)-3DDC84)](#phones-and-android-versions)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4)](https://developer.android.com/jetpack/compose)
-[![Tests](https://img.shields.io/badge/tests-2883-success)](docs/DEVELOPMENT.md#tests)
+[![Tests](https://img.shields.io/badge/tests-2885-success)](docs/DEVELOPMENT.md#tests)
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/home-dark.png"><img src="docs/screenshots/memo/home.png" width="26%" alt="Memo: the recordings list"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/deck/home-dark.png"><img src="docs/screenshots/deck/home.png" width="26%" alt="Deck: the recordings list"></picture>
@@ -37,8 +37,8 @@ the phone sets itself up.
 
 ## Why JemRec
 
-- **Both sides of every call.** Phone calls, and WhatsApp, Telegram, Viber and
-  Google Meet calls on Android 14 or newer.
+- **Both sides of every call.** Phone calls, and WhatsApp, Telegram, Viber,
+  Google Meet, Instagram and Messenger calls on Android 14 or newer.
 - **No root, no computer, no second app.** The phone pairs with its own
   Wireless debugging and sets itself up in a few minutes - once, if you let
   JemRec keep the pairing.
@@ -179,7 +179,7 @@ screens.
 | **Record every call, or be asked** | Automatic mode records every call; ask-first records nothing until you tap Record - in a notification, or on a button over the call's screen that stays until you answer it or the call ends. About 12 MB an hour, or smaller or larger in Settings → Saving → Quality. A Quick Settings tile turns recording on and off, and a long press on it opens JemRec. → [more](docs/ARCHITECTURE.md#recording-and-being-asked) |
 | **Start at the answer** | Exact call tracking cuts the ringing, skips calls nobody answered, and splits call waiting into one recording per call. → [more](docs/ARCHITECTURE.md#exact-call-tracking) |
 | **Keep only the calls you want** | All your contacts, all but some, only some, or none - and other numbers on their own switch. → [more](docs/ARCHITECTURE.md#whose-calls-to-keep) |
-| **Messenger calls** | WhatsApp, Telegram, Viber, and Google Meet calls and meetings, both sides, each switched on separately, with the caller's name from the app's notification. Android 14+. → [more](docs/ARCHITECTURE.md#messenger-calls) |
+| **Messenger calls** | WhatsApp, Telegram, Viber, Google Meet, Instagram and Messenger calls and meetings, both sides, each switched on separately, with the caller's name from the app's notification. Android 14+. → [more](docs/ARCHITECTURE.md#messenger-calls) |
 | **See every call** | The Calls tab is your call log, each call with its recording - or, if there is none, why. Search either list, or narrow it with a tap. → [more](docs/ARCHITECTURE.md#the-calls-tab) |
 | **Name files your way** | By date and time, with the caller, with the phone number for a program that sorts them, or the way Honor's Phone app plays them from its call history. → [more](docs/ARCHITECTURE.md#file-names) |
 | **Play, keep, clean up** | A call plays as its waveform, to see where people talk, with both sides in both ears - one earbud is enough - and plays on with the screen off, under the phone's media controls; held to your ear, it moves to the earpiece and the screen goes dark, as in a call. A keep mark, a 30-day Recently deleted, and auto-delete for old or very short ones. → [more](docs/ARCHITECTURE.md#playing-in-the-background) |
@@ -231,10 +231,11 @@ record. **[The full design, and the measurements behind each decision →](docs/
 | | Phone calls | Messenger calls |
 | --- | :---: | :---: |
 | **Android 12 and 13** | ✓ | — Android does not allow it |
-| **Android 14 and newer** | ✓ | ✓ WhatsApp, Telegram, Viber, Google Meet |
+| **Android 14 and newer** | ✓ | ✓ WhatsApp, Telegram, Viber, Google Meet, Instagram, Messenger |
 
-Google Meet was tested on the Honor: calls both ways and a meeting. Signal
-takes the same path as the other messengers and has not been tested yet.
+Google Meet was tested on the Honor: calls both ways and a meeting. Signal,
+Instagram and Messenger take the same path as the other messengers and have
+not been measured here.
 Developer options and Wireless debugging are on every Android phone, though the
 menu they live in differs by make; JemRec names the right path for yours.
 OPPO, OnePlus and realme phones on their own systems (ColorOS, OxygenOS,
@@ -630,7 +631,7 @@ Build with **JDK 21** (exactly - the daemon's bytes depend on it) and an Android
 SDK with platforms 37 and 36 and build-tools 36.0.0:
 
     ./gradlew assembleDebug     # build
-    ./gradlew test              # 2883 tests, screenshots of the screens included
+    ./gradlew test              # 2885 tests, screenshots of the screens included
 
 | | |
 | --- | --- |

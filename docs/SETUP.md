@@ -337,13 +337,13 @@ to itself, and no other app can add one to its call history.
 
 ## Messenger calls
 
-**Messenger calls**, in Settings, records WhatsApp, Telegram, Signal and Viber
-calls too, and Google Meet calls and meetings — both sides, you on the left
-channel and the other person on the right (up to JemRec 0.24, the other way
-round). Each app has its own switch, and all are off until you turn one on. The
-ones installed on your phone are listed. Telegram from telegram.org and
-Telegram Beta are apps of their own, each with its own switch: *Telegram
-(telegram.org)* and *Telegram Beta*.
+**Messenger calls**, in Settings, records WhatsApp, Telegram, Signal, Viber,
+Instagram and Messenger calls too, and Google Meet calls and meetings — both
+sides, you on the left channel and the other person on the right (up to JemRec
+0.24, the other way round). Each app has its own switch, and all are off until
+you turn one on. The ones installed on your phone are listed. Telegram from
+telegram.org and Telegram Beta are apps of their own, each with its own switch:
+*Telegram (telegram.org)* and *Telegram Beta*.
 
 It needs **Android 14 or newer**. Before it, Android does not let the recorder
 copy another app's call audio, and Settings says so instead of offering
@@ -376,16 +376,16 @@ it off. JemRec's recorder grants it, so turning it on needs JemRec ready to
 record.
 
 Tested on an Honor with Viber, Telegram and WhatsApp, both directions, and with
-Google Meet: calls both ways and a meeting. Signal takes the same path and has
-not been tested yet.
+Google Meet: calls both ways and a meeting. Signal, Instagram and Messenger
+take the same path and have not been measured here.
 
 ## The answering machine
 
 **Answering machine**, in Settings, answers the phone calls you do not take,
 plays a greeting you recorded, and keeps what the caller says as a recording.
-Phone calls only: not WhatsApp, Telegram, Viber or Google Meet calls. It is off
-until you turn it on, and it needs two things first: your greeting, and the
-checks under *Test on this phone*.
+Phone calls only: not WhatsApp, Telegram, Viber, Google Meet, Instagram or
+Messenger calls. It is off until you turn it on, and it needs two things first:
+your greeting, and the checks under *Test on this phone*.
 
 **Your greeting.** Tap **Record**, say it, and tap **Stop** — 30 seconds at
 most. JemRec trims the silence at both ends and evens the level, because the

@@ -1,5 +1,6 @@
 package com.jemcik.jemrec.calls
 
+import com.jemcik.jemrec.R
 import com.jemcik.jemrec.calls.VoipCallNotes.Note
 import com.jemcik.jemrec.recordings.FileNames
 import com.jemcik.jemrec.recordings.RecordingSaver
@@ -32,6 +33,27 @@ class VoipTest {
         assertEquals("Google Meet", VoipApps.forRecfile("jemrec_rec_1_in_voip-com.google.android.apps.tachyon.dat")?.label)
         assertEquals(1L, RecordingSaver.startMillis("jemrec_rec_1_in_voip-com.google.android.apps.tachyon.dat"))
         assertNull(VoipApps.directionOf("jemrec_rec_1_voip-com.whatsapp.dat"))
+    }
+
+    @Test fun instagramAndMessengerAreKnown() {
+        val instagram = VoipApps.byPackage("com.instagram.android")!!
+        val messenger = VoipApps.byPackage("com.facebook.orca")!!
+        assertEquals("Instagram", instagram.label)
+        assertEquals("Instagram", instagram.settingsName)
+        assertEquals("instagram", instagram.tag)
+        assertEquals(R.drawable.ic_instagram, instagram.iconRes)
+        assertEquals("Messenger", messenger.label)
+        assertEquals("Messenger", messenger.settingsName)
+        assertEquals("messenger", messenger.tag)
+        assertEquals(R.drawable.ic_messenger, messenger.iconRes)
+        assertEquals("Instagram", VoipApps.labelForTag("instagram"))
+        assertEquals("Messenger", VoipApps.labelForTag("messenger"))
+        assertEquals("Instagram call in progress.", RecordPrompt.callText(true, instagram.pkg))
+        assertEquals("Messenger call in progress.", RecordPrompt.callText(true, messenger.pkg))
+        assertEquals("instagram", VoipApps.forRecfile("jemrec_rec_1_voip-com.instagram.android.dat")?.tag)
+        assertEquals("messenger", VoipApps.forRecfile("jemrec_rec_1_voip-com.facebook.orca.dat")?.tag)
+        assertEquals("instagram", FileNames.parse("20261020_203501_out_instagram.ogg")?.app)
+        assertEquals("messenger", FileNames.parse("20261020_203501_in_messenger.ogg")?.app)
     }
 
     @Test fun anIncomingMeetCallIsIncomingThoughItsNotesNameTwoPeople() {

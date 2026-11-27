@@ -226,6 +226,8 @@
         <package android:name="org.thoughtcrime.securesms" />
         <package android:name="com.viber.voip" />
         <package android:name="com.google.android.apps.tachyon" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.facebook.orca" />
         <!--
           The shell, whose permissions decide whether messenger calls can be
           recorded at all: see VoipApps.supported.

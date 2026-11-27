@@ -1813,10 +1813,12 @@ database of its own, and nothing in it is open to another app.
 
 ## Messenger calls
 
-WhatsApp, Telegram, Signal and Viber calls can be recorded too, both sides,
-each app switched on separately in Settings - and Google Meet's calls and
-meetings, though Meet reaches the recorder another way (below). Nothing is
-recorded from any of them until you do.
+WhatsApp, Telegram, Signal, Viber, Instagram and Messenger calls can be
+recorded too, both sides, each app switched on separately in Settings - and
+Google Meet's calls and meetings, though Meet reaches the recorder another way
+(below). Nothing is recorded from any of them until you do. Instagram and
+Messenger are drawn with the marks supplied with the app in 2026-11-27, which
+stay the same in every look and theme.
 
 Each build of an app is an app of its own to Android, and has to be named in
 the manifest's `<queries>` or Android 11 and later hide it from JemRec.
@@ -1884,7 +1886,10 @@ the other.
 Tested on an Honor (MagicOS 11, Android 17) with Viber, Telegram and WhatsApp,
 both directions: both sides recorded, the caller named, and the other person
 heard the call throughout; and with Google Meet, calls both ways and a meeting
-(below). Signal takes the same path and has not been tested yet.
+(below). Signal, Instagram and Messenger take the same path and have not been
+measured here. A similar recorder reported Messenger calls working on a Galaxy
+M14 (ShizuCallRecorder #150, 2026-11-07); an app can still mark its audio not to
+be captured, in which case only your side is recorded (JemRec #145, 2026-11-27).
 
 ## Phone calls that play through the mixer
 

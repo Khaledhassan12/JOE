@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.createBitmap
 import com.jemcik.jemrec.calls.VoipApps
 import kotlinx.coroutines.Dispatchers
@@ -17,8 +18,10 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.CoroutineContext
 
 /**
- * A messenger's own icon, as installed on this phone, or null if none of the
- * given packages is installed or its icon cannot be read.
+ * A messenger's own icon, or null if none of the given packages is installed
+ * or its icon cannot be read. The two marks supplied with Instagram and
+ * Messenger (2026-11-27) are drawn from the app's resources instead: they are
+ * fixed across looks and themes, and the package need not be installed here.
  *
  * Read off the main thread and kept for the life of the process: a list row
  * is composed again each time it scrolls back into view, and asking the
@@ -32,12 +35,25 @@ internal fun rememberAppIcon(packages: List<String>, size: Dp): ImageBitmap? {
     // LocalDensity, not context.resources: it follows a configuration change.
     val px = (size.value * LocalDensity.current.density).toInt()
     val key = "${packages.joinToString(",")}@$px"
+    val supplied = packages.firstNotNullOfOrNull { VoipApps.byPackage(it)?.iconRes }
     return produceState(initialValue = icons[key], key) {
         value = icons[key] ?: withContext(iconsLoadOn) {
-            packages.firstNotNullOfOrNull { iconOf(context, it, px) }
+            (if (supplied != null) bitmapOf(context, supplied, px) else null)
+                ?: packages.firstNotNullOfOrNull { iconOf(context, it, px) }
         }?.also { icons[key] = it }
     }.value
 }
+
+private fun bitmapOf(context: Context, res: Int, px: Int): ImageBitmap? = runCatching {
+    ContextCompat.getDrawable(context, res)?.let { drawable ->
+        createBitmap(px, px).also {
+            synchronized(drawable) {
+                drawable.setBounds(0, 0, px, px)
+                drawable.draw(Canvas(it))
+            }
+        }.asImageBitmap()
+    }
+}.getOrNull()
 
 /** The packages a file name's messenger tag can mean, in VoipApps' order -
  *  "whatsapp" is WhatsApp or WhatsApp Business, whichever is installed. */
