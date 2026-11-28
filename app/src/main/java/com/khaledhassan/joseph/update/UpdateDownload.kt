@@ -46,7 +46,7 @@ object UpdateDownload {
     data class State(val status: Status, val done: Long, val total: Long) {
         /** 0 until the total is known, as DownloadManager reports it at first. */
         val fraction: Float get() = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
-        val finished: Boolean get() = status == DONE
+        val finished: Boolean get() = status == Status.DONE
         val running: Boolean get() = status == Status.RUNNING || status == Status.PAUSED
     }
 
