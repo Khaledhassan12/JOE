@@ -2641,8 +2641,10 @@ SETUP = [
     ("ul", [
         "**Joseph version** — the version you have, the one a copied report "
         "gives.",
-        "**Newest version** — opens the newest release on GitHub in your "
-        "browser; its page has the APK, which installs over this one. Joseph makes no request itself.",
+        "**Check Updates** — asks this project's GitHub Releases for a newer "
+        "version and shows what is new; **Install Joe's** downloads it and hands it to "
+        "Android's installer, which keeps your recordings and settings. A switch "
+        "also checks in the background while the phone is online.",
     ]),
 
     ("h2", "If something goes wrong"),
@@ -3391,9 +3393,9 @@ WHY = [
     ("self", "No root, no computer, no second app",
      "The phone pairs with its own Wireless debugging and sets itself up in a "
      "few minutes &mdash; once, if you let Joseph keep the pairing."),
-    ("lock", "Nothing leaves your phone",
-     "No account, no cloud, no analytics. The only network Joseph uses is the "
-     "phone talking to itself."),
+    ("lock", "Your recordings stay on your phone",
+     "No account, no cloud, no analytics. The only network use is Check Updates, "
+     "which asks this project's GitHub Releases for a newer version."),
     ("bell", "It tells you when something is wrong",
      "A recording that came out silent, a recorder that is down, a call that "
      "went by unrecorded &mdash; each gets a notification, so you do not find "
@@ -3514,12 +3516,12 @@ PRIVACY_POINTS = [
     ("mic", "No microphone permission",
      "The app never records; the recorder does the capturing &mdash; calls, "
      "and your answering-machine greeting."),
-    ("cloud", "Nothing leaves the phone",
+    ("cloud", "No recording leaves the phone",
      "No account, no server, no analytics, and nothing is collected about you. "
      "<em>Copy a report</em> in Diagnostics puts how the last call was recorded "
      "on the clipboard, with no number, name or sound in it, only when you tap "
-     "it. <em>Newest version</em> in Settings opens GitHub in your browser when "
-     "you tap it; Joseph itself asks no server anything."),
+     "it. <em>Check Updates</em> in Settings asks this project&rsquo;s GitHub "
+     "Releases whether a newer version exists, and sends nothing about you."),
     ("person", "Calls and contacts only if you allow them",
      "To name callers, keep calls by who they were with, and notice a call that "
      "went unrecorded. Everything works without them."),
@@ -3638,8 +3640,8 @@ FAQ = [
     ("How do I get a new version?",
      "From <a href=\"https://github.com/Khaledhassan12/JOE/releases\">Releases</a> "
      "on GitHub. Settings "
-     "&rarr; About shows the version you have, and <em>Newest version</em> "
-     "opens the newest release in your browser; its page has the APK. To be "
+     "&rarr; About shows the version you have, and <em>Check Updates</em> "
+     "finds the newest release and installs it from a sheet. To be "
      "told of each release, an app that watches GitHub releases, such as "
      "<a href=\"https://github.com/ImranR98/Obtainium\">Obtainium</a>, "
      "installs updates from the releases page and notifies you of new ones; "
@@ -4184,7 +4186,8 @@ HOW_BODY = f"""
      to guess at:</p>
   <table>
     <tr><th>Permission</th><th>Why</th></tr>
-    <tr><td><code>INTERNET</code></td><td>Not about the internet: Android requires it for any TCP socket, including one to <code>127.0.0.1</code>.</td></tr>
+    <tr><td><code>INTERNET</code></td><td>For Check Updates to reach GitHub Releases. Android also requires it for any TCP socket, including the recorder&rsquo;s to <code>127.0.0.1</code>.</td></tr>
+    <tr><td><code>REQUEST_INSTALL_PACKAGES</code></td><td>To hand a downloaded update to Android&rsquo;s installer after you tap <em>Install Joe&rsquo;s</em>.</td></tr>
     <tr><td><code>ACCESS_NETWORK_STATE</code></td><td>To tell whether there is Wi-Fi to rebuild the recorder over, instead of trying and failing - and for the background checks to ask Android for a network to run with (from Android 14 a job that asks for one needs it).</td></tr>
     <tr><td><code>WRITE_SECURE_SETTINGS</code></td><td>Granted by the app to itself over its own ADB session. Nothing but a shell can grant it, so no user can be talked into it. It lets Joseph switch Wireless debugging on for each start of the recorder, USB debugging back on when the phone turns it off, and debugging off with Joseph when you ask it to.</td></tr>
     <tr><td><code>POST_NOTIFICATIONS</code></td><td>The recording notice, the ask-first prompt, the pairing code box.</td></tr>
@@ -4456,17 +4459,16 @@ PRIVACY_BODY = f"""
      kept.</p>
 
   <h2>Network use</h2>
-  <p>The app holds the <code>INTERNET</code> permission and uses no network. Android
-     requires that permission for <em>any</em> TCP socket, including one to
-     <code>127.0.0.1</code>, and the app&rsquo;s two sockets are both to the phone
-     itself: pairing with the phone&rsquo;s own Wireless debugging during setup, and
-     talking to its recorder afterwards. Neither reaches your router, let alone the
-     internet. Its background checks ask Android to run only while the phone
-     has a network - Android lets an app left idle for long reach even
-     <code>127.0.0.1</code> only then - and send nothing over it; with
-     <em>Start without Wi-Fi</em> on, the steady one asks for none, as its
-     port needs none, and the others none once that port is open and the
-     phone has no network.</p>
+  <p>The app holds the <code>INTERNET</code> permission for one purpose of its
+     own: <em>Check Updates</em> in Settings asks this project&rsquo;s GitHub
+     Releases page whether a newer version exists, by hand or in the background
+     every six hours while the phone is online (you can switch the background
+     check off). The request carries no recordings, settings or identifiers.
+     An update is downloaded only when you tap <em>Install Joe&rsquo;s</em>, and
+     installed through Android&rsquo;s own installer. Apart from that, the
+     app&rsquo;s two sockets are to the phone itself (<code>127.0.0.1</code>):
+     pairing with its own Wireless debugging during setup, and talking to its
+     recorder afterwards.</p>
   <p><em>Start without Wi-Fi</em>, off until you switch it on, has the
      phone&rsquo;s own debugging service listen on port 5555 as well, so that the
      app can reach it at <code>127.0.0.1</code> with no Wi-Fi. The app still
@@ -4574,7 +4576,7 @@ if __name__ == "__main__":
     (DOCS / "privacy-policy.html").write_text(
         page(
             "Joseph · Privacy policy",
-            "Joseph has no servers and no analytics: nothing leaves your phone.",
+            "Joseph has no servers and no analytics: no recording leaves your phone.",
             PRIVACY_BODY,
             "privacy-policy.html",
         )
