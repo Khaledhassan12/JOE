@@ -259,8 +259,8 @@ object BackgroundKill {
         Log.i(TAG, "backgroundkill: system killed JemRec at ${kill.timestampMs} (reason ${kill.reason}, $where); warning")
         post(
             context, screen,
-            "JOE was stopped in the background",
-            "This phone stopped JOE in the background, so a call could go unrecorded.",
+            "JemRec was stopped in the background",
+            "This phone stopped JemRec in the background, so a call could go unrecorded.",
         )
     }
 
@@ -281,8 +281,8 @@ object BackgroundKill {
         Log.i(TAG, "backgroundkill: the phone held JemRec back ${tookMs / 1000} s; warning")
         post(
             context, screen,
-            "JOE was held back in the background",
-            "This phone kept JOE from restarting the recorder for about " +
+            "JemRec was held back in the background",
+            "This phone kept JemRec from restarting the recorder for about " +
                 "${heldBackMinutes(tookMs)} min, so a call could go unrecorded.",
         )
     }
