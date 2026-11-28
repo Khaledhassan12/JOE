@@ -155,12 +155,6 @@ JOE/
 
 ## What you can do
 
-<a href="https://www.youtube.com/watch?v=v5JV6KUUj_I"><img src="docs/video/features.jpg" alt="The features video: Joseph's screens on a pocket recorder" width="560"></a>
-
-**Prefer to watch?** What it does, in 1:51
-[on YouTube](https://www.youtube.com/watch?v=v5JV6KUUj_I), on the app's own
-screens.
-
 | | |
 | --- | --- |
 | **Record every call, or be asked** | Automatic mode records every call; ask-first records nothing until you tap Record - in a notification, or on a button over the call's screen that stays until you answer it or the call ends. About 12 MB an hour, or smaller or larger in Settings → Saving → Quality. A Quick Settings tile turns recording on and off, and a long press on it opens Joseph. → [more](docs/ARCHITECTURE.md#recording-and-being-asked) |

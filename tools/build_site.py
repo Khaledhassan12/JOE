@@ -1595,20 +1595,10 @@ SETUP = [
           "not, and JemRec names the right path for your phone as you go."),
 
     ("h2", "Installing"),
-    ("p", "**The easy way is F-Droid**: install the F-Droid client, search for "
-          "JemRec, and updates arrive like any other app's. The listing is at "
-          "`f-droid.org/packages/com.khaledhassan.joseph`. None of the rest of this "
-          "section applies — F-Droid is an installer the phone already trusts "
-          "once you have allowed it."),
-    ("p", "**Or download the APK** from the project's **Releases** page and open "
+    ("p", "**Download the APK** from the project's **Releases** page and open "
           "it. Android asks whether to allow installing from whatever you opened "
           "it with — a browser, or a file manager — and that permission is "
           "granted per app, not once for the phone."),
-    ("p", "Either way you get the same file. F-Droid builds each release on "
-          "their own machine, checks the result against the APK on the Releases "
-          "page byte for byte, and publishes this project's signed APK rather "
-          "than one of their own — so whichever way you installed it, the other "
-          "can update it in place, with no uninstall and no pairing again."),
     ("p", "**Play Protect may object, and what it takes differs by phone.** It "
           "warns about apps it has not seen before, which is every app that is "
           "not on Google Play, so this is not a judgement about JemRec. Three "
@@ -2652,8 +2642,7 @@ SETUP = [
         "**JemRec version** — the version you have, the one a copied report "
         "gives.",
         "**Newest version** — opens the newest release on GitHub in your "
-        "browser; its page has the APK, which installs over this one, F-Droid's "
-        "too. JemRec makes no request itself.",
+        "browser; its page has the APK, which installs over this one. JemRec makes no request itself.",
     ]),
 
     ("h2", "If something goes wrong"),
@@ -2953,10 +2942,7 @@ def render_markdown(blocks) -> str:
                 payload, initial_indent="> ", subsequent_indent="> ") + "\n")
         elif kind == "video":
             # GitHub plays no video inside a Markdown file, so the still links out.
-            out.append(f"[![The setup video, {VIDEO_LENGTH}](video/setup.jpg)]({VIDEO_URL})\n")
-            out.append(fill(
-                f"**Prefer to watch?** The whole setup, start to finish, in "
-                f"{VIDEO_LENGTH} [on YouTube]({VIDEO_URL}), filmed on an Honor Magic 8 Pro.") + "\n")
+            pass
         elif kind == "status":
             # A table here, in Memo's words, the app's default.
             words = header_words()["memo"]
@@ -2996,6 +2982,7 @@ def video_player(caption: str, video: str = VIDEO, length: str = VIDEO_LENGTH,
     """A video as a still that links to YouTube; the script swaps in the
     player on a click. The still is this site's own file, so nothing from
     YouTube loads with the page."""
+    return ""
     return f"""<figure class="video">
     <div class="video-frame">
       <a href="https://www.youtube.com/watch?v={video}" data-youtube="{video}" data-title="JemRec {name}" aria-label="Play the {name} ({length}), from YouTube">
@@ -3064,9 +3051,6 @@ def page(title: str, description: str, body: str, here: str, main_class: str = "
       <a href="{REPO}">Source on GitHub</a>
     </nav>
     <p>JemRec is free software under the Apache&nbsp;2.0 licence.</p>
-    <p class="credit">The F-Droid logo is by William Theaker, Robert Martinez and
-       Andrew Nayenko, under
-       <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC&nbsp;BY-SA&nbsp;3.0</a>.</p>
   </div>
 </footer>
 {VIEWER}
@@ -3135,10 +3119,6 @@ GITHUB_MARK = (
 )
 
 STORES = f"""<div class="cta">
-      <a class="store fdroid" href="{FDROID}">
-        <img src="fdroid-logo.svg" alt="" width="32" height="32">
-        <span><small>Get it on</small><strong>F-Droid</strong></span>
-      </a>
       <a class="store github" href="{REPO}/releases">
         {GITHUB_MARK}
         <span><small>Get it on</small><strong>GitHub</strong></span>
@@ -3399,15 +3379,13 @@ WHY = [
      "Record every call or be asked first, keep only some people&rsquo;s calls, "
      "and let old or very short recordings clear themselves away."),
     ("open", "Free, open and verifiable",
-     "Apache-2.0, and F-Droid rebuilds every release from this source and "
-     "checks it matches, byte for byte."),
+     "Apache-2.0, and all of the source is on GitHub."),
 ]
 
 # (title, text, where in the manual, the link's words)
 STEPS = [
     ("Install it",
-     "From F-Droid, or the APK from the Releases page &mdash; the same signed "
-     "file either way, so each can update the other.",
+     "Download the APK from the Releases page and open it.",
      "setup.html#installing", "Trouble installing?"),
     ("Follow the setup",
      "JemRec walks you through it and watches for each step: Developer options, "
@@ -3633,17 +3611,10 @@ FAQ = [
      "Play removed call recorders in 2022 by forbidding the Accessibility API "
      "for recording, and no policy change since has re-opened the door. That is "
      "a distribution decision, not a technical one &mdash; the app itself never "
-     "needed Play, and F-Droid asks only that a build be free software and "
-     "reproducible from its source, which this one is. It never will be on "
-     "Play."),
-    ("How do I get a new version before F-Droid has it?",
+     "needed Play. The APK is on the Releases page instead."),
+    ("How do I get a new version?",
      "From <a href=\"https://github.com/Khaledhassan12/JOE/releases\">Releases</a> "
-     "on GitHub. F-Droid builds each release on its own machines and checks it "
-     "against the APK there before publishing it, which takes some days: 0.30 "
-     "reached F-Droid four days after its release. What it publishes is that "
-     "same APK, signed by JemRec&rsquo;s own key, so the one from Releases "
-     "installs over F-Droid&rsquo;s as an update &mdash; nothing lost, no "
-     "pairing again &mdash; and the next one can come from either. Settings "
+     "on GitHub. Settings "
      "&rarr; About shows the version you have, and <em>Newest version</em> "
      "opens the newest release in your browser; its page has the APK. To be "
      "told of each release, an app that watches GitHub releases, such as "
@@ -3812,7 +3783,6 @@ INDEX_BODY = f"""
     <ul class="facts">
       <li>Free and open source</li>
       <li>No account, no cloud</li>
-      <li>Built and checked by F-Droid</li>
     </ul>
   </div>
   <div class="phones">
@@ -4186,7 +4156,7 @@ HOW_BODY = f"""
      back. And <em>Record button over calls</em>, off until you switch it on,
      needs Android&rsquo;s <em>Display over other apps</em>, for its button
      alone.</p>
-  <p>Every permission, in the order F-Droid&rsquo;s listing page shows them,
+  <p>Every permission the app asks for,
      because a permission a call recorder does not explain is one its user has
      to guess at:</p>
   <table>
@@ -4494,14 +4464,7 @@ PRIVACY_BODY = f"""
   <p>Static files served by GitHub Pages, with no analytics, no cookies, and no
      fonts or scripts fetched from anywhere else. The only things it stores
      are whether you chose light or dark and which look, in your own browser,
-     where they stay. The
-     two videos, setup and features, are the one exception, and only when you
-     ask for one: the pages show a picture of each, and nothing from YouTube
-     loads until you press play. Pressing play loads YouTube&rsquo;s player
-     from youtube-nocookie.com, and from then on YouTube&rsquo;s own privacy
-     policy applies to it. The Support
-     link leads to Donatello, a separate service with its own privacy policy;
-     nothing about a donation reaches the app.</p>
+     where they stay.</p>
 
   <h2>The microphone</h2>
   <p>The app holds no microphone permission and never records. Calls are
