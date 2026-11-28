@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JemRec · How it works</title>
-<meta name="description" content="How JemRec records both sides of a call without root: the phone is its own ADB host, and a recorder running as the shell does the rest.">
+<title>JOE · How it works</title>
+<meta name="description" content="How JOE records both sides of a call without root: the phone is its own ADB host, and a recorder running as the shell does the rest.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="icon.png">
 <script>(function(){try{var v=localStorage.getItem('jemrec-theme');if(v&&v!=='system')document.documentElement.setAttribute('data-theme',v);var l=localStorage.getItem('jemrec-look');if(l==='deck'||l==='multitrack')document.documentElement.setAttribute('data-look',l);}catch(e){}})();</script>
@@ -14,10 +14,10 @@
 <body>
 <header class="bar">
   <div class="column">
-    <a class="brand" href="index.html"><img src="icon.png" alt="" width="34" height="34">JemRec</a>
+    <a class="brand" href="index.html"><img src="icon.png" alt="" width="34" height="34">JOE</a>
     <div class="bar-end">
-      <nav><a href="index.html" class="roomy">Home</a><a href="setup.html">Setup</a><a href="privacy-policy.html" class="roomy">Privacy</a><a class="roomy" href="https://github.com/jemcik/JemRec">GitHub</a></nav>
-      <a class="support-btn" href="https://donatello.to/jemcik" aria-label="Support JemRec on Donatello"><span aria-hidden="true">&#9829;</span><span class="support-name">Support</span></a>
+      <nav><a href="index.html" class="roomy">Home</a><a href="setup.html">Setup</a><a href="privacy-policy.html" class="roomy">Privacy</a><a class="roomy" href="https://github.com/Khaledhassan12/JOE">GitHub</a></nav>
+      <a class="support-btn" href="https://donatello.to/jemcik" aria-label="Support JOE on Donatello"><span aria-hidden="true">&#9829;</span><span class="support-name">Support</span></a>
       <button class="look" type="button" aria-label="Look">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -34,12 +34,12 @@
 </header>
 <main>
 
-  <h1>How JemRec works</h1>
+  <h1>How JOE works</h1>
   <p class="lead">Android&rsquo;s <code>voice-call</code> audio source carries both sides of a
      call, and reading it needs permissions no ordinary app can hold &mdash; but
      the shell user, the one an ADB session runs as, holds them. Getting shell
      privilege normally means a computer, or root, or a second app you keep
-     alive. JemRec needs none of them, because the phone can be its own
+     alive. JOE needs none of them, because the phone can be its own
      computer.</p>
 
   <div class="how-box solo">
@@ -55,7 +55,7 @@
     <text class="dg-sub" x="270" y="46">Your phone &mdash; nothing leaves it</text>
     <text class="dg-sub" x="270" y="216">all over</text>
     <text class="dg-sub" x="270" y="238">127.0.0.1</text>
-    <g class="dg-step" data-step="1"><rect class="dg-node key" x="28" y="78" width="196" height="78" rx="16"/><text class="dg-title" x="126" y="112">JemRec app</text><text class="dg-sub" x="126" y="136">pairs, then collects</text>
+    <g class="dg-step" data-step="1"><rect class="dg-node key" x="28" y="78" width="196" height="78" rx="16"/><text class="dg-title" x="126" y="112">JOE app</text><text class="dg-sub" x="126" y="136">pairs, then collects</text>
       <path class="dg-line" d="M224 117H311" marker-end="url(#dg-arrow)"/><circle class="dg-num" cx="266" cy="117" r="14"/><text class="dg-num-text" x="266" y="117">1</text>
       <text class="dg-label" x="266" y="152" text-anchor="middle">pairs</text></g>
     <g class="dg-step" data-step="2"><rect class="dg-node " x="316" y="78" width="196" height="78" rx="16"/><text class="dg-title" x="414" y="112">Wireless debugging</text><text class="dg-sub" x="414" y="136">Android&rsquo;s own</text>
@@ -76,7 +76,7 @@
       </ol>
   </div>
   <p class="muted">The whole design, with the measurement behind each decision,
-     is in <a href="https://github.com/jemcik/JemRec/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
+     is in <a href="https://github.com/Khaledhassan12/JOE/blob/main/docs/ARCHITECTURE.md">ARCHITECTURE.md</a>.</p>
 
   <h2 id="design">The design</h2>
 
@@ -136,7 +136,7 @@
      16 seconds after the cable came out, nothing tapped. With the screen off
      that needs the app allowed to start by itself: left to the phone, an
      Honor froze it until it was woken &mdash; about four minutes, once 8.5
-     &mdash; and JemRec says so the moment it may run again, with a button to
+     &mdash; and JOE says so the moment it may run again, with a button to
      the setting. On a Galaxy S20 it is plugging in that restarts the ADB
      daemon, and the same watch has the recorder back 15 to 20 seconds later.
      Choosing a USB mode with the cable in can stop it too, after that watch
@@ -145,24 +145,24 @@
      runs the same watch as a background job. A
      charger stops nothing. With a PIN, pattern or password, a lock and an
      unlock can stop it too, where Developer options&rsquo; <em>Default USB
-     configuration</em> is a data mode; JemRec says so on the home screen and
+     configuration</em> is a data mode; JOE says so on the home screen and
      sets it to <em>No data transfer</em> with one tap.</p>
-  <figure class="chart"><p class="chart-title">Unplugged from a computer, back by itself</p><div class="tl-row"><span class="tl-label">Screen on</span><div class="tl-track"><span class="seg ok" style="left: 0.00%; width: 15.00%"></span><span class="seg down" style="left: 15.00%; width: 45.00%">not recording</span><span class="seg ok" style="left: 60.00%; width: 40.00%">12 s</span></div></div><div class="tl-row"><span class="tl-label">Screen on, again</span><div class="tl-track"><span class="seg ok" style="left: 0.00%; width: 15.00%"></span><span class="seg down" style="left: 15.00%; width: 65.00%">not recording</span><span class="seg ok" style="left: 80.00%; width: 20.00%">16 s</span></div></div><div class="tl-row"><span class="tl-label">Screen off, on Manage manually</span><div class="tl-track"><span class="seg ok" style="left: 0.00%; width: 15.00%"></span><span class="seg down" style="left: 15.00%; width: 50.00%">not recording</span><span class="seg ok" style="left: 65.00%; width: 35.00%">13 s</span></div></div><div class="tl-axis" aria-hidden="true"><span style="left: 0.00%">0</span><span style="left: 15.00%">3</span><span style="left: 50.00%">10</span><span style="left: 100.00%">20 s</span></div><figcaption>Three seconds after the cable comes out Android stops its ADB daemon, and the recorder goes with it. JemRec, woken in those seconds, starts it again over Wi-Fi with nothing tapped.<span class="src">Honor Magic 8 Pro, Android 17, October 2026 &middot; ARCHITECTURE.md, Unplugged from a computer</span></figcaption></figure>
+  <figure class="chart"><p class="chart-title">Unplugged from a computer, back by itself</p><div class="tl-row"><span class="tl-label">Screen on</span><div class="tl-track"><span class="seg ok" style="left: 0.00%; width: 15.00%"></span><span class="seg down" style="left: 15.00%; width: 45.00%">not recording</span><span class="seg ok" style="left: 60.00%; width: 40.00%">12 s</span></div></div><div class="tl-row"><span class="tl-label">Screen on, again</span><div class="tl-track"><span class="seg ok" style="left: 0.00%; width: 15.00%"></span><span class="seg down" style="left: 15.00%; width: 65.00%">not recording</span><span class="seg ok" style="left: 80.00%; width: 20.00%">16 s</span></div></div><div class="tl-row"><span class="tl-label">Screen off, on Manage manually</span><div class="tl-track"><span class="seg ok" style="left: 0.00%; width: 15.00%"></span><span class="seg down" style="left: 15.00%; width: 50.00%">not recording</span><span class="seg ok" style="left: 65.00%; width: 35.00%">13 s</span></div></div><div class="tl-axis" aria-hidden="true"><span style="left: 0.00%">0</span><span style="left: 15.00%">3</span><span style="left: 50.00%">10</span><span style="left: 100.00%">20 s</span></div><figcaption>Three seconds after the cable comes out Android stops its ADB daemon, and the recorder goes with it. JOE, woken in those seconds, starts it again over Wi-Fi with nothing tapped.<span class="src">Honor Magic 8 Pro, Android 17, October 2026 &middot; ARCHITECTURE.md, Unplugged from a computer</span></figcaption></figure>
   <p>Some phones also stop apps in the background to save power, and a stopped
-     JemRec cannot start the recorder again once it goes. JemRec cannot change
+     JOE cannot start the recorder again once it goes. JOE cannot change
      that setting, so setup asks you to, on the phone&rsquo;s own screen for
-     it; if the phone stops JemRec anyway &mdash; while it was working, or
+     it; if the phone stops JOE anyway &mdash; while it was working, or
      leaving it stopped &mdash; a notification says so. Android&rsquo;s routine
      clean-up of an idle app is not counted: on an Honor, 2,015 of 2,062 such
      records were that, and none had left the app stopped.</p>
-  <p>Android&rsquo;s own Battery setting for an app can hold JemRec back on any
-     phone. Set to <em>Restricted</em>, Android lets nothing of JemRec&rsquo;s run
+  <p>Android&rsquo;s own Battery setting for an app can hold JOE back on any
+     phone. Set to <em>Restricted</em>, Android lets nothing of JOE&rsquo;s run
      in the background: none of its jobs runs there, so a recorder that stops
-     may stay stopped until something starts JemRec &mdash; you opening it, or
+     may stay stopped until something starts JOE &mdash; you opening it, or
      Android for a reason of its own. With exact call tracking off, a call is saved only when
-     you next open JemRec &mdash; a messenger call most likely too, though that
+     you next open JOE &mdash; a messenger call most likely too, though that
      is not measured &mdash; and in Ask first it is not recorded at all.
-     Auto-delete and the trash&rsquo;s 30 days wait for it as well. JemRec says so, on its home screen and
+     Auto-delete and the trash&rsquo;s 30 days wait for it as well. JOE says so, on its home screen and
      once in a notification, with a button to App info, where it is
      changed.</p>
 
@@ -170,7 +170,7 @@
 
   <h3>WhatsApp, Telegram, Viber, Google Meet, Instagram and Messenger calls too</h3>
   <p>Messenger calls and Google Meet, both sides, each app switched on separately &mdash; and
-     the caller&rsquo;s name, if you let JemRec read the app&rsquo;s call
+     the caller&rsquo;s name, if you let JOE read the app&rsquo;s call
      notification. Tested with WhatsApp, Telegram, Viber and Google Meet; Signal,
      Instagram and Messenger take the same path and have not been measured here.
      Android allows this from version 14; on
@@ -196,7 +196,7 @@
      a recording that stops before its call ends says so during the call and
      goes on once it can, a gap in it; a recorder that was itself ended is
      started again, and the call then has two recordings; one that never came
-     back is said after the call, with how much was missed, where JemRec can
+     back is said after the call, with how much was missed, where JOE can
      tell; a call, or a part of one, that could not be saved says
      why; a folder you chose that can no longer be reached is said, and the
      call saved in the standard one; cards above the recordings say what
@@ -213,7 +213,7 @@
   <h3>Cut to the call</h3>
   <p>A recording starts when the call is answered, not when you dial: no
      ringing at the start, and a call nobody picked up is not kept. With call
-     waiting, each call gets a recording of its own. Android tells JemRec when
+     waiting, each call gets a recording of its own. Android tells JOE when
      each call is answered; tracking only listens. The one thing that ever
      answers a call is the answering machine, when you switch it on.</p>
   <figure class="chart"><p class="chart-title">Exact call tracking keeps only the conversation</p><div class="tl-row"><span class="tl-label">The call</span><div class="tl-track"><span class="seg ring" style="left: 0.00%; width: 75.00%">ringing, 45 s</span><span class="seg talk" style="left: 75.00%; width: 23.33%">talk</span></div></div><div class="tl-row"><span class="tl-label">The recording</span><div class="tl-track"><span class="seg none" style="left: 0.00%; width: 75.00%">not saved</span><span class="seg talk" style="left: 75.00%; width: 23.33%">14 s</span></div></div><div class="tl-axis" aria-hidden="true"><span style="left: 0.00%">0</span><span style="left: 25.00%">15</span><span style="left: 50.00%">30</span><span style="left: 75.00%">45</span><span style="left: 100.00%">60 s</span></div><figcaption>Cut to Android&rsquo;s own answer and end, to a twentieth of a second. A call nobody answers is not saved at all.<span class="src">Honor Magic 8 Pro, Android 17, October 2026 (0.14) &middot; ARCHITECTURE.md, Exact call tracking</span></figcaption></figure>
@@ -236,19 +236,19 @@
   <h3>Off, and debugging with it, for banking apps</h3>
   <p>Some banking apps won&rsquo;t open while Developer options or debugging is
      on. Wireless debugging is off already, but for the seconds a start takes.
-     Turning JemRec off can hide Developer options too, and a Wireless debugging
+     Turning JOE off can hide Developer options too, and a Wireless debugging
      you switched on yourself &mdash; the recorder keeps running on USB
      debugging, so it is back
-     the moment JemRec is on &mdash; or switch all debugging off, the recorder
+     the moment JOE is on &mdash; or switch all debugging off, the recorder
      with it, so that turning it on needs Wi-Fi. Turning it on puts back what it
-     switched off. Settings &rarr; When JemRec is off.</p>
+     switched off. Settings &rarr; When JOE is off.</p>
   <p><em>Start without Wi-Fi</em>, off until you switch it on, takes that Wi-Fi
      away until the phone restarts. Android allows Wireless debugging only on a
      Wi-Fi network the phone has joined, but adbd has another way in, its
-     classic port, 5555, which listens with no network at all; JemRec asks adbd
+     classic port, 5555, which listens with no network at all; JOE asks adbd
      to open it, once each boot, over Wireless debugging. The cost is that the
      port is open on every network the phone joins whenever USB debugging is
-     on &mdash; while JemRec is on, and while it is off unless all debugging goes
+     on &mdash; while JOE is on, and while it is off unless all debugging goes
      with it &mdash; and announced there by the phone&rsquo;s serial number: a
      computer that reaches it, or an app on the phone, cannot debug the phone
      without a yes on it, but it can ask.</p>
@@ -261,7 +261,7 @@
      your call log and contacts is optional, offered once, and is used for two
      things only: labelling a recording with who the call was with, and noticing
      a call that went unrecorded. Knowing when a call is answered takes one more
-     permission, one Android does not let apps ask for: JemRec&rsquo;s recorder
+     permission, one Android does not let apps ask for: JOE&rsquo;s recorder
      allows it, and turning off Exact call tracking in Settings takes it
      back. And <em>Record button over calls</em>, off until you switch it on,
      needs Android&rsquo;s <em>Display over other apps</em>, for its button
@@ -273,19 +273,19 @@
     <tr><th>Permission</th><th>Why</th></tr>
     <tr><td><code>INTERNET</code></td><td>Not about the internet: Android requires it for any TCP socket, including one to <code>127.0.0.1</code>.</td></tr>
     <tr><td><code>ACCESS_NETWORK_STATE</code></td><td>To tell whether there is Wi-Fi to rebuild the recorder over, instead of trying and failing - and for the background checks to ask Android for a network to run with (from Android 14 a job that asks for one needs it).</td></tr>
-    <tr><td><code>WRITE_SECURE_SETTINGS</code></td><td>Granted by the app to itself over its own ADB session. Nothing but a shell can grant it, so no user can be talked into it. It lets JemRec switch Wireless debugging on for each start of the recorder, USB debugging back on when the phone turns it off, and debugging off with JemRec when you ask it to.</td></tr>
+    <tr><td><code>WRITE_SECURE_SETTINGS</code></td><td>Granted by the app to itself over its own ADB session. Nothing but a shell can grant it, so no user can be talked into it. It lets JOE switch Wireless debugging on for each start of the recorder, USB debugging back on when the phone turns it off, and debugging off with JOE when you ask it to.</td></tr>
     <tr><td><code>POST_NOTIFICATIONS</code></td><td>The recording notice, the ask-first prompt, the pairing code box.</td></tr>
-    <tr><td><code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_SPECIAL_USE</code></td><td>To stay alive while a call is being recorded and while the finished file is collected; while the recorder is restarted after a computer's cable comes out; and for the seconds it takes to warn that the phone stopped JemRec in the background. <code>SPECIAL_USE</code> is the honest type: the microphone type would need a microphone permission this app does not hold.</td></tr>
+    <tr><td><code>FOREGROUND_SERVICE</code>, <code>FOREGROUND_SERVICE_SPECIAL_USE</code></td><td>To stay alive while a call is being recorded and while the finished file is collected; while the recorder is restarted after a computer's cable comes out; and for the seconds it takes to warn that the phone stopped JOE in the background. <code>SPECIAL_USE</code> is the honest type: the microphone type would need a microphone permission this app does not hold.</td></tr>
     <tr><td><code>FOREGROUND_SERVICE_MEDIA_PLAYBACK</code></td><td>To play a recording on with the screen off, under the phone's media controls. It plays; it never records.</td></tr>
     <tr><td><code>RECEIVE_BOOT_COMPLETED</code></td><td>A reboot kills the recorder; this is what arms the job that rebuilds it.</td></tr>
     <tr><td><code>READ_MEDIA_AUDIO</code></td><td>To list recordings made before a reinstall. Refusing it only hides those.</td></tr>
-    <tr><td><code>READ_EXTERNAL_STORAGE</code></td><td>Android 12 only, which has no <code>READ_MEDIA_AUDIO</code>: the same, to list recordings made before a reinstall. It covers photos and videos too; JemRec reads only its own folder. Refusing it only hides those.</td></tr>
+    <tr><td><code>READ_EXTERNAL_STORAGE</code></td><td>Android 12 only, which has no <code>READ_MEDIA_AUDIO</code>: the same, to list recordings made before a reinstall. It covers photos and videos too; JOE reads only its own folder. Refusing it only hides those.</td></tr>
     <tr><td><code>READ_CALL_LOG</code>, <code>READ_CONTACTS</code></td><td>Optional. The only way to know who a call was with: to label a recording, to name a file after the caller or their number, to keep or leave out a call by who it was with, and, for the call log, to notice a call that went unrecorded.</td></tr>
-    <tr><td><code>MANAGE_ONGOING_CALLS</code></td><td>For exact call tracking. Not one an app can ask for: the daemon allows it, as the shell, while the switch is on. Android then tells JemRec when each call is answered and ends. Tracking acts on a call in one case only: it hangs up the answering machine&rsquo;s call if the recorder is lost mid-message. The machine&rsquo;s answering is the recorder&rsquo;s, as the shell.</td></tr>
+    <tr><td><code>MANAGE_ONGOING_CALLS</code></td><td>For exact call tracking. Not one an app can ask for: the daemon allows it, as the shell, while the switch is on. Android then tells JOE when each call is answered and ends. Tracking acts on a call in one case only: it hangs up the answering machine&rsquo;s call if the recorder is lost mid-message. The machine&rsquo;s answering is the recorder&rsquo;s, as the shell.</td></tr>
     <tr><td><code>USE_FULL_SCREEN_INTENT</code></td><td>Keeps Ask first's question on screen during a call until you answer it, on phones that show pop-ups as Android does; without it, a minute. Given at install; if you turn it off in Android's settings, the question still waits in the shade, and in Ask first home says what it costs. Not used while the button over calls asks.</td></tr>
-    <tr><td><code>SYSTEM_ALERT_WINDOW</code></td><td>For Ask first's <em>Record button over calls</em>, and nothing else is drawn with it. Not held until you switch the button on: the recorder then allows it, as the shell, or Android's own page does (<em>Display over other apps</em>); switched off, the recorder takes it back, and where none is running JemRec says it is still allowed.</td></tr>
+    <tr><td><code>SYSTEM_ALERT_WINDOW</code></td><td>For Ask first's <em>Record button over calls</em>, and nothing else is drawn with it. Not held until you switch the button on: the recorder then allows it, as the shell, or Android's own page does (<em>Display over other apps</em>); switched off, the recorder takes it back, and where none is running JOE says it is still allowed.</td></tr>
     <tr><td><code>VIBRATE</code></td><td>So Ask first's question can be felt in a phone call, where Android drops every notification's own vibration - only if its notification vibrates in Android's settings. Given at install.</td></tr>
-    <tr><td><code>WAKE_LOCK</code></td><td>So the keep-alive job can finish its few seconds of work, and so a phone with its screen off stays awake while it brings the recorder back after a USB cable, a minute and a half at most. WorkManager declares it too. And for the lock a phone app holds in a call, which darkens the screen while you hold the phone to your ear to listen to a recording; the proximity sensor it goes by needs no permission, and is read only while JemRec plays a recording on its screen, while a call holds one back, and, once the phone is at your ear, until you take it down.</td></tr>
+    <tr><td><code>WAKE_LOCK</code></td><td>So the keep-alive job can finish its few seconds of work, and so a phone with its screen off stays awake while it brings the recorder back after a USB cable, a minute and a half at most. WorkManager declares it too. And for the lock a phone app holds in a call, which darkens the screen while you hold the phone to your ear to listen to a recording; the proximity sensor it goes by needs no permission, and is read only while JOE plays a recording on its screen, while a call holds one back, and, once the phone is at your ear, until you take it down.</td></tr>
   </table>
 
   <div class="note">
@@ -298,7 +298,7 @@
   <h2>Will it work on your phone?</h2>
   <p>One thing cannot be worked around: whether your phone&rsquo;s audio hardware
      hands over the call at all. Some give both sides, some give one, some give
-     silence. JemRec answers it in about a second &mdash; Settings, Diagnostics,
+     silence. JOE answers it in about a second &mdash; Settings, Diagnostics,
      <strong>Self-test</strong> &mdash; by opening a real capture down the same
      path a call takes and telling you what came out.</p>
   <p class="muted">Both sides of the call have been recorded on six phones,
@@ -308,7 +308,7 @@
      the M34 over Wi-Fi Calling too &mdash; and a OnePlus on LineageOS&nbsp;23.
      Six is not a compatibility list, which is what the self-test is for.</p>
   <p class="muted">OPPO, OnePlus and realme phones on their own systems
-     (ColorOS, OxygenOS, realme UI) refuse JemRec the setting setup grants it
+     (ColorOS, OxygenOS, realme UI) refuse JOE the setting setup grants it
      until a switch of their own is set: <em>Disable system
      optimization</em> on, the last in Developer options&rsquo; Apps section
      (<em>Disable permission monitoring</em> on older ones, or
@@ -322,11 +322,11 @@
       <a href="how-it-works.html">How it works</a>
       <a href="setup.html">Setup</a>
       <a href="privacy-policy.html">Privacy policy</a>
-      <a href="https://github.com/jemcik/JemRec/releases">Releases</a>
-      <a href="https://github.com/jemcik/JemRec">Source on GitHub</a>
-      <a href="https://donatello.to/jemcik">Support JemRec</a>
+      <a href="https://github.com/Khaledhassan12/JOE/releases">Releases</a>
+      <a href="https://github.com/Khaledhassan12/JOE">Source on GitHub</a>
+      <a href="https://donatello.to/jemcik">Support JOE</a>
     </nav>
-    <p>JemRec is free software under the Apache&nbsp;2.0 licence.</p>
+    <p>JOE is free software under the Apache&nbsp;2.0 licence.</p>
     <p class="credit">The F-Droid logo is by William Theaker, Robert Martinez and
        Andrew Nayenko, under
        <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC&nbsp;BY-SA&nbsp;3.0</a>.</p>
