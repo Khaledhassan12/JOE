@@ -12,6 +12,8 @@ import android.util.Log
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -271,7 +273,7 @@ object RecordingStore {
         // loss is said again: only an open of the app took it back, and a
         // drive out, back and out again was said once (review, 2026-11-18).
         if (inFolder == null && treeUri(context) != null) {
-            FolderAccess.savedElsewhere(context, if (target.uri.authority == MediaStore.AUTHORITY) relativePath() else "Joseph's own storage")
+            FolderAccess.savedElsewhere(context, if (target.uri.authority == MediaStore.AUTHORITY) relativePath() else Strings.get(R.string.recordingstore_joseph_s_own_storage))
         } else if (inFolder != null) {
             FolderAccess.reached(context)
         }

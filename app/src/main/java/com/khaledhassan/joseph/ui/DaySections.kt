@@ -59,8 +59,8 @@ internal fun dayStamp(now: Long): Int =
 
 /** When, as a row under [day] shows it: the time alone where the heading
  *  already says the day, the date as well under the others. */
-internal fun timeUnder(day: Day, at: Long): String {
-    val formats = formats()
+internal fun timeUnder(day: Day, at: Long, locale: Locale = Locale.US): String {
+    val formats = formats(locale)
     return if (day == Day.TODAY || day == Day.YESTERDAY) {
         formats.time.format(Date(at))
     } else {
@@ -72,23 +72,23 @@ internal fun timeUnder(day: Day, at: Long): String {
  * The two formatters, made once per thread and remade only when the phone's
  * time zone changes: rows compose three times a second while a recording
  * plays, and a SimpleDateFormat is not cheap to build - nor safe to share
- * across threads, hence one per thread. Both in Latin digits and English
- * words, as the app's other times are, whatever the phone's language: the
- * date was in the phone's, which gave Arabic-Indic digits the looks' fonts do
- * not have, and a month in another language among English words.
+ * across threads, hence one per thread. Both in Latin digits whatever the
+ * language, as the app's other times are: the phone's own gave Arabic-Indic
+ * digits the looks' fonts do not have. The month's name follows the language
+ * the app is shown in (Language.nameLocale), English by default.
  */
-private class Formats(val zone: TimeZone) {
-    val time = SimpleDateFormat("HH:mm", Locale.US).apply { timeZone = zone }
-    val date = SimpleDateFormat("d MMM, HH:mm", Locale.US).apply { timeZone = zone }
+private class Formats(val zone: TimeZone, val locale: Locale) {
+    val time = SimpleDateFormat("HH:mm", locale).apply { timeZone = zone }
+    val date = SimpleDateFormat("d MMM, HH:mm", locale).apply { timeZone = zone }
 }
 
 private val formatsHere = ThreadLocal<Formats>()
 
-private fun formats(): Formats {
+private fun formats(locale: Locale): Formats {
     // getDefault() hands back a fresh copy each time, so compared by id.
     val zone = TimeZone.getDefault()
-    return formatsHere.get()?.takeIf { it.zone.id == zone.id }
-        ?: Formats(zone).also(formatsHere::set)
+    return formatsHere.get()?.takeIf { it.zone.id == zone.id && it.locale == locale }
+        ?: Formats(zone, locale).also(formatsHere::set)
 }
 
 private fun sameDay(a: Calendar, b: Calendar): Boolean =

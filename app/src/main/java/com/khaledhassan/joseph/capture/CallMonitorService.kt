@@ -1,5 +1,7 @@
 package com.khaledhassan.joseph.capture
 
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Language
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -24,6 +26,7 @@ import com.khaledhassan.joseph.calls.CallButton
 import com.khaledhassan.joseph.calls.CallButtonWindow
 import com.khaledhassan.joseph.calls.CallLedger
 import com.khaledhassan.joseph.calls.RecordPrompt
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recorder.BackgroundKill
 import com.khaledhassan.joseph.recorder.CableWatch
 import com.khaledhassan.joseph.recorder.DaemonLauncher
@@ -83,6 +86,9 @@ import java.util.concurrent.atomic.AtomicLong
  * Android 12 still permits from the background.
  */
 class CallMonitorService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(Language.wrap(newBase))
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
@@ -562,7 +568,7 @@ class CallMonitorService : Service() {
      *  service as it is, in the process, and are answers as any other: the
      *  ticket, under the lock a start's changes are made under. */
     private val button: AskButton by lazy {
-        buttonFor(this) { ticket, record -> standDown.holding { answered(ticket, record, "the button") } }
+        buttonFor(this) { ticket, record -> standDown.holding { answered(ticket, record, Strings.get(R.string.callmonitorservice_the_button)) } }
     }
 
     /** Nothing left to ask of the call: the question and the button down,
@@ -1454,6 +1460,7 @@ class CallMonitorService : Service() {
                 warningOnly = warningOnly,
                 recordTicket = RecordPrompt.ticket(this),
             ),
+            say = { it.localized() },
         )
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setContentTitle(notice.title)
@@ -1465,8 +1472,8 @@ class CallMonitorService : Service() {
             // (Notification.CATEGORY_SERVICE): what this is, for the shade.
             .setCategory(Notification.CATEGORY_SERVICE)
         notice.buttonTicket?.let { ticket ->
-            builder.addAction(messageAction("Talk to them", ACTION_TALK, ticket))
-                .addAction(messageAction("Hang up", ACTION_HANG_UP, ticket))
+            builder.addAction(messageAction(Strings.get(R.string.callmonitorservice_talk_to_them), ACTION_TALK, ticket))
+                .addAction(messageAction(Strings.get(R.string.callmonitorservice_hang_up), ACTION_HANG_UP, ticket))
         }
         notice.recordTicket?.let { builder.addAction(RecordPrompt.keptRecord(this, it)) }
         val notification: Notification = builder
@@ -1594,7 +1601,7 @@ class CallMonitorService : Service() {
         LEGACY_CHANNEL_IDS.forEach { runCatching { manager.deleteNotificationChannel(it) } }
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Call recording",
+            Strings.get(R.string.callmonitorservice_call_recording),
             // LOW: permanently visible, so it must never make a sound.
             NotificationManager.IMPORTANCE_LOW,
         ).apply {

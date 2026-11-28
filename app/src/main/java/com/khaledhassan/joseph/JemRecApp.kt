@@ -2,6 +2,7 @@ package com.khaledhassan.joseph
 
 import android.app.Application
 import android.util.Log
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recorder.BackgroundKill
 
 /**
@@ -24,6 +25,7 @@ class JemRecApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Strings.init(this)
         // Off the main thread: binder calls, and a call's wake may be what
         // started this process.
         val app = this

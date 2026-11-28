@@ -61,6 +61,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.ui.theme.DeckColors
 import com.khaledhassan.joseph.ui.theme.MemoColors
 import com.khaledhassan.joseph.ui.theme.MultitrackColors
@@ -155,7 +157,7 @@ private fun Modifier.keyLip(dark: Boolean) = drawBehind {
 internal fun SettingsGear(vm: MainViewModel, tint: Color) {
     val haptics = LocalHapticFeedback.current
     IconButton(onClick = { haptics.tap(); vm.showSettings() }) {
-        Icon(Icons.Filled.Settings, contentDescription = "Settings", tint = tint)
+        Icon(Icons.Filled.Settings, contentDescription = Strings.get(R.string.main_settings), tint = tint)
     }
 }
 
@@ -184,7 +186,7 @@ internal fun Modifier.recordToggle(state: UiState, vm: MainViewModel): Modifier 
             haptics.toggle(it)
             vm.toggleRecording(it)
         }
-        .semantics { contentDescription = "Record calls" }
+        .semantics { contentDescription = Strings.get(R.string.headerparts_record_calls) }
 }
 
 /** The tap an instruction is, in every look's header - none for one that
@@ -366,10 +368,10 @@ internal fun tabCount(state: UiState, tab: HomeTab): Int? =
 
 /** The tab's number, heard as what it counts. */
 internal fun Modifier.countSemantics(count: Int): Modifier =
-    semantics { contentDescription = if (count == 1) "1 recording" else "$count recordings" }
+    semantics { contentDescription = Strings.plural(R.plurals.count_recordings, count, count) }
 
 /** The tabs' names, the same in every look. */
 internal fun tabLabel(tab: HomeTab): String = when (tab) {
-    HomeTab.RECORDINGS -> "Recordings"
-    HomeTab.CALLS -> "Calls"
+    HomeTab.RECORDINGS -> Strings.get(R.string.headerparts_recordings)
+    HomeTab.CALLS -> Strings.get(R.string.headerparts_calls)
 }

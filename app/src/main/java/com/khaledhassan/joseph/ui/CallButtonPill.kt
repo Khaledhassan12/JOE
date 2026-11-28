@@ -27,13 +27,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.CallButton.Face
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.ui.theme.JemRecColors
 import com.khaledhassan.joseph.ui.theme.LocalLook
 import com.khaledhassan.joseph.ui.theme.Look
@@ -70,17 +73,17 @@ internal fun CallButtonPill(face: Face, onRecord: () -> Unit, onNotNow: () -> Un
                         .fillMaxHeight()
                         .heightIn(min = HEIGHT)
                         .clickable(role = Role.Button) { haptics.tap(); onRecord() }
-                        .semantics(mergeDescendants = true) { contentDescription = "Record this call" }
+                        .semantics(mergeDescendants = true) { contentDescription = Strings.get(R.string.callbuttonpill_record_this_call) }
                         .padding(start = 20.dp, end = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Dot()
-                    Text("Record", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.callbuttonpill_record), style = MaterialTheme.typography.titleMedium)
                 }
                 VerticalDivider(Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
                 IconButton(onClick = { haptics.tap(); onNotNow() }, modifier = Modifier.padding(horizontal = 4.dp)) {
-                    Icon(Icons.Filled.Close, contentDescription = "Not now")
+                    Icon(Icons.Filled.Close, contentDescription = Strings.get(R.string.recordthiscalldialog_not_now))
                 }
             }
             Face.STARTING, Face.RECORDING -> Row(
@@ -94,7 +97,7 @@ internal fun CallButtonPill(face: Face, onRecord: () -> Unit, onNotNow: () -> Un
                 // Lit once the recorder has said it records, not before.
                 if (face == Face.RECORDING) Dot()
                 Text(
-                    if (face == Face.RECORDING) "Recording" else "Starting",
+                    if (face == Face.RECORDING) Strings.get(R.string.settings_recording) else Strings.get(R.string.callbuttonpill_starting),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

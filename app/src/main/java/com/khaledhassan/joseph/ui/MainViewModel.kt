@@ -12,6 +12,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import com.khaledhassan.joseph.DeepLink
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.adb.AdbTransport
 import com.khaledhassan.joseph.answering.Greeting
 import com.khaledhassan.joseph.calls.CallRules
@@ -20,6 +21,7 @@ import com.khaledhassan.joseph.calls.VoipApps
 import com.khaledhassan.joseph.capture.CaptureDaemon
 import com.khaledhassan.joseph.capture.LastCallReport
 import com.khaledhassan.joseph.capture.PlaybackService
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.playback.Output
 import com.khaledhassan.joseph.playback.PlayThrough
 import com.khaledhassan.joseph.recorder.BackgroundKill
@@ -290,7 +292,7 @@ class MainViewModel @JvmOverloads constructor(
                     if (recording == null) {
                         // Gone by another way than JemRec's: a file manager's.
                         link.name?.let { Trash.left(app, it) }
-                        tell("that recording is no longer there")
+                        tell(Strings.get(R.string.mainviewmodel_that_recording_is_no_longer))
                         return@launch
                     }
                     // Its row has to be on screen for its player to be, so

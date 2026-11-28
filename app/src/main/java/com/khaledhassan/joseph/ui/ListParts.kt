@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -38,6 +39,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.minutesSeconds
 import com.khaledhassan.joseph.ui.theme.LocalLook
 import com.khaledhassan.joseph.ui.theme.Look
@@ -130,7 +133,7 @@ internal fun NoMatches(why: String) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            "No matches",
+            stringResource(R.string.listparts_no_matches),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
@@ -152,24 +155,24 @@ internal fun NoMatches(why: String) {
  */
 @Composable
 internal fun DayHeading(day: Day, count: Int, calls: Boolean = false) {
+    val title = stringResource(day.titleRes())
     // Heard with what it counts: "Today, 3" said nothing of what the 3 was.
-    val said = "$count ${if (calls) "call" else "recording"}${if (count == 1) "" else "s"}"
+    val said = Strings.plural(if (calls) R.plurals.count_calls else R.plurals.count_recordings, count, count)
     when (LocalLook.current) {
         Look.MEMO -> LookHeading(
-            day.title, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+            title, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
             end = count.toString(), endSaid = said,
         )
         Look.DECK -> LookHeading(
-            day.title, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
+            title, Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
             end = count.toString(), endSaid = said,
         )
         Look.MULTITRACK -> {
             // Recordings are the editor's clips; calls are calls.
-            val unit = if (calls) "CALL" else "CLIP"
             LookHeading(
-                day.title,
+                title,
                 Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp),
-                end = if (count == 1) "1 $unit" else "$count ${unit}S",
+                end = Strings.plural(if (calls) R.plurals.count_calls_caps else R.plurals.count_clips_caps, count, count),
                 flag = true,
                 endSaid = said,
             )
@@ -262,7 +265,7 @@ internal fun LookHeading(
 internal fun DirectionArrow(
     incoming: Boolean,
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    description: String = if (incoming) "Incoming" else "Outgoing",
+    description: String = if (incoming) Strings.get(R.string.callrows_incoming) else Strings.get(R.string.callrows_outgoing),
 ) {
     Icon(
         Icons.Filled.ArrowForward,
@@ -306,4 +309,13 @@ internal fun PauseGlyph(tint: Color, modifier: Modifier = Modifier, size: Dp = 2
 internal fun clock(ms: Int): String {
     val total = (ms / 1000).coerceAtLeast(0)
     return minutesSeconds(total.toLong())
+}
+
+/** The heading's words, in the language the app is shown in. [Day.title] stays
+ *  English for the code that has no resources, as the pure tests read it. */
+private fun Day.titleRes(): Int = when (this) {
+    Day.TODAY -> R.string.day_today
+    Day.YESTERDAY -> R.string.day_yesterday
+    Day.EARLIER -> R.string.day_earlier
+    Day.OTHER -> R.string.day_other
 }

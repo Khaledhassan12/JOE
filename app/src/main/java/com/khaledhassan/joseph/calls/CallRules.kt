@@ -1,5 +1,7 @@
 package com.khaledhassan.joseph.calls
 
+import com.khaledhassan.joseph.language.Strings
+import com.khaledhassan.joseph.R
 import android.content.ContentUris
 import android.content.Context
 import android.net.Uri
@@ -168,7 +170,7 @@ object CallRules {
                 if (!cursor.moveToFirst()) return@use null
                 Chosen(
                     key = key,
-                    name = cursor.getString(0)?.takeIf { it.isNotBlank() } ?: "Unnamed contact",
+                    name = cursor.getString(0)?.takeIf { it.isNotBlank() } ?: Strings.get(R.string.callrules_unnamed_contact),
                     photo = cursor.getString(1)?.takeIf { it.isNotBlank() }?.toUri(),
                 )
             }

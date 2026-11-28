@@ -4,6 +4,8 @@ import android.app.KeyguardManager
 import android.content.Context
 import androidx.core.content.edit
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recorder.DaemonClient
 
 /**
@@ -65,8 +67,8 @@ object UsbDefault {
     /** The notification's button's PendingIntent (see post). */
     internal const val SET_NONE_REQUEST = 3901
 
-    const val TITLE = "Locking your phone stops the recorder"
-    const val ACTION = "Set to No data transfer"
+    val TITLE: String get() = Strings.get(R.string.usbdefault_title)
+    val ACTION: String get() = Strings.get(R.string.usbdefault_action)
 
     /** Whether [functions] hold a data function: anything but debugging. */
     fun dataMode(functions: Long): Boolean = functions and FUNCTION_ADB.inv() != 0L
@@ -74,13 +76,13 @@ object UsbDefault {
     /** [functions] in the words Developer options lists them in (AOSP
      *  Settings' "Use USB for" choices). */
     fun name(functions: Long): String = when {
-        functions and FUNCTION_MTP != 0L -> "File transfer"
-        functions and FUNCTION_PTP != 0L -> "PTP"
-        functions and (FUNCTION_RNDIS or FUNCTION_NCM) != 0L -> "USB tethering"
-        functions and FUNCTION_MIDI != 0L -> "MIDI"
-        functions and FUNCTION_UVC != 0L -> "Webcam"
-        dataMode(functions) -> "a data mode"
-        else -> "No data transfer"
+        functions and FUNCTION_MTP != 0L -> Strings.get(R.string.usbdefault_file_transfer)
+        functions and FUNCTION_PTP != 0L -> Strings.get(R.string.usbdefault_ptp)
+        functions and (FUNCTION_RNDIS or FUNCTION_NCM) != 0L -> Strings.get(R.string.usbdefault_usb_tethering)
+        functions and FUNCTION_MIDI != 0L -> Strings.get(R.string.usbdefault_midi)
+        functions and FUNCTION_UVC != 0L -> Strings.get(R.string.usbdefault_webcam)
+        dataMode(functions) -> Strings.get(R.string.usbdefault_a_data_mode)
+        else -> Strings.get(R.string.usbdefault_no_data_transfer)
     }
 
     /**
@@ -94,20 +96,16 @@ object UsbDefault {
     fun words(functions: Long, didNotStay: Boolean): String {
         val now = name(functions)
         val again = if (didNotStay) {
-            " To set it by hand: Developer options, Default USB configuration, No data transfer."
+            Strings.get(R.string.usbdefault_to_set_it_by_hand)
         } else {
             ""
         }
-        return "Developer options' Default USB configuration is $now. With your screen lock, Android " +
-            "switches USB at every lock and unlock, and each switch stops Joseph's recorder, which may " +
-            "stay stopped until you open Joseph. Calls while the phone is locked can go unrecorded, and locking it " +
-            "during a call cuts the recording. With No data transfer, a computer only charges the phone " +
-            "until you choose File transfer in the USB notification.$again"
+        return Strings.get(R.string.usbdefault_developer_options_default_usb_configuration, now, again)
     }
 
     /** The notification's one line, collapsed. */
     private fun collapsed(functions: Long): String =
-        "Default USB configuration is ${name(functions)}: calls while the phone is locked can go unrecorded."
+        Strings.get(R.string.usbdefault_default_usb_configuration_is_calls, name(functions))
 
     /** The recorder's last answer; null before any. */
     fun stored(context: Context): Long? {
@@ -353,13 +351,13 @@ object UsbDefault {
     /** What the screen says of each outcome, in a snackbar; [cause] is the
      *  last revive's (RecorderHealth.cause), for [Outcome.NOT_STARTED]. */
     internal fun said(outcome: Outcome, cause: com.khaledhassan.joseph.recorder.RecorderHealth.Problem?): String = when (outcome) {
-        Outcome.SETTING -> "Setting Default USB configuration to No data transfer"
-        Outcome.NONE_ALREADY -> "Default USB configuration is No data transfer already"
+        Outcome.SETTING -> Strings.get(R.string.usbdefault_setting_default_usb_configuration_to)
+        Outcome.NONE_ALREADY -> Strings.get(R.string.usbdefault_default_usb_configuration_is_no)
         // Busy is a call ringing or up, recorded or not, or a fetch - the
         // app collecting a recording, as right after every call.
-        Outcome.BUSY -> "Not during a call, or while a recording is saved: try again in a moment"
-        Outcome.UNREADABLE -> "Joseph could not change it: set it in Developer options, Default USB configuration"
-        Outcome.NO_ANSWER -> "Joseph's recorder did not answer: try again in a moment"
+        Outcome.BUSY -> Strings.get(R.string.usbdefault_not_during_a_call_or)
+        Outcome.UNREADABLE -> Strings.get(R.string.usbdefault_joseph_could_not_change_it)
+        Outcome.NO_ANSWER -> Strings.get(R.string.usbdefault_joseph_s_recorder_did_not)
         // Not "did not answer, try again in a moment": no retry starts it
         // until its cause goes - Wi-Fi, the network allowed, the pairing -
         // so in Start recorder's words for each (reviews, rounds 2 and 4).

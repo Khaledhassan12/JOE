@@ -1,5 +1,6 @@
 package com.khaledhassan.joseph.capture
 
+import com.khaledhassan.joseph.language.Language
 import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -63,6 +64,9 @@ import com.khaledhassan.joseph.playback.SoundPosition
  */
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(Language.wrap(newBase))
+    }
 
     private var session: MediaSession? = null
     private var player: SessionPlayer? = null

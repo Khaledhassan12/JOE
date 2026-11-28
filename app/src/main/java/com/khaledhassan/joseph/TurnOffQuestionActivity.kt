@@ -1,5 +1,6 @@
 package com.khaledhassan.joseph
 
+import com.khaledhassan.joseph.language.Language
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +16,9 @@ import com.khaledhassan.joseph.ui.theme.Looks
  * it keeps no history and stays out of Recents.
  */
 class TurnOffQuestionActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(Language.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -1,8 +1,10 @@
 package com.khaledhassan.joseph.ui
 
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.CallHistory
 import com.khaledhassan.joseph.calls.CallHistory.Status
 import com.khaledhassan.joseph.calls.VoipApps
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.Recording
 
 /*
@@ -38,12 +40,12 @@ internal data class ListChip(val kind: ChipKind, val source: String? = null)
 /** A chip's name in words: on the side panel's chips (WordChip), and in the
  *  line that says what narrows a list (narrowedBy) - one name for both. */
 internal fun chipName(chip: ListChip): String = when (chip.kind) {
-    ChipKind.SEARCH -> "Search"
-    ChipKind.FAVORITES -> "Favourites"
-    ChipKind.SOURCE -> chip.source.let { if (it == PHONE_SOURCE) "Phone" else VoipApps.labelForTag(it) ?: it.orEmpty() }
-    ChipKind.KEPT -> "Kept"
-    ChipKind.MESSAGES -> "Messages"
-    ChipKind.NOT_RECORDED -> "Not recorded"
+    ChipKind.SEARCH -> Strings.get(R.string.listchips_search)
+    ChipKind.FAVORITES -> Strings.get(R.string.listchips_favourites)
+    ChipKind.SOURCE -> chip.source.let { if (it == PHONE_SOURCE) Strings.get(R.string.listchips_phone) else VoipApps.labelForTag(it) ?: it.orEmpty() }
+    ChipKind.KEPT -> Strings.get(R.string.listchips_kept)
+    ChipKind.MESSAGES -> Strings.get(R.string.listchips_messages)
+    ChipKind.NOT_RECORDED -> Strings.get(R.string.callrows_not_recorded)
 }
 
 /**
@@ -56,7 +58,7 @@ internal fun narrowedBy(on: Set<ListChip>, query: String): List<String> = buildL
     ChipKind.entries.filter { it != ChipKind.SEARCH }.forEach { kind ->
         on.filter { it.kind == kind }.forEach { add(chipName(it)) }
     }
-    query.trim().takeIf { it.isNotEmpty() }?.let { add("\u201C$it\u201D") }
+    query.trim().takeIf { it.isNotEmpty() }?.let { add(Strings.get(R.string.listchips_u201c_u201d, it)) }
 }
 
 /** An item of a list as the chips see it: a recording, or a call. [source]

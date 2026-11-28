@@ -17,18 +17,33 @@ internal object PlaybackRules {
 
     /** A recording as the media controls name it: who, then what and when;
      *  with nobody known, what and when. */
-    fun titles(caller: String?, app: String?, message: Boolean, whenLabel: String): Titles {
+    fun titles(
+        caller: String?,
+        app: String?,
+        message: Boolean,
+        whenLabel: String,
+        words: KindWords = KindWords.ENGLISH,
+    ): Titles {
         val kind = when {
-            message -> "Message"
-            app != null -> "$app call"
-            else -> "Phone call"
+            message -> words.message
+            app != null -> words.appCall(app)
+            else -> words.phoneCall
         }
         return if (caller != null) Titles(caller, "$kind · $whenLabel") else Titles(kind, whenLabel)
     }
 
     /** What the controls show now: the user's choice (2026-10-23) - the name
      *  once the phone is unlocked, nothing of it while it is locked. */
-    fun shown(unlocked: Titles, locked: Boolean): Titles = if (locked) Titles(LOCKED_TITLE, null) else unlocked
+    fun shown(unlocked: Titles, locked: Boolean, lockedTitle: String = LOCKED_TITLE): Titles =
+        if (locked) Titles(lockedTitle, null) else unlocked
+
+    /** What a recording is called in the controls, in the app's language;
+     *  [ENGLISH] is what the plain JVM tests use. */
+    class KindWords(val message: String, val phoneCall: String, val appCall: (String) -> String) {
+        companion object {
+            val ENGLISH = KindWords("Message", "Phone call") { "$it call" }
+        }
+    }
 
     data class Titles(val title: String, val subtitle: String?)
 

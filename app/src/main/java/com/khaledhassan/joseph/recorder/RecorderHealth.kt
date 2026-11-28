@@ -7,9 +7,11 @@ import android.util.Log
 import androidx.core.content.edit
 import com.khaledhassan.joseph.DeepLink
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.adb.AdbTransport
 import com.khaledhassan.joseph.calls.AfterCall
 import com.khaledhassan.joseph.capture.CaptureDaemon
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.system.AdbdState
 import com.khaledhassan.joseph.system.GlobalSettings
 
@@ -351,20 +353,15 @@ internal object RecorderHealth {
     internal fun post(context: Context, problem: Problem, silent: Boolean = false) {
         val (text, button) = when (problem) {
             Problem.NEEDS_WIFI ->
-                "Calls are not being recorded until the phone is on Wi-Fi for a few seconds. " +
-                    "Any network will do - it does not need internet. Joseph restarts on its own." to null
+                Strings.get(R.string.recorderhealth_calls_are_not_being_recorded) to null
             Problem.NETWORK_NOT_ALLOWED ->
-                "Android has not allowed Wireless debugging on this Wi-Fi, and Joseph needs it " +
-                    "for a few seconds to restart the recorder. Tap Allow this Wi-Fi, tick Always " +
-                    "allow on this network, and tap Allow." to
-                    ("Allow this Wi-Fi" to DeepLink.intent(context, DeepLink.Kind.ALLOW_WIFI))
+                Strings.get(R.string.recorderhealth_android_has_not_allowed_wireless) to
+                    (Strings.get(R.string.headerfacts_allow_this_wi_fi) to DeepLink.intent(context, DeepLink.Kind.ALLOW_WIFI))
             Problem.CANNOT_CONNECT ->
-                "Joseph cannot connect to Wireless debugging. The phone may have forgotten " +
-                    "its pairing. Pairing again takes a minute." to
-                    ("Pair again" to DeepLink.intent(context, DeepLink.Kind.PAIR_AGAIN))
+                Strings.get(R.string.recorderhealth_joseph_cannot_connect_to_wireless) to
+                    (Strings.get(R.string.headerfacts_pair_again) to DeepLink.intent(context, DeepLink.Kind.PAIR_AGAIN))
             Problem.CANNOT_START ->
-                "Joseph could not restart the recorder on this network. Open Joseph, or try " +
-                    "another Wi-Fi network." to null
+                Strings.get(R.string.recorderhealth_joseph_could_not_restart_the) to null
         }
         // The tap: home, whose header says why; the button: the fix.
         val open = PendingIntent.getActivity(context, 0, DeepLink.home(context), PendingIntent.FLAG_IMMUTABLE)
@@ -377,7 +374,7 @@ internal object RecorderHealth {
             android.content.Intent(context, com.khaledhassan.joseph.capture.AfterCallReceiver::class.java).setAction(ACTION_DISMISSED),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val notification = AfterCall.problem(context, "Joseph is not recording calls", text, open, button?.first?.let { it to fix!! })
+        val notification = AfterCall.problem(context, Strings.get(R.string.recorderhealth_joseph_is_not_recording_calls), text, open, button?.first?.let { it to fix!! })
             .setOnlyAlertOnce(true)
             .setDeleteIntent(gone)
             .apply {

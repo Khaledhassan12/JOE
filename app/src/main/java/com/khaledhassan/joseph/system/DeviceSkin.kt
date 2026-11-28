@@ -1,5 +1,8 @@
 package com.khaledhassan.joseph.system
 
+import androidx.annotation.StringRes
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import android.os.Build
 
 /**
@@ -25,27 +28,30 @@ enum class DeviceSkin(
      * updates". Empty where Developer options sits at the top level of Settings,
      * as it does on Samsung once unlocked.
      */
-    private val toDeveloperOptions: String,
+    @StringRes private val toDeveloperOptionsRes: Int?,
 ) {
-    SAMSUNG(""),
-    XIAOMI("Additional settings"),
-    OPLUS("Additional settings"), // OPPO, OnePlus, realme - one Settings family
-    HONOR("System & updates"),
-    HUAWEI("System & updates"),
+    SAMSUNG(null),
+    XIAOMI(R.string.deviceskin_additional_settings),
+    OPLUS(R.string.deviceskin_additional_settings), // OPPO, OnePlus, realme - one Settings family
+    HONOR(R.string.deviceskin_system_updates),
+    HUAWEI(R.string.deviceskin_system_updates),
     // Pixel and everyone who keeps Developer options under System: vivo, Sony,
     // Lenovo, ASUS, ZTE/Nubia, Transsion (Tecno/Infinix/itel), and stock.
-    STOCK("System"),
+    STOCK(R.string.deviceskin_system),
     // Unknown falls in with the most common location rather than refusing to
     // guess; the search fallback shown beside it covers the rest.
-    UNKNOWN("System");
+    UNKNOWN(R.string.deviceskin_system);
 
     /**
      * The path to Developer options, e.g. "System & updates → Developer
      * options" - for the steps that go there once and then flip both debugging
      * switches in place rather than naming the route twice.
      */
+    private val toDeveloperOptions: String
+        get() = toDeveloperOptionsRes?.let { Strings.get(it) }.orEmpty()
+
     val developerOptionsPath: String
-        get() = listOf(toDeveloperOptions, "Developer options")
+        get() = listOf(toDeveloperOptions, Strings.get(R.string.deviceskin_developer_options))
             .filter { it.isNotEmpty() }
             .joinToString(" → ")
 
@@ -56,8 +62,8 @@ enum class DeviceSkin(
      * menu to name, so it says where to look instead.
      */
     val developerOptionsHint: String
-        get() = if (toDeveloperOptions.isEmpty()) "in the main Settings list"
-        else "under $toDeveloperOptions"
+        get() = if (toDeveloperOptions.isEmpty()) Strings.get(R.string.deviceskin_in_the_main_settings_list)
+        else Strings.get(R.string.deviceskin_under, toDeveloperOptions)
 
     companion object {
         /**

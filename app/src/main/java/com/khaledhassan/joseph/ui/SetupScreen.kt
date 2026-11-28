@@ -20,7 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.setup.PairingNotification
 import com.khaledhassan.joseph.setup.Setup
 import com.khaledhassan.joseph.setup.SetupStep
@@ -82,12 +85,12 @@ fun SetupScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
         // title - setup has no app bar of its own, but its heading should not be
         // a size the rest of the app never uses.
         Text(
-            if (askingAfterSetup) "One question" else "Set up Joseph",
+            if (askingAfterSetup) Strings.get(R.string.setup_one_question) else Strings.get(R.string.setup_set_up_joseph),
             style = MaterialTheme.typography.titleLarge,
         )
         Text(
-            if (askingAfterSetup) "Joseph now asks this once of everyone."
-            else "A few short steps, all on this phone.",
+            if (askingAfterSetup) Strings.get(R.string.setup_joseph_now_asks_this_once)
+            else Strings.get(R.string.setup_a_few_short_steps_all),
             style = MaterialTheme.typography.bodyMedium,
         )
 
@@ -174,7 +177,7 @@ private fun CheckingCard() {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CircularProgressIndicator()
-            Text("Checking...", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.setup_checking), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -187,7 +190,7 @@ private fun PermissionsCard(state: UiState, permissionLauncher: PermissionReques
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Allow permissions",
+            Text(stringResource(R.string.setup_allow_permissions),
                 style = MaterialTheme.typography.titleMedium)
             // The first screen of setup, so the first impression of how
             // much work this is going to be. It was four paragraphs to
@@ -202,20 +205,18 @@ private fun PermissionsCard(state: UiState, permissionLauncher: PermissionReques
             // true the moment audio access joined them, and is a
             // different number again on an older Android.
             Text(
-                "Tap Allow below, then Allow to each question Android asks.",
+                stringResource(R.string.setup_tap_allow_below_then_allow_to),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "They let Joseph show you when a call is being recorded, " +
-                    "and find recordings it made before. " +
-                    "It never uses your microphone.",
+                stringResource(R.string.setup_they_let_joseph_show_you_when),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Button(
                 onClick = { haptics.tap(); permissionLauncher.launch(Setup.ASK_PERMISSIONS) },
                 enabled = !state.busy,
-            ) { Text("Allow") }
+            ) { Text(stringResource(R.string.settings_allow)) }
 
         }
     }
@@ -229,50 +230,40 @@ private fun DebuggingChoiceCard(state: UiState, vm: MainViewModel) {
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("USB debugging stays on",
+            Text(stringResource(R.string.setup_usb_debugging_stays_on),
                 style = MaterialTheme.typography.titleMedium)
             Text(
-                "Joseph records through Android's debugging tools, so USB " +
-                    "debugging stays on for as long as it is installed. If it " +
-                    "is turned off, Joseph turns it back on. Wireless debugging " +
-                    "is on only for the few seconds Joseph takes to start its " +
-                    "recorder; if you switch it on yourself, Joseph leaves it on.",
+                stringResource(R.string.setup_joseph_records_through_android_s_debugging),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "While USB debugging is on, a computer you have allowed before " +
-                    "can connect over a cable; while Wireless debugging is on, a " +
-                    "computer paired with this phone can connect on the same " +
-                    "Wi-Fi. To switch debugging off for good, uninstall Joseph first.",
+                stringResource(R.string.setup_while_usb_debugging_is_on_a),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             HorizontalDivider()
             Text(
-                "Android shows a notification each time Joseph connects to " +
-                    "start its recorder, and while a computer's cable is in. " +
-                    "Should Joseph hide it?",
+                stringResource(R.string.setup_android_shows_a_notification_each_time),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "Hidden, nothing on screen reminds you that debugging is on. " +
-                    "You can change this later in Settings.",
+                stringResource(R.string.setup_hidden_nothing_on_screen_reminds_you),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            ButtonPair(listOf("Keep it", "Hide it")) { i, modifier ->
+            ButtonPair(listOf(Strings.get(R.string.setup_keep_it), Strings.get(R.string.setup_hide_it))) { i, modifier ->
                 FilledTonalButton(
                     onClick = { haptics.tap(); vm.setHideDebugNotification(i == 1) },
                     enabled = !state.busy,
                     modifier = modifier,
-                ) { ButtonLabel(if (i == 0) "Keep it" else "Hide it") }
+                ) { ButtonLabel(if (i == 0) Strings.get(R.string.setup_keep_it) else Strings.get(R.string.setup_hide_it)) }
             }
         }
     }
 }
 
 /** [days] as words: "1 day", "7 days". */
-internal fun pairingDays(days: Int): String = if (days == 1) "1 day" else "$days days"
+internal fun pairingDays(days: Int): String = Strings.plural(R.plurals.count_days, days, days)
 
 @Composable
 private fun KeepPairedCard(state: UiState, vm: MainViewModel) {
@@ -282,13 +273,11 @@ private fun KeepPairedCard(state: UiState, vm: MainViewModel) {
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Keep Joseph paired", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_keep_joseph_paired), style = MaterialTheme.typography.titleMedium)
             // What happens without it, in the user's terms: not "the key
             // expires" but a pairing to do again, and when.
             Text(
-                "Android forgets Joseph's pairing ${pairingDays(state.pairingDays)} after it is " +
-                    "made. Calls are still recorded, but the next time the recorder has to " +
-                    "start again - after the phone restarts, say - you would have to pair again.",
+                Strings.get(R.string.setup_android_forgets_joseph_s_pairing, pairingDays(state.pairingDays)),
                 style = MaterialTheme.typography.bodyMedium,
             )
             // Its name where a phone's Developer options show it - the
@@ -296,21 +285,18 @@ private fun KeepPairedCard(state: UiState, vm: MainViewModel) {
             // else it keeps: a computer's approval is not JemRec's to extend
             // without saying so.
             Text(
-                "Joseph can turn Android's pairing timeout off - Disable adb " +
-                    "authorization timeout, in Developer options on phones that show " +
-                    "it - so no pairing is forgotten, nor a computer you allowed for " +
-                    "USB debugging. You can change this later in Settings.",
+                stringResource(R.string.setup_joseph_can_turn_android_s_pairing),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             // Two equal buttons, neither styled as the expected one, as the
             // debugging question's.
-            ButtonPair(listOf("Leave it", "Keep it paired")) { i, modifier ->
+            ButtonPair(listOf(Strings.get(R.string.setup_leave_it), Strings.get(R.string.setup_keep_it_paired))) { i, modifier ->
                 FilledTonalButton(
                     onClick = { haptics.tap(); vm.setKeepPaired(i == 1) },
                     enabled = !state.busy,
                     modifier = modifier,
-                ) { ButtonLabel(if (i == 0) "Leave it" else "Keep it paired") }
+                ) { ButtonLabel(if (i == 0) Strings.get(R.string.setup_leave_it) else Strings.get(R.string.setup_keep_it_paired)) }
             }
         }
     }
@@ -327,28 +313,25 @@ private fun BackgroundCard(state: UiState, vm: MainViewModel) {
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Let Joseph keep running",
+            Text(stringResource(R.string.setup_let_joseph_keep_running),
                 style = MaterialTheme.typography.titleMedium)
             // What it is, before where to tap: the worry is "will this
             // drain my battery or do something odd", and the answer is
             // that it only lets JemRec come back after the phone puts it
             // to sleep, which is what a call recorder has to do.
             Text(
-                "This phone can stop apps in the background to save power. " +
-                    "If it stops Joseph, a call can go unrecorded until you " +
-                    "open the app again.",
+                stringResource(R.string.setup_this_phone_can_stop_apps_in),
                 style = MaterialTheme.typography.bodyMedium,
             )
             // The middle step is this phone's own: what to do on the
             // screen the button opens, in its words (AutoStart).
             Steps(
-                "Tap $launch below.",
+                Strings.get(R.string.setup_tap_below, launch),
                 instruction,
-                "Come back to Joseph - it moves on by itself.",
+                Strings.get(R.string.setup_come_back_to_joseph_it),
             )
             Text(
-                "Joseph cannot check this setting, so it only asks once. " +
-                    "You can change it later from Settings.",
+                stringResource(R.string.setup_joseph_cannot_check_this_setting_so),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -360,7 +343,7 @@ private fun BackgroundCard(state: UiState, vm: MainViewModel) {
             // read the setting either way), so coming back moves setup
             // on, the way Developer options does. "Not now" skips; the
             // warning built for a background kill brings the ask back.
-            val labels = listOf("Not now", launch)
+            val labels = listOf(Strings.get(R.string.recordthiscalldialog_not_now), launch)
             ButtonPair(labels) { i, modifier ->
                 FilledTonalButton(
                     onClick = {
@@ -384,7 +367,7 @@ private fun DeveloperOptionsCard(state: UiState, vm: MainViewModel) {
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Turn on Developer options",
+            Text(stringResource(R.string.setup_turn_on_developer_options),
                 style = MaterialTheme.typography.titleMedium)
             // "Developer options" is the most alarming phrase in this
             // whole flow to someone who is not one. The reassurance goes
@@ -394,12 +377,11 @@ private fun DeveloperOptionsCard(state: UiState, vm: MainViewModel) {
             // Developer options are does not. She is not deciding whether
             // to want them, she is deciding whether this is safe.
             Text(
-                "This sounds technical. It is not, and nothing about your " +
-                    "phone changes.",
+                stringResource(R.string.setup_this_sounds_technical_it_is_not),
                 style = MaterialTheme.typography.bodyMedium,
             )
             Steps(
-                "Tap About phone below.",
+                Strings.get(R.string.setup_tap_about_phone_below),
                 // Where Build number lives is the one instruction here
                 // that is certainly wrong on another make of phone: it is
                 // loose in About phone on this one, tucked inside Software
@@ -407,19 +389,17 @@ private fun DeveloperOptionsCard(state: UiState, vm: MainViewModel) {
                 // and on a Xiaomi there is no "Build number" row at all,
                 // you tap "OS version". Naming the likely places, and the
                 // one alternate label, beats naming a single path.
-                "Find Build number and tap it seven times. On some phones " +
-                    "it sits inside Software information or Version, or the " +
-                    "row itself is called OS version.",
-                "Type your PIN if asked.",
+                Strings.get(R.string.setup_find_build_number_and_tap),
+                Strings.get(R.string.setup_type_your_pin_if_asked),
                 // No button to tap here any more. The app re-derives the
                 // step every time it returns to the foreground, so coming
                 // back from Settings is itself what advances this - the old
                 // "I have done it" only re-ran that same check, and sat
                 // greyed while it ran.
-                "Come back to Joseph - it notices on its own.",
+                Strings.get(R.string.setup_come_back_to_joseph_it_2),
             )
             Text(
-                "A message saying you are now a developer means it worked.",
+                stringResource(R.string.setup_a_message_saying_you_are_now),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -427,7 +407,7 @@ private fun DeveloperOptionsCard(state: UiState, vm: MainViewModel) {
             // last step. The destination is the label; "Open" was doing
             // nothing the button shape does not.
             Button(onClick = { haptics.tap(); Setup.openAboutPhone(context) }) {
-                Text("About phone")
+                Text(stringResource(R.string.setup_about_phone))
             }
             // Android 17 on some phones will not tell apps whether
             // Developer options are on, so "it notices on its own"
@@ -437,15 +417,14 @@ private fun DeveloperOptionsCard(state: UiState, vm: MainViewModel) {
             // and that is where they find out.
             if (state.developerOptionsHidden) {
                 Text(
-                    "This phone does not tell Joseph whether Developer " +
-                        "options are on. If they are, carry on.",
+                    stringResource(R.string.setup_this_phone_does_not_tell_joseph),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TextButton(
                     onClick = { haptics.tap(); vm.confirmDeveloperOptions() },
                     enabled = !state.busy,
-                ) { Text("They are on already") }
+                ) { Text(stringResource(R.string.setup_they_are_on_already)) }
             }
         }
     }
@@ -463,7 +442,7 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
             val bothOn = state.usbDebugging != GlobalSettings.Reading.OFF &&
                 state.wirelessDebuggingOn
             Text(
-                if (bothOn) "Pair with this phone" else "Turn on debugging and pair",
+                if (bothOn) Strings.get(R.string.setup_pair_with_this_phone) else Strings.get(R.string.setup_turn_on_debugging_and_pair),
                 style = MaterialTheme.typography.titleMedium,
             )
             // Back here without asking: say why, and that nothing
@@ -472,12 +451,9 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
                 // Why, where the timeout is on - the usual cause - and the
                 // switch that stops it (KeepPaired).
                 val why = if (state.pairingKept) "" else
-                    " Android deletes it ${pairingDays(state.pairingDays)} after it is made, " +
-                        "unless Keep Joseph paired is on in Settings."
+                    Strings.get(R.string.setup_android_deletes_it_after_it, pairingDays(state.pairingDays))
                 Text(
-                    "Wireless debugging no longer lets Joseph in, as happens once its " +
-                        "pairing is deleted.$why Pair again to record calls; your " +
-                        "recordings and settings stay as they are.",
+                    Strings.get(R.string.setup_wireless_debugging_no_longer_lets, why),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -486,14 +462,12 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
             // somewhere other than where it appeared will otherwise
             // assume they have misread the instruction.
             Text(
-                "Android shows the pairing code in a small window that " +
-                    "closes if you leave Settings, so you type it into the " +
-                    "Joseph notification instead.",
+                stringResource(R.string.setup_android_shows_the_pairing_code_in),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (!state.wirelessDebuggingOn) {
                 Text(
-                    "Be on Wi-Fi first: Wireless debugging only stays on with Wi-Fi.",
+                    stringResource(R.string.setup_be_on_wi_fi_first_wireless),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -502,9 +476,7 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
             // #61 and #64, a OnePlus each (ShellGrant).
             if (state.systemOptimizationSwitch) {
                 Text(
-                    "This phone will not let Joseph finish setting up until one more " +
-                        "switch is on, in Developer options too: ${ShellGrant.SWITCH}. " +
-                        "Leave it that way afterwards.",
+                    Strings.get(R.string.setup_this_phone_will_not_let, ShellGrant.SWITCH),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -517,8 +489,7 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
             // say "swipe down".
             if (state.pairingNotificationsBlocked) {
                 Text(
-                    "Joseph's notifications are turned off, so the code box " +
-                        "cannot appear. Turn them on first.",
+                    stringResource(R.string.setup_joseph_s_notifications_are_turned_off),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -527,7 +498,7 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
                         haptics.tap()
                         PairingNotification.openNotificationSettings(context)
                     },
-                ) { Text("Turn on notifications") }
+                ) { Text(stringResource(R.string.setup_turn_on_notifications)) }
             }
 
             val skin = DeviceSkin.current()
@@ -535,26 +506,20 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
                 *buildList {
                     if (bothOn) {
                         add(
-                            "Tap Open settings below, open Wireless debugging " +
-                                "(search Settings for it if needed) and tap Pair " +
-                                "device with pairing code. Leave the code window open."
+                            Strings.get(R.string.setup_tap_open_settings_below_open)
                         )
                     } else {
                         add(developerOptionsStep(skin, mayBeOff = state.developerOptionsHidden))
                         add(debuggingSwitchesStep(state.usbDebugging, state.wirelessDebuggingOn))
                         add(
-                            "Open Wireless debugging and tap Pair device with " +
-                                "pairing code. Leave the code window open."
+                            Strings.get(R.string.setup_open_wireless_debugging_and_tap)
                         )
                     }
                     add(
-                        "Swipe down from the top of the screen, tap Enter code " +
-                            "on the Joseph notification, type the six digits and send."
+                        Strings.get(R.string.setup_swipe_down_from_the_top)
                     )
                     add(
-                        "The notification says what happens next. If a switch " +
-                            "went off, turn it back on - it connects by itself, " +
-                            "no new code needed. When it says done, come back here."
+                        Strings.get(R.string.setup_the_notification_says_what_happens)
                     )
                 }.toTypedArray()
             )
@@ -563,14 +528,12 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
             // has said it above.
             val lasts = when {
                 state.pairingKept || state.keepPairedWaiting == true ->
-                    " You only do this once; the phone remembers it after restarts."
+                    Strings.get(R.string.setup_you_only_do_this_once)
                 state.pairingLost -> ""
-                else -> " The phone remembers it after restarts, for ${pairingDays(state.pairingDays)} - " +
-                    "unless Keep Joseph paired is on in Settings."
+                else -> Strings.get(R.string.setup_the_phone_remembers_it_after, pairingDays(state.pairingDays))
             }
             Text(
-                "The Joseph notification is already waiting for you - if it " +
-                    "slides away, swipe down again.$lasts",
+                Strings.get(R.string.setup_the_joseph_notification_is_already, lasts),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -584,11 +547,11 @@ private fun PairingCard(state: UiState, vm: MainViewModel) {
                         Setup.openSettings(context)
                     },
                     enabled = !state.busy,
-                ) { Text("Open settings") }
+                ) { Text(stringResource(R.string.setup_open_settings)) }
                 TextButton(
                     onClick = { haptics.tap(); vm.startPairingNotification() },
                     enabled = !state.busy,
-                ) { Text("Show the code field again") }
+                ) { Text(stringResource(R.string.setup_show_the_code_field_again)) }
             }
         }
     }
@@ -603,11 +566,10 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
             Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Finish connecting",
+            Text(stringResource(R.string.setup_finish_connecting),
                 style = MaterialTheme.typography.titleMedium)
             Text(
-                "Already paired - Joseph only needs to reach this phone " +
-                    "once. You will not pair again.",
+                stringResource(R.string.setup_already_paired_joseph_only_needs_to),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (state.usbDebugging == GlobalSettings.Reading.OFF || !state.wirelessDebuggingOn) {
@@ -618,8 +580,7 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
                         state.usbDebugging, state.wirelessDebuggingOn,
                         mayLookOn = true,
                     ),
-                    "Stay on that screen a few seconds so Joseph connects, " +
-                        "then come back here.",
+                    Strings.get(R.string.setup_stay_on_that_screen_a),
                 )
                 // Start connecting in the BACKGROUND, then open Settings -
                 // so the connect lands while the user is still on the
@@ -631,26 +592,23 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
                         vm.reconnect()
                         Setup.openSettings(context)
                     },
-                ) { Text("Open settings") }
+                ) { Text(stringResource(R.string.setup_open_settings)) }
             } else {
                 // Both switches on but the session did not open - rarer.
                 // Keep trying in the background for a while rather than
                 // taking a single shot.
                 Text(
                     if (state.usbDebugging == GlobalSettings.Reading.UNKNOWN) {
-                        "Wireless debugging is on, but Joseph could not reach " +
-                            "this phone just now. Check that USB debugging is on " +
-                            "too, then tap Try again."
+                        Strings.get(R.string.setup_wireless_debugging_is_on_but)
                     } else {
-                        "Both switches are on, but Joseph could not reach this " +
-                            "phone just now. Tap Try again."
+                        Strings.get(R.string.setup_both_switches_are_on_but)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 FilledTonalButton(
                     onClick = { haptics.tap(); vm.reconnect() },
                     enabled = !state.busy,
-                ) { Text("Try again") }
+                ) { Text(stringResource(R.string.setup_try_again)) }
             }
         }
     }
@@ -673,17 +631,16 @@ private fun FinishingCard(state: UiState, vm: MainViewModel) {
                 // Only while it is working: failed, nothing is until
                 // Try again, and a spinner then said otherwise.
                 if (failed == null || state.busy) CircularProgressIndicator()
-                Text("Almost done", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.setup_almost_done), style = MaterialTheme.typography.titleMedium)
             }
             if (failed == null) {
                 Text(
-                    "Paired. Joseph is starting the recorder now. This takes a " +
-                        "few seconds, and there is nothing left for you to do.",
+                    stringResource(R.string.setup_paired_joseph_is_starting_the_recorder),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             } else {
                 Text(
-                    "Paired, but starting the recorder did not work: $failed",
+                    Strings.get(R.string.setup_paired_but_starting_the_recorder, failed),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 // Most failures are a switch to turn on first (ShellGrant).
@@ -693,10 +650,10 @@ private fun FinishingCard(state: UiState, vm: MainViewModel) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Button(onClick = vm::retryFinish, enabled = !state.busy) { Text("Try again") }
+                    Button(onClick = vm::retryFinish, enabled = !state.busy) { Text(stringResource(R.string.setup_try_again)) }
                     TextButton(
                         onClick = { haptics.tap(); Setup.openSettings(context) },
-                    ) { Text("Open settings") }
+                    ) { Text(stringResource(R.string.setup_open_settings)) }
                 }
             }
         }
@@ -722,10 +679,7 @@ private fun FinishingCard(state: UiState, vm: MainViewModel) {
  * there.
  */
 private fun developerOptionsStep(skin: DeviceSkin, mayBeOff: Boolean = false): String =
-    "Tap Open settings below and search for Developer options - usually " +
-        "${skin.developerOptionsHint}." +
-        if (mayBeOff) " Not there? Turn them on first: About phone, then tap Build " +
-            "number seven times." else ""
+    Strings.get(R.string.setup_tap_open_settings_below_and, skin.developerOptionsHint, if) (mayBeOff) Strings.get(R.string.setup_not_there_turn_them_on) else ""
 
 /**
  * The two debugging switches as ONE step. Both must be on - Wireless debugging
@@ -752,21 +706,19 @@ private fun debuggingSwitchesStep(
     append(
         when {
             usbOff && !wirelessOn ->
-                "Turn on USB debugging and Wireless debugging - both, in any order. No cable needed."
-            usbOff -> "Turn on USB debugging too - Wireless debugging is already on. No cable needed."
+                Strings.get(R.string.setup_turn_on_usb_debugging_and)
+            usbOff -> Strings.get(R.string.setup_turn_on_usb_debugging_too)
             usbUnknown && !wirelessOn ->
-                "Turn on Wireless debugging, and USB debugging if it is not on yet - in any " +
-                    "order. No cable needed."
-            usbUnknown -> "Check that USB debugging is on too - Wireless debugging is. No cable needed."
-            else -> "Turn on Wireless debugging too - USB debugging is already on."
+                Strings.get(R.string.setup_turn_on_wireless_debugging_and)
+            usbUnknown -> Strings.get(R.string.setup_check_that_usb_debugging_is)
+            else -> Strings.get(R.string.setup_turn_on_wireless_debugging_too)
         }
     )
-    if (mayLookOn) append(" If a switch already looks on, turn it off and on once.")
+    if (mayLookOn) append(Strings.get(R.string.setup_if_a_switch_already_looks))
     append(
-        " Some phones switch USB debugging off each time Developer options opens - if it is " +
-            "off again when you come back to that screen, turn it on again."
+        Strings.get(R.string.setup_some_phones_switch_usb_debugging)
     )
-    if (!wirelessOn) append(" If asked to allow this network, tick Always allow.")
+    if (!wirelessOn) append(Strings.get(R.string.setup_if_asked_to_allow_this))
 }
 
 /**

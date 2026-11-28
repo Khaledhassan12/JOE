@@ -39,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.ui.theme.DeckColors
 import com.khaledhassan.joseph.ui.theme.LookFonts
 import com.khaledhassan.joseph.ui.theme.deckColors
@@ -100,11 +102,11 @@ private fun DeckLcd(state: UiState, vm: MainViewModel, marks: Marks, c: DeckColo
     val glow = deckGlow(c, ink)
     val small = deckSmall(c, ink)
     val word = when (status) {
-        RecorderStatus.READY -> "REC READY"
-        RecorderStatus.STARTING -> "STARTING"
-        RecorderStatus.CHECKING -> "CHECKING"
-        RecorderStatus.OFF -> "OFF"
-        RecorderStatus.CANNOT -> "CAN'T REC"
+        RecorderStatus.READY -> Strings.get(R.string.deckheader_rec_ready)
+        RecorderStatus.STARTING -> Strings.get(R.string.deckheader_starting)
+        RecorderStatus.CHECKING -> Strings.get(R.string.multitrackheader_checking)
+        RecorderStatus.OFF -> Strings.get(R.string.deckheader_off)
+        RecorderStatus.CANNOT -> Strings.get(R.string.deckheader_can_t_rec)
     }
     // Under the word: the marks while it can record; what to do while it
     // cannot - the old header's second line, the Wi-Fi question a tap away.
@@ -157,14 +159,14 @@ private fun DeckLcd(state: UiState, vm: MainViewModel, marks: Marks, c: DeckColo
 }
 
 private fun deckWords(instruction: Instruction): String = when (instruction) {
-    Instruction.SWITCH_ON -> "PRESS REC TO RECORD CALLS"
-    Instruction.SWITCH_ON_OVER_WIFI -> "DEBUGGING OFF · REC NEEDS WI-FI"
-    Instruction.ALLOW_WIFI -> "TAP TO ALLOW THIS WI-FI"
-    Instruction.JOIN_WIFI -> "JOIN ANY WI-FI · RESUMES ITSELF"
-    Instruction.PAIR_AGAIN -> "TAP TO PAIR AGAIN"
-    Instruction.START_AGAIN -> "TAP TO START IT AGAIN"
-    Instruction.TURN_ON_NOTIFICATIONS -> "TAP TO TURN ON NOTIFICATIONS"
-    Instruction.ALLOW_BACKGROUND -> "TAP TO ALLOW BACKGROUND USE"
+    Instruction.SWITCH_ON -> Strings.get(R.string.deckheader_press_rec_to_record_calls)
+    Instruction.SWITCH_ON_OVER_WIFI -> Strings.get(R.string.deckheader_debugging_off_rec_needs_wi)
+    Instruction.ALLOW_WIFI -> Strings.get(R.string.multitrackheader_tap_to_allow_this_wi)
+    Instruction.JOIN_WIFI -> Strings.get(R.string.multitrackheader_join_any_wi_fi_resumes)
+    Instruction.PAIR_AGAIN -> Strings.get(R.string.multitrackheader_tap_to_pair_again)
+    Instruction.START_AGAIN -> Strings.get(R.string.multitrackheader_tap_to_start_it_again)
+    Instruction.TURN_ON_NOTIFICATIONS -> Strings.get(R.string.multitrackheader_tap_to_turn_on_notifications)
+    Instruction.ALLOW_BACKGROUND -> Strings.get(R.string.multitrackheader_tap_to_allow_background_use)
 }
 
 /** The state in the LCD's dots: shrunk to fit one line, unless not

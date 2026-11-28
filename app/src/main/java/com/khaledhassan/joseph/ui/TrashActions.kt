@@ -2,6 +2,8 @@ package com.khaledhassan.joseph.ui
 
 import android.app.Application
 import android.content.IntentSender
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.BulkDeleteResult
 import com.khaledhassan.joseph.recordings.DeleteResult
 import com.khaledhassan.joseph.recordings.Recording
@@ -46,7 +48,7 @@ internal class TrashActions(
             is DeleteResult.NeedsConsent -> askAndroid(result.request, refused = RESTORE_CANCELLED)
             // A snackbar too, as Restore all's: the row stayed, and only
             // Diagnostics said why.
-            is DeleteResult.Failed -> log.tell("could not restore ${recording.name}: ${result.error.message}")
+            is DeleteResult.Failed -> log.tell(Strings.get(R.string.trashactions_could_not_restore, recording.name, result.error.message))
         }
         reading.now()
     }
@@ -56,7 +58,7 @@ internal class TrashActions(
         val all = state.value.trashed
         if (all.isEmpty()) return@run
         val result = withContext(Dispatchers.IO) { Trash.restoreAll(app, all) }
-        report(all.size, result, done = { "restored $it" }, refused = RESTORE_CANCELLED)
+        report(all.size, result, done = { Strings.get(R.string.trashactions_restored, it) }, refused = RESTORE_CANCELLED)
         reading.now()
     }
 
@@ -85,8 +87,8 @@ internal class TrashActions(
                 val still = all.mapNotNull { listed[it.uri] }
                 val result = withContext(Dispatchers.IO) { Trash.deleteForGood(app, still) }
                 // Any list open reads it again (RecordingsList's delete).
-                if (result.deleted > 0) RecordingLibrary.announce("deleted for good")
-                report(still.size, result, done = { "deleted for good $it" }, leaving = true)
+                if (result.deleted > 0) RecordingLibrary.announce(Strings.get(R.string.trashactions_deleted_for_good))
+                report(still.size, result, done = { Strings.get(R.string.trashactions_deleted_for_good_2, it) }, leaving = true)
                 reading.now()
             } finally {
                 claims.letGo(all)
@@ -105,14 +107,14 @@ internal class TrashActions(
         of: Int,
         result: BulkDeleteResult,
         done: (Int) -> String,
-        couldNot: (Int) -> String = { "could not do $it" },
+        couldNot: (Int) -> String = { Strings.get(R.string.trashactions_could_not_do, it) },
         leaving: Boolean = false,
         refused: String = DELETION_CANCELLED,
     ) {
         val asked = of - result.deleted - result.failed
         val summary = listOfNotNull(
             done(result.deleted).takeIf { result.deleted > 0 },
-            "asking Android about $asked".takeIf { result.needsConsent != null && asked > 0 },
+            Strings.get(R.string.trashactions_asking_android_about, asked).takeIf { result.needsConsent != null && asked > 0 },
             couldNot(result.failed).takeIf { result.failed > 0 },
         ).joinToString(", ")
         if (result.failed > 0) log.tell(summary) else if (summary.isNotEmpty()) log.say(summary)
@@ -147,7 +149,7 @@ internal class TrashActions(
     }
 
     private companion object {
-        const val DELETION_CANCELLED = "deletion cancelled"
-        const val RESTORE_CANCELLED = "restore cancelled"
+        val DELETION_CANCELLED: String get() = Strings.get(R.string.trashactions_deletion_cancelled)
+        val RESTORE_CANCELLED: String get() = Strings.get(R.string.trashactions_restore_cancelled)
     }
 }

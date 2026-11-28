@@ -6,7 +6,9 @@ import android.util.Log
 import androidx.core.content.edit
 import com.khaledhassan.joseph.DeepLink
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.AfterCall
+import com.khaledhassan.joseph.language.Strings
 
 /**
  * The folder chosen for recordings lost - [WHY_LOST] - and said: on home
@@ -24,7 +26,7 @@ internal object FolderAccess {
     /** What may have happened to it, said the same in the notification, on
      *  home and in Settings: two of them had lost the drive (reviews,
      *  2026-11-18). */
-    const val WHY_LOST = "moved, deleted, its drive taken out, or its access taken back"
+    val WHY_LOST: String get() = Strings.get(R.string.folderaccess_why_lost)
 
     /** Among the problems' ids (AfterCall's 31 and 33, MissedCalls' 32,
      *  RecorderHealth's 34, BackgroundKill's 35). */
@@ -54,9 +56,7 @@ internal object FolderAccess {
             // The words before the lock, as the PendingIntents below (review
             // round 2): reached(), on the main thread, must not wait on what
             // another thread asks Android under it.
-            val text = "Joseph can no longer reach ${RecordingStore.chosenWords(RecordingStore.describe(context))} " +
-                "- $WHY_LOST - so this call was saved in $where. " +
-                "Choose the folder again in Joseph."
+            val text = Strings.get(R.string.folderaccess_joseph_can_no_longer_reach, RecordingStore.chosenWords(RecordingStore.describe(context)), WHY_LOST, where)
             // The tap: home, whose card says it too; the button: Android's
             // folder picker, at once. Built before the lock too: their
             // PendingIntents ask Android's activity manager (review round 3).
@@ -65,7 +65,7 @@ internal object FolderAccess {
                 context, 3601, DeepLink.intent(context, DeepLink.Kind.CHOOSE_FOLDER),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
-            tellOnce(context, AfterCall.problem(context, "Recording saved elsewhere", text, tap, "Choose again" to choose).build(), tree)
+            tellOnce(context, AfterCall.problem(context, Strings.get(R.string.folderaccess_recording_saved_elsewhere), text, tap, Strings.get(R.string.home_choose_again) to choose).build(), tree)
         }.onFailure { Log.w(TAG, "store: could not say the folder is lost", it) }
     }
 

@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 
 /**
  * Whether the answering machine works on this phone - found out, not assumed.
@@ -79,15 +81,12 @@ object AnswerDiagnostics {
         val problem: String?
             get() = when {
                 !permissions && "mute" in missing.split(',') ->
-                    "This phone does not let the recorder mute your microphone, so a caller would " +
-                        "hear the room."
+                    Strings.get(R.string.answerdiagnostics_this_phone_does_not_let)
                 !permissions && "calls" in missing.split(',') ->
-                    "The recorder cannot tell when another app is in a call here, so it would " +
-                        "never answer."
-                !permissions -> "The recorder lacks a permission it needs here."
+                    Strings.get(R.string.answerdiagnostics_the_recorder_cannot_tell_when)
+                !permissions -> Strings.get(R.string.answerdiagnostics_the_recorder_lacks_a_permission)
                 !inCallMusic && !screening && !audioUnread ->
-                    "This phone has no way to play a greeting into a call: its audio setup has " +
-                        "no in-call music output."
+                    Strings.get(R.string.answerdiagnostics_this_phone_has_no_way)
                 else -> null
             }
     }
@@ -101,7 +100,7 @@ object AnswerDiagnostics {
         audioUnread = fields["incallmusic"] == "-1",
         describe = listOfNotNull(
             fields["maker"], fields["model"], fields["soc"]?.let { "($it)" },
-            fields["sdk"]?.let { "Android API $it" },
+            fields["sdk"]?.let { Strings.get(R.string.answerdiagnostics_android_api, it) },
         ).joinToString(" "),
     )
 
@@ -136,13 +135,13 @@ object AnswerDiagnostics {
      * from its start (2026-11-12). No mark ([wifi] 0, or -1: not read, or a recorder before
      * 0.31, which sends none) leaves the voice type to say, as before. Pure.
      */
-    fun callType(voice: Int, wifi: Int): String = if (wifi == 1) "Wi-Fi Calling" else when (voice) {
+    fun callType(voice: Int, wifi: Int): String = if (wifi == 1) Strings.get(R.string.answerdiagnostics_wi_fi_calling) else when (voice) {
         1, 2, 4, 7, 11, 16 -> "2G"
         3, 5, 6, 8, 9, 10, 12, 14, 15, 17 -> "3G"
-        13 -> "VoLTE"
-        18 -> "Wi-Fi Calling"
-        20 -> "VoNR"
-        else -> "an unknown call type"
+        13 -> Strings.get(R.string.answerdiagnostics_volte)
+        18 -> Strings.get(R.string.answerdiagnostics_wi_fi_calling)
+        20 -> Strings.get(R.string.answerdiagnostics_vonr)
+        else -> Strings.get(R.string.answerdiagnostics_an_unknown_call_type)
     }
 
     fun rememberStageOne(context: Context, fields: Map<String, String>) {
@@ -351,10 +350,10 @@ object AnswerDiagnostics {
         if (results.isEmpty()) return null
         return results.entries.sortedBy { it.key }.joinToString("; ") { (type, v) ->
             when (v) {
-                Verdict.WORKS -> "Works on $type"
-                Verdict.LIKELY -> "Very likely works on $type"
-                Verdict.FAILS -> "Does not work on $type"
-                Verdict.INCONCLUSIVE -> "Test on $type did not finish"
+                Verdict.WORKS -> Strings.get(R.string.answerdiagnostics_works_on, type)
+                Verdict.LIKELY -> Strings.get(R.string.answerdiagnostics_very_likely_works_on, type)
+                Verdict.FAILS -> Strings.get(R.string.answerdiagnostics_does_not_work_on, type)
+                Verdict.INCONCLUSIVE -> Strings.get(R.string.answerdiagnostics_test_on_did_not_finish, type)
             }
         }
     }
@@ -369,14 +368,14 @@ object AnswerDiagnostics {
         mixer: Set<String> = emptySet(),
     ): String =
         buildString {
-            appendLine("Joseph $appVersion - answering machine report")
-            appendLine("Checks: ${stageOneLine ?: "not run"}")
-            appendLine("Route: $route")
+            appendLine(Strings.get(R.string.answerdiagnostics_joseph_answering_machine_report, appVersion))
+            appendLine(Strings.get(R.string.answerdiagnostics_checks, stageOneLine ?: Strings.get(R.string.answerdiagnostics_not_run)))
+            appendLine(Strings.get(R.string.answerdiagnostics_route, route))
             if (results.isEmpty()) {
-                appendLine("Test calls: none yet")
+                appendLine(Strings.get(R.string.answerdiagnostics_test_calls_none_yet))
             } else {
                 results.entries.sortedBy { it.key }.forEach { (type, v) ->
-                    appendLine("Test call on $type: $v" + if (type in mixer) " (through the mixer)" else "")
+                    appendLine(Strings.get(R.string.answerdiagnostics_test_call_on, type, v, if) (type in mixer) Strings.get(R.string.answerdiagnostics_through_the_mixer) else "")
                 }
             }
         }.trimEnd()

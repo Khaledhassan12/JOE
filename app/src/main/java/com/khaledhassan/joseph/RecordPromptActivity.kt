@@ -1,5 +1,6 @@
 package com.khaledhassan.joseph
 
+import com.khaledhassan.joseph.language.Language
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -52,6 +53,9 @@ import com.khaledhassan.joseph.ui.theme.Looks
  * phone maker's may go by rules of its own (CallButton).
  */
 class RecordPromptActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(Language.wrap(newBase))
+    }
 
     private var stopWatching: (() -> Unit)? = null
 

@@ -10,7 +10,9 @@ import android.util.Log
 import androidx.core.content.edit
 import com.khaledhassan.joseph.DeepLink
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.AfterCall
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.setup.Setup
 import com.khaledhassan.joseph.system.AutoStart
 
@@ -209,7 +211,7 @@ object BackgroundKill {
      * newest kill not already reported, sharing KEY_LAST with checkOwnRecords so
      * the same kill is never told twice.
      */
-    fun warnFromDaemon(context: Context) = warnNewKill(context, fromDaemon = true, "woken by the recorder")
+    fun warnFromDaemon(context: Context) = warnNewKill(context, fromDaemon = true, Strings.get(R.string.backgroundkill_woken_by_the_recorder))
 
     /**
      * Kills after this time count, or null when none do yet and a baseline is
@@ -258,8 +260,8 @@ object BackgroundKill {
         Log.i(TAG, "backgroundkill: system killed Joseph at ${kill.timestampMs} (reason ${kill.reason}, $where); warning")
         post(
             context, screen,
-            "Joseph was stopped in the background",
-            "This phone stopped Joseph in the background, so a call could go unrecorded.",
+            Strings.get(R.string.backgroundkill_joseph_was_stopped_in_the),
+            Strings.get(R.string.backgroundkill_this_phone_stopped_joseph_in),
         )
     }
 
@@ -280,9 +282,8 @@ object BackgroundKill {
         Log.i(TAG, "backgroundkill: the phone held Joseph back ${tookMs / 1000} s; warning")
         post(
             context, screen,
-            "Joseph was held back in the background",
-            "This phone kept Joseph from restarting the recorder for about " +
-                "${heldBackMinutes(tookMs)} min, so a call could go unrecorded.",
+            Strings.get(R.string.backgroundkill_joseph_was_held_back_in),
+            Strings.get(R.string.backgroundkill_this_phone_kept_joseph_from, heldBackMinutes(tookMs)),
         )
     }
 
@@ -314,7 +315,7 @@ object BackgroundKill {
             DeepLink.intent(context, DeepLink.Kind.SETTINGS),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val text = "$what Tap ${screen.label} below. ${screen.instruction}"
+        val text = Strings.get(R.string.backgroundkill_tap_below, what, screen.label, screen.instruction)
         // Quiet when it only updates - the held-back warning is re-posted
         // with the whole time once the recorder is back.
         val notification = AfterCall.problem(context, title, text, open, screen.label to fix)

@@ -271,6 +271,14 @@ object LookFonts {
         R.font.space_grotesk, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold,
     )
 
+    /** Cairo, for Arabic: one variable file for every weight, with Latin
+     *  letters of its own so a name like Joseph sits well in an Arabic line.
+     *  Used in every look while the language is Arabic, because the looks'
+     *  own faces have no Arabic letters at all. */
+    val arabic: FontFamily = variable(
+        R.font.cairo, FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold,
+    )
+
     private fun variable(res: Int, vararg weights: FontWeight): FontFamily = FontFamily(
         weights.map { weight ->
             Font(res, weight = weight, variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)))

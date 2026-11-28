@@ -14,7 +14,9 @@ import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.common.util.UnstableApi
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.answering.Greeting
+import com.khaledhassan.joseph.language.Strings
 
 /** Audio focus as SessionPlayer asks for it: AndroidAudioFocus on the
  *  phone, a stand-in in the tests. */
@@ -126,7 +128,7 @@ internal class SessionPlayer(
 
     private fun shown(metadata: MediaMetadata): MediaMetadata {
         val unlocked = PlaybackRules.Titles(metadata.title?.toString().orEmpty(), metadata.artist?.toString())
-        val titles = PlaybackRules.shown(unlocked, locked)
+        val titles = PlaybackRules.shown(unlocked, locked, Strings.get(R.string.playback_locked_title))
         return MediaMetadata.Builder().setTitle(titles.title).setArtist(titles.subtitle).build()
     }
 

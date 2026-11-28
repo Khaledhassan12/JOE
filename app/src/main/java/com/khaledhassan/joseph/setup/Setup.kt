@@ -9,12 +9,14 @@ import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.adb.AdbIdentity
 import com.khaledhassan.joseph.adb.AdbTransport
 import com.khaledhassan.joseph.capture.AudioAccess
 import com.khaledhassan.joseph.capture.CaptureDaemon
 import com.khaledhassan.joseph.capture.DebugNotificationCleaner
 import com.khaledhassan.joseph.capture.RecordingMode
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recorder.BackgroundKill
 import com.khaledhassan.joseph.recorder.KeepPaired
 import com.khaledhassan.joseph.recorder.NetworkRevive
@@ -665,8 +667,7 @@ object Setup {
                 val ran = AdbTransport.exec(ShellGrant.grantCommand(pkg, PERMISSION)).getOrElse {
                     val why = it.message ?: it.javaClass.simpleName
                     error(
-                        "Joseph lost its connection to this phone ($why). Check that Wireless " +
-                            "debugging is still on, then tap Try again.",
+                        Strings.get(R.string.setup_joseph_lost_its_connection_to, why),
                     )
                 }
                 ran to AdbTransport.exec(ShellGrant.readBackCommand(pkg, PERMISSION)).getOrNull()

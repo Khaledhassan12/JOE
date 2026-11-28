@@ -7,7 +7,9 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.edit
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.capture.RecordingMode
+import com.khaledhassan.joseph.language.Strings
 
 /**
  * Whether the user's Battery setting for JemRec is *Restricted*, and the way
@@ -60,7 +62,7 @@ object BatteryHealth {
     /** The Open App info button's PendingIntent (see post). */
     internal const val APP_INFO_REQUEST = 3801
 
-    const val TITLE = "Battery use is Restricted"
+    val TITLE: String get() = Strings.get(R.string.batteryhealth_title)
 
     /** What it costs, in the card's and the notification's words. With
      *  exact call tracking off Android refuses every call's wake (measured,
@@ -70,14 +72,12 @@ object BatteryHealth {
      *  (inferred) - "some". */
     fun words(askFirst: Boolean, trackingOff: Boolean): String {
         val cost = when {
-            askFirst && trackingOff -> "no call can be asked about, so none is recorded"
-            askFirst -> "calls it cannot ask about are not recorded"
-            trackingOff -> "every call is saved only when you open it"
-            else -> "some calls are saved only when you open it"
+            askFirst && trackingOff -> Strings.get(R.string.batteryhealth_no_call_can_be_asked)
+            askFirst -> Strings.get(R.string.batteryhealth_calls_it_cannot_ask_about)
+            trackingOff -> Strings.get(R.string.batteryhealth_every_call_is_saved_only)
+            else -> Strings.get(R.string.batteryhealth_some_calls_are_saved_only)
         }
-        return "Android does not let a Restricted app run in the background: a recorder that stops " +
-            "may stay stopped until you open Joseph, missing calls meanwhile, and $cost. " +
-            "Allow its background use on App info's battery page."
+        return Strings.get(R.string.batteryhealth_android_does_not_let_a, cost)
     }
 
     /** Android's word, a question to its activity manager. */
@@ -264,7 +264,7 @@ object BatteryHealth {
             com.khaledhassan.joseph.DeepLink.intent(context, com.khaledhassan.joseph.DeepLink.Kind.BATTERY_SETTINGS),
             android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        return com.khaledhassan.joseph.calls.AfterCall.problem(context, TITLE, words, home, "Open App info" to appInfo)
+        return com.khaledhassan.joseph.calls.AfterCall.problem(context, TITLE, words, home, Strings.get(R.string.home_open_app_info) to appInfo)
             .setOnlyAlertOnce(quietly)
             .build()
     }

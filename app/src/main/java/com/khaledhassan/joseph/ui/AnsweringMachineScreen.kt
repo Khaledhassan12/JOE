@@ -31,15 +31,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.answering.AnswerDiagnostics
 import com.khaledhassan.joseph.answering.AnsweringMachine
 import com.khaledhassan.joseph.answering.EmergencyPause
 import com.khaledhassan.joseph.answering.Greeting
+import com.khaledhassan.joseph.language.Strings
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -92,28 +95,26 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
 
     when (dialog) {
         AnswerDialog.DELAY -> ChoiceDialog(
-            title = "Answer after",
-            intro = "How long it rings before Joseph answers. Your carrier's own voicemail, " +
-                "if you have it, must wait longer.",
+            title = stringResource(R.string.answeringmachine_answer_after),
+            intro = stringResource(R.string.answeringmachine_how_long_it_rings_before_joseph),
             choices = AnsweringMachine.DELAYS,
             selected = a.delay,
-            label = { "$it seconds" },
+            label = { Strings.plural(R.plurals.count_seconds, it, it) },
             onChoose = vm.answer::setDelay,
             onDismiss = { dialog = null },
         )
         AnswerDialog.DND -> ChoiceDialog(
-            title = "With Do Not Disturb on",
-            intro = "For callers Do Not Disturb would silence. Callers it lets through ring as usual.",
+            title = stringResource(R.string.answeringmachine_with_do_not_disturb_on),
+            intro = stringResource(R.string.answeringmachine_for_callers_do_not_disturb_would),
             choices = listOf(true, false),
             selected = a.dndShort,
-            label = { if (it) "After 2 rings (about ${AnsweringMachine.DND_DELAY} seconds)" else "The same delay" },
+            label = { if (it) Strings.get(R.string.answeringmachine_after_2_rings_about_seconds, AnsweringMachine.DND_DELAY) else Strings.get(R.string.answeringmachine_the_same_delay) },
             onChoose = vm.answer::setDndShort,
             onDismiss = { dialog = null },
         )
         AnswerDialog.LONGEST -> ChoiceDialog(
-            title = "Longest message",
-            intro = "How long a caller can speak after the beep before Joseph hangs up and " +
-                "saves the message. No limit waits for the caller to hang up, or to fall silent.",
+            title = stringResource(R.string.answeringmachine_longest_message),
+            intro = stringResource(R.string.answeringmachine_how_long_a_caller_can_speak),
             choices = AnsweringMachine.LONGEST,
             selected = a.longest,
             label = ::longestLabel,
@@ -125,14 +126,10 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
         )
         AnswerDialog.NO_LIMIT -> AlertDialog(
             onDismissRequest = { dialog = null },
-            title = { Text("No limit?") },
+            title = { Text(stringResource(R.string.answeringmachine_no_limit)) },
             text = {
                 Text(
-                    "The message runs until the caller hangs up, or until they have been " +
-                        "silent for ${AnsweringMachine.SILENCE_HANGUP_SECONDS} seconds. Until then " +
-                        "your phone is in that call: you cannot make a call without ending it, " +
-                        "and other calls wait. A caller somewhere noisy may never count as " +
-                        "silent, and then it lasts until they hang up.",
+                    Strings.get(R.string.answeringmachine_the_message_runs_until_the, AnsweringMachine.SILENCE_HANGUP_SECONDS),
                 )
             },
             confirmButton = {
@@ -140,18 +137,18 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
                     haptics.confirm()
                     vm.answer.setLongest(AnsweringMachine.NO_LIMIT)
                     dialog = null
-                }) { Text("No limit") }
+                }) { Text(stringResource(R.string.answeringmachine_no_limit_2)) }
             },
-            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.settings_cancel)) } },
         )
         AnswerDialog.SIM -> ChoiceDialog(
-            title = "Answer on",
+            title = stringResource(R.string.answeringmachine_answer_on),
             choices = a.sims.map { it.first } + AnsweringMachine.SIM_BOTH,
             selected = when (a.sim) {
                 AnsweringMachine.SIM_DEFAULT -> a.defaultSim ?: AnsweringMachine.SIM_BOTH
                 else -> a.sim
             },
-            label = { id -> if (id == AnsweringMachine.SIM_BOTH) "Both SIMs" else simLabel(a, id) },
+            label = { id -> if (id == AnsweringMachine.SIM_BOTH) Strings.get(R.string.answeringmachine_both_sims) else simLabel(a, id) },
             onChoose = vm.answer::setSim,
             onDismiss = { dialog = null },
         )
@@ -163,13 +160,11 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
         AnswerDialog.CARRIER -> CarrierDialog(a, vm, dismiss = { dialog = null })
         AnswerDialog.RESUME -> AlertDialog(
             onDismissRequest = { dialog = null },
-            title = { Text("Answer calls again?") },
+            title = { Text(stringResource(R.string.answeringmachine_answer_calls_again)) },
             text = {
                 Text(
-                    "You called an emergency number. If they call you back while you cannot " +
-                        "pick up, the answering machine would answer them with your greeting, " +
-                        "instead of letting your phone ring until you can." +
-                        (a.pausedUntil?.let { " The pause ends by itself on ${pauseEnd(it)}." } ?: ""),
+                    stringResource(R.string.answeringmachine_you_called_an_emergency_number_if) +
+                        (a.pausedUntil?.let { Strings.get(R.string.answeringmachine_the_pause_ends_by_itself, pauseEnd(it)) } ?: ""),
                 )
             },
             confirmButton = {
@@ -177,9 +172,9 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
                     haptics.confirm()
                     vm.answer.resumeAfterEmergency()
                     dialog = null
-                }) { Text("Answer again") }
+                }) { Text(stringResource(R.string.answeringmachine_answer_again)) }
             },
-            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Keep paused") } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.answeringmachine_keep_paused)) } },
         )
         null -> Unit
     }
@@ -187,10 +182,10 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
     a.askHeard?.let { type ->
         AlertDialog(
             onDismissRequest = vm.answer::dismissHeard,
-            title = { Text("Did the caller hear your greeting?") },
-            text = { Text("All of it, from the start, and no sound from around this phone.") },
-            confirmButton = { TextButton(onClick = { haptics.confirm(); vm.answer.heard(type, true) }) { Text("Yes") } },
-            dismissButton = { TextButton(onClick = { vm.answer.heard(type, false) }) { Text("No") } },
+            title = { Text(stringResource(R.string.answeringmachine_did_the_caller_hear_your_greeting)) },
+            text = { Text(stringResource(R.string.answeringmachine_all_of_it_from_the_start)) },
+            confirmButton = { TextButton(onClick = { haptics.confirm(); vm.answer.heard(type, true) }) { Text(stringResource(R.string.answeringmachine_yes)) } },
+            dismissButton = { TextButton(onClick = { vm.answer.heard(type, false) }) { Text(stringResource(R.string.answeringmachine_no)) } },
         )
     }
 
@@ -200,12 +195,12 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
                 val blocked = a.blocked
                 val paused = a.paused
                 SwitchRow(
-                    title = "Answering machine",
+                    title = stringResource(R.string.settings_answering_machine),
                     summary = when {
                         blocked != null && !a.enabled -> blocked
-                        paused != null -> "Paused after an emergency call, until ${pauseEnd(paused)}"
-                        a.enabled -> "Answers the phone calls you don't take, after ${a.delay} seconds"
-                        else -> "Off"
+                        paused != null -> Strings.get(R.string.answeringmachine_paused_after_an_emergency_call, pauseEnd(paused))
+                        a.enabled -> Strings.get(R.string.answeringmachine_answers_the_phone_calls_you, a.delay)
+                        else -> Strings.get(R.string.settings_off)
                     },
                     summaryColor = if (blocked != null && a.stageOne?.possible == false || paused != null) {
                         MaterialTheme.colorScheme.error
@@ -225,8 +220,8 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
             if (a.paused != null) {
                 row {
                     SettingsRow(
-                        title = "Answer again now",
-                        summary = "It stands down for a day after you call an emergency number",
+                        title = stringResource(R.string.answeringmachine_answer_again_now),
+                        summary = stringResource(R.string.answeringmachine_it_stands_down_for_a_day),
                         icon = Icons.Filled.Warning,
                         onClick = { dialog = AnswerDialog.RESUME },
                     )
@@ -235,15 +230,14 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
         }
 
         SettingsGroup(
-            "When it answers",
-            note = "It answers only the callers Joseph records: Whose calls to keep, in " +
-                "Settings, applies here too.",
+            stringResource(R.string.answeringmachine_when_it_answers),
+            note = stringResource(R.string.answeringmachine_it_answers_only_the_callers_joseph),
         ) {
             row {
                 SettingsRow(
-                    title = "Answer after",
-                    summary = "${a.delay} seconds" + (a.carrierSeconds?.takeIf { it <= a.delay }
-                        ?.let { " - your carrier's voicemail answers first, at $it" } ?: ""),
+                    title = stringResource(R.string.answeringmachine_answer_after),
+                    summary = Strings.plural(R.plurals.count_seconds, a.delay, a.delay) + (a.carrierSeconds?.takeIf { it <= a.delay }
+                        ?.let { Strings.get(R.string.answeringmachine_carrier_answers_first, it) } ?: ""),
                     summaryColor = if (a.carrierSeconds?.let { it <= a.delay } == true) {
                         MaterialTheme.colorScheme.error
                     } else {
@@ -255,8 +249,8 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
             }
             row {
                 SettingsRow(
-                    title = "With Do Not Disturb on",
-                    summary = if (a.dndShort) "After 2 rings" else "The same delay",
+                    title = stringResource(R.string.answeringmachine_with_do_not_disturb_on),
+                    summary = if (a.dndShort) Strings.get(R.string.answeringmachine_after_2_rings) else Strings.get(R.string.answeringmachine_the_same_delay),
                     icon = Icons.Filled.Notifications,
                     onClick = { dialog = AnswerDialog.DND },
                 )
@@ -264,10 +258,10 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
             if (a.sims.size >= 2) {
                 row {
                     SettingsRow(
-                        title = "Answer on",
+                        title = stringResource(R.string.answeringmachine_answer_on),
                         summary = when (a.sim) {
-                            AnsweringMachine.SIM_BOTH -> "Both SIMs"
-                            AnsweringMachine.SIM_DEFAULT -> a.defaultSim?.let { simLabel(a, it) } ?: "Both SIMs"
+                            AnsweringMachine.SIM_BOTH -> Strings.get(R.string.answeringmachine_both_sims)
+                            AnsweringMachine.SIM_DEFAULT -> a.defaultSim?.let { simLabel(a, it) } ?: Strings.get(R.string.answeringmachine_both_sims)
                             else -> simLabel(a, a.sim)
                         },
                         icon = Icons.Filled.Call,
@@ -277,11 +271,11 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
             }
             row {
                 SettingsRow(
-                    title = "Longest message",
+                    title = stringResource(R.string.answeringmachine_longest_message),
                     summary = if (a.longest == AnsweringMachine.NO_LIMIT) {
-                        "No limit - it hangs up after ${AnsweringMachine.SILENCE_HANGUP_SECONDS} seconds of silence"
+                        Strings.get(R.string.answeringmachine_no_limit_it_hangs_up, AnsweringMachine.SILENCE_HANGUP_SECONDS)
                     } else {
-                        "${seconds(a.longest)}, then it hangs up"
+                        Strings.get(R.string.answeringmachine_then_it_hangs_up, seconds(a.longest))
                     },
                     icon = SettingsIcons.Timer,
                     onClick = { dialog = AnswerDialog.LONGEST },
@@ -289,24 +283,24 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
             }
         }
 
-        SettingsGroup("Greeting") {
+        SettingsGroup(stringResource(R.string.answeringmachine_greeting)) {
             row {
                 SettingsRow(
                     title = when {
-                        a.recordingTake -> "Recording your greeting"
-                        a.greetingSeconds != null -> "Your greeting"
-                        else -> "No greeting yet"
+                        a.recordingTake -> Strings.get(R.string.answeringmachine_recording_your_greeting)
+                        a.greetingSeconds != null -> Strings.get(R.string.answeringmachine_your_greeting)
+                        else -> Strings.get(R.string.answeringmachine_no_greeting_yet)
                     },
                     summary = when {
-                        a.recordingTake -> "Speak now. Tap Stop when you are done (${com.khaledhassan.joseph.answering.Greeting.MAX_SECONDS} seconds at most)."
+                        a.recordingTake -> Strings.get(R.string.answeringmachine_speak_now_tap_stop_when, com.khaledhassan.joseph.answering.Greeting.MAX_SECONDS)
                         // Asked to start, or to stop, and not yet answered:
                         // no "Tap to play it" on a row that takes no tap.
-                        listening -> "Waiting for the recorder..."
+                        listening -> Strings.get(R.string.answeringmachine_waiting_for_the_recorder)
                         a.greetingProblem != null -> a.greetingProblem
                         a.greetingSeconds != null ->
                             "${seconds((a.greetingSeconds ?: 0.0).toInt().coerceAtLeast(1))}. " +
-                                if (a.playing) "Playing - tap to stop" else "Tap to play it"
-                        else -> "Record what callers hear before the beep"
+                                if (a.playing) Strings.get(R.string.answeringmachine_playing_tap_to_stop) else Strings.get(R.string.answeringmachine_tap_to_play_it)
+                        else -> Strings.get(R.string.answeringmachine_record_what_callers_hear_before)
                     },
                     // Red only for the problem itself: "Waiting for the
                     // recorder..." over an earlier take's problem showed red.
@@ -322,28 +316,28 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
                 )
             }
         }
-        val record = if (a.greetingSeconds == null) "Record" else "Record again"
+        val record = if (a.greetingSeconds == null) Strings.get(R.string.callbuttonpill_record) else Strings.get(R.string.answeringmachine_record_again)
         val labels = when {
-            a.recordingTake -> listOf("Stop")
-            a.greetingSeconds != null -> listOf(record, "Delete")
+            a.recordingTake -> listOf(Strings.get(R.string.answeringmachine_stop))
+            a.greetingSeconds != null -> listOf(record, Strings.get(R.string.home_delete))
             else -> listOf(record)
         }
         ButtonPair(labels, Modifier.padding(top = 8.dp)) { i, modifier ->
             when (labels[i]) {
-                "Stop" -> FilledTonalButton(
+                Strings.get(R.string.answeringmachine_stop) -> FilledTonalButton(
                     onClick = { haptics.tap(); vm.answer.stopTake() },
                     modifier = modifier,
-                ) { ButtonLabel("Stop") }
+                ) { ButtonLabel(Strings.get(R.string.answeringmachine_stop)) }
                 // Not while a test call is being armed, armed or under way: the
                 // test plays this greeting. With it deleted the recorder did
                 // not answer an incoming test's caller - the screen waited on,
                 // and said no call came - and an outgoing test measured
                 // nothing played, and was put down as not working.
-                "Delete" -> FilledTonalButton(
+                Strings.get(R.string.home_delete) -> FilledTonalButton(
                     onClick = { haptics.tap(); vm.answer.deleteGreeting() },
                     enabled = a.test == null && !processing && !listening,
                     modifier = modifier,
-                ) { ButtonLabel("Delete") }
+                ) { ButtonLabel(Strings.get(R.string.home_delete)) }
                 else -> FilledTonalButton(
                     onClick = { haptics.tap(); vm.answer.startTake() },
                     // Not while the last take is made a greeting of: tapped
@@ -355,15 +349,15 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
         }
         if (a.recordingTake) TakeTimer(a.takeStartedAt)
 
-        SettingsGroup("Test on this phone") {
+        SettingsGroup(stringResource(R.string.answeringmachine_test_on_this_phone)) {
             row {
                 val stage = a.stageOne
                 SettingsRow(
-                    title = "Checks",
+                    title = stringResource(R.string.answeringmachine_checks),
                     summary = when {
-                        a.checking -> "Checking..."
-                        stage == null -> "Not run yet - tap to run"
-                        stage.possible -> "Passed: this phone can play a greeting into a call. A test call tells for sure."
+                        a.checking -> Strings.get(R.string.setup_checking)
+                        stage == null -> Strings.get(R.string.answeringmachine_not_run_yet_tap_to)
+                        stage.possible -> Strings.get(R.string.answeringmachine_passed_this_phone_can_play)
                         else -> stage.problem
                     },
                     summaryColor = if (stage?.possible == false) {
@@ -378,17 +372,17 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
             }
             row {
                 SettingsRow(
-                    title = "Test call",
+                    title = stringResource(R.string.answeringmachine_test_call),
                     summary = when (a.test) {
-                        "arming" -> if (a.testIncoming) "Getting the recorder ready..." else "Calling..."
+                        "arming" -> if (a.testIncoming) Strings.get(R.string.answeringmachine_getting_the_recorder_ready) else Strings.get(R.string.answeringmachine_calling)
                         "armed" -> when {
                             // Read late, its window over: not "until" a time
                             // gone by.
-                            a.testUntil < now() -> "Asking the recorder how it went..."
-                            a.testIncoming -> "Waiting for someone to call, until ${timeOfDay(a.testUntil)}"
-                            else -> "Calling..."
+                            a.testUntil < now() -> Strings.get(R.string.answeringmachine_asking_the_recorder_how_it)
+                            a.testIncoming -> Strings.get(R.string.answeringmachine_waiting_for_someone_to_call, timeOfDay(a.testUntil))
+                            else -> Strings.get(R.string.answeringmachine_calling)
                         }
-                        "running" -> "Testing - your greeting is playing to the call"
+                        "running" -> Strings.get(R.string.answeringmachine_testing_your_greeting_is_playing)
                         else -> testedSummary(a)
                     },
                     icon = Icons.Filled.Call,
@@ -398,13 +392,13 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
             }
             row {
                 SettingsRow(
-                    title = "Carrier voicemail",
+                    title = stringResource(R.string.answeringmachine_carrier_voicemail),
                     summary = when {
-                        a.checkingCarrier -> "Asking your carrier... this takes a few seconds"
-                        a.carrier == null -> "Tap to ask your carrier when its voicemail answers"
-                        a.carrier?.startsWith("off") == true -> "Off: nothing answers before Joseph"
-                        a.carrierSeconds != null -> "Answers unanswered calls after ${a.carrierSeconds} seconds"
-                        else -> "Your carrier did not say"
+                        a.checkingCarrier -> Strings.get(R.string.answeringmachine_asking_your_carrier_this_takes)
+                        a.carrier == null -> Strings.get(R.string.answeringmachine_tap_to_ask_your_carrier)
+                        a.carrier?.startsWith("off") == true -> Strings.get(R.string.answeringmachine_carrier_off)
+                        a.carrierSeconds != null -> Strings.get(R.string.answeringmachine_answers_unanswered_calls_after_seconds, a.carrierSeconds)
+                        else -> Strings.get(R.string.answeringmachine_your_carrier_did_not_say)
                     },
                     icon = SettingsIcons.Voicemail,
                     onClick = { dialog = AnswerDialog.CARRIER },
@@ -413,8 +407,8 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
             }
             row {
                 SettingsRow(
-                    title = "Copy a report",
-                    summary = "This phone and what the tests found, to paste into a report on GitHub",
+                    title = stringResource(R.string.settings_copy_a_report),
+                    summary = stringResource(R.string.answeringmachine_this_phone_and_what_the_tests),
                     icon = Icons.Filled.Share,
                     onClick = { haptics.tap(); vm.answer.copyReport() },
                 )
@@ -422,19 +416,9 @@ fun AnsweringMachineScreen(state: UiState, vm: MainViewModel, modifier: Modifier
         }
 
         SettingsFooter(
-            "When it answers, your microphone is muted and your greeting plays to the caller, " +
-                "then a beep. Their message is saved like any recording, marked as a message, " +
-                "and a notification tells you. While they speak you can still take the call: " +
-                "Talk to them in the notification, or unmute on the call screen.",
-            "It answers phone calls only - not WhatsApp, Telegram, Viber or Google Meet " +
-                "calls - and never while you are on another call, a messenger call or in a " +
-                "meeting, or roaming, or " +
-                "for a day after you call an emergency number. If Joseph cannot tell who is " +
-                "calling, it lets the phone ring.",
-            "Joseph records your greeting the way it records calls, through its recorder, so it " +
-                "never needs permission to use the microphone. Experimental: tested on two phones, an Honor " +
-                "on 2G calls and a Galaxy S23 over Wi-Fi Calling. " +
-                "The test call here is how to know it works on yours.",
+            Strings.get(R.string.answeringmachine_when_it_answers_your_microphone),
+            Strings.get(R.string.answeringmachine_it_answers_phone_calls_only),
+            Strings.get(R.string.answeringmachine_joseph_records_your_greeting_the),
         )
     }
 }
@@ -468,37 +452,33 @@ private fun TestDialog(pausedUntil: Long?, start: (Boolean, String) -> Unit, dis
     val emergency = remember(number) { EmergencyPause.isEmergencyNumber(context, number) }
     AlertDialog(
         onDismissRequest = dismiss,
-        title = { Text("Test call") },
+        title = { Text(stringResource(R.string.answeringmachine_test_call)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     if (pausedUntil == null) {
-                        "Best: someone calls you. The next call in three minutes is answered with a " +
-                            "short tone and your greeting, whoever is calling - then you are asked " +
-                            "whether they heard it."
+                        Strings.get(R.string.answeringmachine_best_someone_calls_you_the)
                     } else {
                         // Whoever calls in its three minutes is answered: in
                         // the day after an emergency call, that may be them.
-                        "Someone calling you is a test again from ${pauseEnd(pausedUntil)}, a day " +
-                            "after your emergency call: until then, the caller may be them calling back."
+                        Strings.get(R.string.answeringmachine_someone_calling_you_is_a, pauseEnd(pausedUntil))
                     },
                 )
                 Text(
-                    "Or Joseph calls a number that answers by itself, such as your carrier's " +
-                        "information line, and measures what it can.",
+                    stringResource(R.string.answeringmachine_or_joseph_calls_a_number_that),
                 )
                 OutlinedTextField(
                     value = number,
                     onValueChange = { v -> number = v.filter { it.isDigit() || it in "+*#" }.take(32) },
-                    label = { Text("Number to call") },
+                    label = { Text(stringResource(R.string.answeringmachine_number_to_call)) },
                     singleLine = true,
                     isError = code || emergency,
                     supportingText = when {
                         code -> {
-                            { Text("A code ending in # is not a call") }
+                            { Text(stringResource(R.string.answeringmachine_a_code_ending_in_is_not)) }
                         }
                         emergency -> {
-                            { Text("Never an emergency number") }
+                            { Text(stringResource(R.string.answeringmachine_never_an_emergency_number)) }
                         }
                         else -> null
                     },
@@ -508,11 +488,11 @@ private fun TestDialog(pausedUntil: Long?, start: (Boolean, String) -> Unit, dis
             }
         },
         confirmButton = {
-            TextButton(onClick = { start(true, "") }, enabled = pausedUntil == null) { Text("Someone calls me") }
+            TextButton(onClick = { start(true, "") }, enabled = pausedUntil == null) { Text(stringResource(R.string.answeringmachine_someone_calls_me)) }
         },
         dismissButton = {
             TextButton(onClick = { start(false, number) }, enabled = number.length >= 3 && !code && !emergency) {
-                Text("Call the number")
+                Text(stringResource(R.string.answeringmachine_call_the_number))
             }
         },
     )
@@ -523,15 +503,11 @@ private fun CarrierDialog(a: AnswerUi, vm: MainViewModel, dismiss: () -> Unit) {
     val longer = a.carrierSeconds?.let { it < 30 } == true
     AlertDialog(
         onDismissRequest = dismiss,
-        title = { Text("Carrier voicemail") },
+        title = { Text(stringResource(R.string.answeringmachine_carrier_voicemail)) },
         text = {
             Text(
-                "Your carrier's own voicemail takes calls nobody answers, after its own " +
-                    "timer. Joseph has to answer first. Joseph can ask your carrier for the " +
-                    "timer" + if (longer) {
-                        ", and make it wait the longest it allows, 30 seconds - your carrier's " +
-                            "voicemail then still takes calls Joseph does not. It is your carrier's " +
-                            "setting, so it stays if Joseph goes."
+                stringResource(R.string.answeringmachine_your_carrier_s_own_voicemail_takes) + if (longer) {
+                        Strings.get(R.string.answeringmachine_and_make_it_wait_the)
                     } else {
                         "."
                     },
@@ -539,26 +515,25 @@ private fun CarrierDialog(a: AnswerUi, vm: MainViewModel, dismiss: () -> Unit) {
         },
         confirmButton = {
             if (longer) {
-                TextButton(onClick = { dismiss(); vm.answer.carrierWaitLonger() }) { Text("Wait 30 seconds") }
+                TextButton(onClick = { dismiss(); vm.answer.carrierWaitLonger() }) { Text(stringResource(R.string.answeringmachine_wait_30_seconds)) }
             } else {
-                TextButton(onClick = { dismiss(); vm.answer.checkCarrier() }) { Text("Ask the carrier") }
+                TextButton(onClick = { dismiss(); vm.answer.checkCarrier() }) { Text(stringResource(R.string.answeringmachine_ask_the_carrier)) }
             }
         },
-        dismissButton = { TextButton(onClick = dismiss) { Text("Close") } },
+        dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.answeringmachine_close)) } },
     )
 }
 
 private fun simLabel(a: AnswerUi, id: String): String =
-    a.sims.firstOrNull { it.first == id }?.second ?: "SIM"
+    a.sims.firstOrNull { it.first == id }?.second ?: Strings.get(R.string.answeringmachine_sim)
 
 private fun seconds(s: Int): String = when {
-    s < 60 -> "$s seconds"
-    s == 60 -> "1 minute"
-    s % 60 == 0 -> "${s / 60} minutes"
-    else -> "$s seconds"
+    s < 60 -> Strings.plural(R.plurals.count_seconds, s, s)
+    s % 60 == 0 -> Strings.plural(R.plurals.count_minutes, s / 60, s / 60)
+    else -> Strings.plural(R.plurals.count_seconds, s, s)
 }
 
-private fun longestLabel(s: Int): String = if (s == AnsweringMachine.NO_LIMIT) "No limit" else seconds(s)
+private fun longestLabel(s: Int): String = if (s == AnsweringMachine.NO_LIMIT) Strings.get(R.string.answeringmachine_no_limit_2) else seconds(s)
 
 /** How long the take has run, in whole seconds. */
 internal fun takeSeconds(elapsedMs: Long): String = "%d s".format(Locale.US, (elapsedMs / 1000).coerceAtLeast(0))
@@ -572,8 +547,8 @@ internal fun timeOfDay(millis: Long): String = SimpleDateFormat("HH:mm", Locale.
 /** When a pause ends, with its day: a pause is a day long, so "14:30" alone
  *  would read as today. The month in English, as the words around it are,
  *  and Latin digits (timeOfDay). */
-internal fun pauseEnd(millis: Long): String =
-    SimpleDateFormat("d MMM 'at' HH:mm", Locale.US).format(Date(millis))
+internal fun pauseEnd(millis: Long, locale: Locale = Locale.US): String =
+    SimpleDateFormat("d MMM 'at' HH:mm", locale).format(Date(millis))
 
 /** The Test call row with no test under way: how the tests came out, and
  *  why an update cleared any (AnswerDiagnostics.Cleared), until a test is
@@ -582,13 +557,13 @@ internal fun testedSummary(a: AnswerUi): String {
     val results = AnswerDiagnostics.summary(a.results)
     val why = when (a.cleared) {
         AnswerDiagnostics.Cleared.VOLTE ->
-            "Your VoLTE test was cleared: before 0.31 a test over Wi-Fi Calling could be filed as VoLTE. Test again"
+            Strings.get(R.string.answeringmachine_your_volte_test_was_cleared)
         AnswerDiagnostics.Cleared.ROUTES ->
-            "Your tests were cleared: since 0.31 the greeting's way to the caller follows the call. Test again"
+            Strings.get(R.string.answeringmachine_your_tests_were_cleared_since)
         null -> null
     }
     return when {
-        why == null -> results ?: "Not tested on this phone yet"
+        why == null -> results ?: Strings.get(R.string.answeringmachine_not_tested_on_this_phone)
         results == null -> why
         else -> "$results. $why"
     }
@@ -597,17 +572,17 @@ internal fun testedSummary(a: AnswerUi): String {
 /** The answering machine in a few words, for its row in Settings. Tested in
  *  AnswerSummaryTest. */
 internal fun answerSummary(a: AnswerUi): String = when {
-    a.paused != null -> "Paused after an emergency call"
-    a.enabled -> "After ${a.delay} seconds" + when {
-        a.cleared != null -> " - test again after the update"
-        a.results.isEmpty() -> " - not tested on this phone yet"
+    a.paused != null -> Strings.get(R.string.answeringmachine_paused_after_an_emergency_call_2)
+    a.enabled -> Strings.get(R.string.answeringmachine_after_seconds, a.delay, when) {
+        a.cleared != null -> Strings.get(R.string.answeringmachine_test_again_after_the_update)
+        a.results.isEmpty() -> Strings.get(R.string.answeringmachine_not_tested_on_this_phone_2)
         else -> ""
     }
-    a.stageOne?.possible == false -> "Not available on this phone"
+    a.stageOne?.possible == false -> Strings.get(R.string.answeringmachine_not_available_on_this_phone)
     // Why it is off, where the user looks: Android's settings guide, a
     // dependent setting with "a brief explanation of why" it is unavailable.
-    !a.callTracking -> "Off - needs exact call tracking"
-    else -> "Off"
+    !a.callTracking -> Strings.get(R.string.answeringmachine_off_needs_exact_call_tracking)
+    else -> Strings.get(R.string.settings_off)
 }
 
 /** The icon the row and the list share. */

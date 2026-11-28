@@ -9,6 +9,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.answering.AnsweringMachine
 import com.khaledhassan.joseph.calls.AfterCall
 import com.khaledhassan.joseph.calls.CallButton
@@ -21,6 +22,7 @@ import com.khaledhassan.joseph.capture.AudioAccess
 import com.khaledhassan.joseph.capture.CaptureDaemon
 import com.khaledhassan.joseph.capture.DebugNotificationCleaner
 import com.khaledhassan.joseph.capture.RecordingMode
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.playback.BothEarsSetting
 import com.khaledhassan.joseph.playback.PlayThrough
 import com.khaledhassan.joseph.playback.PlayThroughSetting
@@ -86,7 +88,7 @@ internal class SettingsActions(
         }
         opened.onFailure {
             Log.w("JemRec", "settings: no app to open $url - ${it.javaClass.simpleName}")
-            log.tell("No browser on this phone to open it")
+            log.tell(Strings.get(R.string.settingsactions_no_browser_on_this_phone))
         }
     }
 
@@ -98,7 +100,7 @@ internal class SettingsActions(
         }
         opened.onFailure {
             Log.w("JemRec", "settings: no app to open the newest release - ${it.javaClass.simpleName}")
-            log.tell("No browser on this phone to open it")
+            log.tell(Strings.get(R.string.settingsactions_no_browser_on_this_phone))
         }
     }
 
@@ -237,13 +239,13 @@ internal class SettingsActions(
             // Said over Android's list, which names every app, not just
             // JemRec: a snackbar would wait under it.
             if (CallButton.openSettings(app)) {
-                Toast.makeText(app, "Choose Joseph and allow it", Toast.LENGTH_LONG).show()
+                Toast.makeText(app, Strings.get(R.string.settingsactions_choose_joseph_and_allow_it), Toast.LENGTH_LONG).show()
             } else {
-                log.tell("This phone has no page to allow it on")
+                log.tell(Strings.get(R.string.settingsactions_this_phone_has_no_page))
             }
         }
         if (!wanted && allowed) {
-            log.tell("Android still lets Joseph display over other apps. You can take that back in its settings.")
+            log.tell(Strings.get(R.string.settingsactions_android_still_lets_joseph_display))
         }
     }
 
@@ -297,7 +299,7 @@ internal class SettingsActions(
         afterDays?.let { Retention.setMaxAgeDays(app, it) }
         shorterThan?.let { Retention.setMinSeconds(app, it) }
         val result = withContext(Dispatchers.IO) { Retention.run(app) }
-        if (result.deleted > 0) log.say("auto-delete moved ${result.deleted} recording(s) to Recently deleted")
+        if (result.deleted > 0) log.say(Strings.get(R.string.settingsactions_auto_delete_moved_recording_s, result.deleted))
         // Recordings Android wants confirmed are asked about now, while the
         // user is here; the daily pass cannot ask.
         result.needsConsent?.let { trash.askAndroid(it, result.disputed) }
@@ -325,7 +327,7 @@ internal class SettingsActions(
     fun addRuleContact(contact: Uri) {
         actions.run(Action.RULE_CONTACT_ADDED) {
             val added = withContext(Dispatchers.IO) { CallRules.add(app, contact) }
-            if (!added) log.tell("could not add that contact")
+            if (!added) log.tell(Strings.get(R.string.settingsactions_could_not_add_that_contact))
             reading.now()
         }
     }
@@ -362,12 +364,12 @@ internal class SettingsActions(
         // before this (SettingsDialog.TRACKING_OFF).
         if (!on && trackingOffTakesTheMachine()) {
             answer.setEnabled(false)
-            log.say("the answering machine is off too: it needs exact call tracking")
+            log.say(Strings.get(R.string.settingsactions_the_answering_machine_is_off))
         }
         answer.reload()
         actions.run(Action.TELL_RECORDER) {
             if (!CaptureDaemon.setTracking(app)) {
-                log.say("the recorder will pick up exact call tracking when it next restarts")
+                log.say(Strings.get(R.string.settingsactions_the_recorder_will_pick_up))
             }
         }
     }
@@ -381,7 +383,7 @@ internal class SettingsActions(
         DebugNotificationCleaner.apply(app)
         actions.run(Action.TELL_RECORDER) {
             if (!CaptureDaemon.setVoipApps(app)) {
-                log.say("the recorder will pick up the messenger apps when it next restarts")
+                log.say(Strings.get(R.string.settingsactions_the_recorder_will_pick_up_2))
             }
         }
     }
@@ -409,7 +411,7 @@ internal class SettingsActions(
         state.update { it.copy(quality = quality) }
         actions.run(Action.TELL_RECORDER) {
             if (!CaptureDaemon.setQuality(app)) {
-                log.say("the recorder will pick up the quality when it next restarts")
+                log.say(Strings.get(R.string.settingsactions_the_recorder_will_pick_up_3))
             }
         }
     }
@@ -422,7 +424,7 @@ internal class SettingsActions(
 
     fun useDefaultFolder() = actions.run(Action.DEFAULT_FOLDER) {
         RecordingStore.clearTree(app)
-        log.say("recordings will go to the standard Recordings folder")
+        log.say(Strings.get(R.string.settingsactions_recordings_will_go_to_the))
         reading.refresh()
     }
 
@@ -431,11 +433,11 @@ internal class SettingsActions(
     fun onFolderChosen(uri: Uri) {
         actions.run(Action.FOLDER_CHOSEN) {
             if (withContext(Dispatchers.IO) { RecordingStore.setTree(app, uri) }) {
-                log.say("recordings will be saved to the folder you chose")
+                log.say(Strings.get(R.string.settingsactions_recordings_will_be_saved_to))
             } else {
                 // Android would not let JemRec keep it: the folder before
                 // stays, and the user is told, not left to find out.
-                log.tell("Android did not let Joseph keep that folder. Recordings still go where they went.")
+                log.tell(Strings.get(R.string.settingsactions_android_did_not_let_joseph))
             }
             reading.now()
         }
@@ -458,7 +460,7 @@ internal class SettingsActions(
         RecorderTile.setAdded(app, added)
         state.update { it.copy(tileAdded = added) }
         if (result == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED) {
-            log.tell("it is in your Quick Settings panel already")
+            log.tell(Strings.get(R.string.settingsactions_it_is_in_your_quick))
         }
     }
 }

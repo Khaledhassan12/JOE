@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 
 /**
  * A card above the recordings that asks for something: a title, what it is
@@ -32,7 +34,7 @@ internal fun NoticeCard(
     onAction: () -> Unit,
     onNotNow: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    notNow: String = "Not now",
+    notNow: String = Strings.get(R.string.recordthiscalldialog_not_now),
     /** False while the screen is busy, for a way out whose action waits for
      *  nothing and is dropped meanwhile: greyed, as the busy table has it
      *  (ARCHITECTURE, A tap while the app is checking). The action itself

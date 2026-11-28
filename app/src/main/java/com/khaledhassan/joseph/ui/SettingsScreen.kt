@@ -51,10 +51,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.CallRules
+import com.khaledhassan.joseph.language.Language
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.playback.PlayThrough
 import com.khaledhassan.joseph.recordings.FileNames
 import com.khaledhassan.joseph.recordings.RecordingQuality
@@ -67,7 +70,7 @@ import com.khaledhassan.joseph.ui.theme.LocalLookChoice
 import com.khaledhassan.joseph.ui.theme.lookMono
 
 /** Which of Settings' dialogs is open. Saved by name, so a rotation keeps it. */
-private enum class SettingsDialog { FOLDER, FILE_NAMES, QUALITY, OLD, SHORT, TRACKING_OFF, PLAY_THROUGH }
+private enum class SettingsDialog { FOLDER, FILE_NAMES, QUALITY, OLD, SHORT, TRACKING_OFF, PLAY_THROUGH, LANGUAGE }
 
 /**
  * The things that are not the answer to "would a call be recorded right now".
@@ -125,14 +128,14 @@ fun SettingsScreen(
     if (state.confirmingReset) {
         AlertDialog(
             onDismissRequest = vm::cancelReset,
-            title = { Text("Start fresh?") },
+            title = { Text(stringResource(R.string.settings_start_fresh)) },
             text = {
                 Text(startFreshWords(handsBack = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU))
             },
             confirmButton = {
-                TextButton(onClick = { haptics.confirm(); vm.confirmReset() }) { Text("Start fresh") }
+                TextButton(onClick = { haptics.confirm(); vm.confirmReset() }) { Text(stringResource(R.string.settings_start_fresh_2)) }
             },
-            dismissButton = { TextButton(onClick = vm::cancelReset) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = vm::cancelReset) { Text(stringResource(R.string.settings_cancel)) } },
         )
     }
 
@@ -149,9 +152,10 @@ fun SettingsScreen(
             chooseHonorFolder = { pickFolder(FileNames.honorFolderUri) },
             dismiss = { dialog = null },
         )
+        SettingsDialog.LANGUAGE -> LanguageSheet(onDismiss = { dialog = null })
         SettingsDialog.QUALITY -> ChoiceDialog(
-            title = "Quality",
-            intro = "For calls recorded from now on. Recordings already made keep theirs.",
+            title = stringResource(R.string.settings_quality),
+            intro = stringResource(R.string.settings_for_calls_recorded_from_now_on),
             choices = RecordingQuality.entries,
             selected = state.quality,
             label = ::qualityLabel,
@@ -161,7 +165,7 @@ fun SettingsScreen(
             onDismiss = { dialog = null },
         )
         SettingsDialog.OLD -> ChoiceDialog(
-            title = "Auto-delete old recordings",
+            title = stringResource(R.string.settings_auto_delete_old_recordings),
             intro = KEPT_AND_TRASH,
             choices = Retention.AGE_CHOICES,
             selected = state.autoDeleteAfterDays,
@@ -171,19 +175,18 @@ fun SettingsScreen(
             enabled = !state.busy,
         )
         SettingsDialog.SHORT -> ChoiceDialog(
-            title = "Auto-delete short calls",
+            title = stringResource(R.string.settings_auto_delete_short_calls),
             intro = KEPT_AND_TRASH,
             choices = Retention.SHORT_CHOICES,
             selected = state.autoDeleteShorterThan,
-            label = { if (it == 0) "Off" else "Shorter than $it seconds" },
+            label = { if (it == 0) Strings.get(R.string.settings_off) else Strings.get(R.string.settings_shorter_than_seconds, it) },
             onChoose = { vm.setAutoDelete(shorterThan = it) },
             onDismiss = { dialog = null },
             enabled = !state.busy,
         )
         SettingsDialog.PLAY_THROUGH -> ChoiceDialog(
-            title = "Play recordings",
-            intro = "Headphones or Bluetooth, when they are in, always come first. The player's " +
-                "button moves the recording playing, until the next.",
+            title = stringResource(R.string.settings_play_recordings),
+            intro = stringResource(R.string.settings_headphones_or_bluetooth_when_they_are),
             choices = PlayThrough.entries.filter { it != PlayThrough.LOUDSPEAKER_AND_EAR || state.raiseAvailable },
             selected = state.playThrough.takeIf { it != PlayThrough.LOUDSPEAKER_AND_EAR || state.raiseAvailable }
                 ?: PlayThrough.LOUDSPEAKER,
@@ -201,18 +204,16 @@ fun SettingsScreen(
         // does. Cancel leaves both on.
         SettingsDialog.TRACKING_OFF -> AlertDialog(
             onDismissRequest = { dialog = null },
-            title = { Text("Turn off the answering machine too?") },
+            title = { Text(stringResource(R.string.settings_turn_off_the_answering_machine_too)) },
             text = {
                 Text(
-                    "The answering machine needs exact call tracking to answer calls, so it goes " +
-                        "off with it. Turning tracking back on leaves the machine off: switch it on " +
-                        "again in Answering machine."
+                    stringResource(R.string.settings_the_answering_machine_needs_exact_call)
                 )
             },
             confirmButton = {
-                TextButton(onClick = { haptics.confirm(); dialog = null; vm.setCallTracking(false) }) { Text("Turn both off") }
+                TextButton(onClick = { haptics.confirm(); dialog = null; vm.setCallTracking(false) }) { Text(stringResource(R.string.settings_turn_both_off)) }
             },
-            dismissButton = { TextButton(onClick = { dialog = null }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { dialog = null }) { Text(stringResource(R.string.settings_cancel)) } },
         )
         null -> Unit
     }
@@ -232,18 +233,15 @@ fun SettingsScreen(
                     Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text("Show who called", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.settings_show_who_called), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Each recording labelled with the contact's name and photo, or " +
-                            "the number, and a warning if a call ever goes by unrecorded. " +
-                            "Needs your call log and contacts. Applies to recordings " +
-                            "you already have.",
+                        stringResource(R.string.settings_each_recording_labelled_with_the_contact),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     FilledTonalButton(
                         onClick = { haptics.tap(); askForCallLog() },
                         modifier = Modifier.align(Alignment.End),
-                    ) { Text("Allow") }
+                    ) { Text(stringResource(R.string.settings_allow)) }
                 }
             }
         }
@@ -253,15 +251,14 @@ fun SettingsScreen(
         val answer by vm.answer.state.collectAsState()
         val headerFacts = marks(state, answer.enabled)
         val status = recorderStatus(state)
-        SettingsGroup("Recording") {
+        SettingsGroup(stringResource(R.string.settings_recording)) {
             row {
                 SwitchRow(
-                    title = "Record every call",
+                    title = stringResource(R.string.settings_record_every_call),
                     summary = if (state.automatic) {
-                        "Every call, without asking"
+                        stringResource(R.string.settings_every_call_without_asking)
                     } else {
-                        "Asks with a notification when a call starts. The opening " +
-                            "seconds are not saved."
+                        stringResource(R.string.settings_asks_with_a_notification_when_a)
                     },
                     mark = headerMark(Marked.MODE, headerFacts, status),
                     checked = state.automatic,
@@ -276,14 +273,13 @@ fun SettingsScreen(
                 val refused = state.callButton && !state.automatic && state.overlayAllowed == false
                 row {
                     SwitchRow(
-                        title = "Record button over calls",
+                        title = stringResource(R.string.settings_record_button_over_calls),
                         summary = when {
-                            !state.callButton -> "Asks with a button on the call screen instead of a pop-up"
-                            state.automatic -> "Only while Record every call is off"
+                            !state.callButton -> stringResource(R.string.settings_asks_with_a_button_on_the)
+                            state.automatic -> stringResource(R.string.settings_only_while_record_every_call_is)
                             refused ->
-                                "Not shown: Display over other apps is off for Joseph in Android's settings. " +
-                                    "Switch this off and on to allow it"
-                            else -> "Stays on the call screen until you answer it or the call ends"
+                                stringResource(R.string.settings_not_shown_display_over_other_apps)
+                            else -> stringResource(R.string.settings_stays_on_the_call_screen_until)
                         },
                         summaryColor = if (refused) {
                             MaterialTheme.colorScheme.error
@@ -299,7 +295,7 @@ fun SettingsScreen(
             row {
                 val rules = rulesSummary(state)
                 SettingsRow(
-                    title = "Whose calls to keep",
+                    title = stringResource(R.string.settings_whose_calls_to_keep),
                     summary = rules.text,
                     summaryColor = if (rules.nothing) {
                         MaterialTheme.colorScheme.error
@@ -312,7 +308,7 @@ fun SettingsScreen(
             }
             row {
                 SettingsRow(
-                    title = "Answering machine",
+                    title = stringResource(R.string.settings_answering_machine),
                     summary = answerSummary(answer),
                     mark = headerMark(Marked.ANSWERING, headerFacts, status),
                     onClick = { vm.showScreen(Screen.ANSWERING_MACHINE) },
@@ -320,7 +316,7 @@ fun SettingsScreen(
             }
             row {
                 SettingsRow(
-                    title = "Messenger calls",
+                    title = stringResource(R.string.settings_messenger_calls),
                     summary = messengerSummary(state),
                     mark = headerMark(Marked.MESSENGERS, headerFacts, status),
                     onClick = { vm.showScreen(Screen.MESSENGER_CALLS) },
@@ -330,11 +326,11 @@ fun SettingsScreen(
             // off, and off is exactly how JemRec worked before it. See CallTracking.
             row {
                 SwitchRow(
-                    title = "Exact call tracking",
+                    title = stringResource(R.string.settings_exact_call_tracking),
                     summary = if (state.callTracking) {
-                        "Starts each recording at the answer, and skips calls nobody answered"
+                        stringResource(R.string.settings_starts_each_recording_at_the_answer)
                     } else {
-                        "Recordings start when a call does, ringing included"
+                        stringResource(R.string.settings_recordings_start_when_a_call_does)
                     },
                     icon = Icons.Filled.Phone,
                     checked = state.callTracking,
@@ -347,13 +343,21 @@ fun SettingsScreen(
             }
         }
 
-        SettingsGroup("Look") {
+        SettingsGroup(stringResource(R.string.settings_look)) {
             row {
                 SettingsRow(
-                    title = "Theme",
+                    title = stringResource(R.string.settings_theme),
                     summary = LocalLookChoice.current.let { "${lookName(it.look)} · ${lightDarkSummary(it.lightDark)}" },
                     icon = SettingsIcons.Palette,
                     onClick = { vm.showScreen(Screen.THEME) },
+                )
+            }
+            row {
+                SettingsRow(
+                    title = stringResource(R.string.settings_language),
+                    summary = languageName(Language.choice(context)),
+                    icon = SettingsIcons.Language,
+                    onClick = { dialog = SettingsDialog.LANGUAGE },
                 )
             }
         }
@@ -362,11 +366,11 @@ fun SettingsScreen(
         // a tablet has none - and the earpiece at the ear only with a
         // proximity sensor to know when it is there. Both sides in both ears
         // everywhere: headphones are everywhere.
-        SettingsGroup("Playing") {
+        SettingsGroup(stringResource(R.string.settings_playing)) {
             if (state.earpieceAvailable) {
                 row {
                     SettingsRow(
-                        title = "Play recordings",
+                        title = stringResource(R.string.settings_play_recordings),
                         summary = playThroughLabel(state.playThrough, state.raiseAvailable),
                         icon = EarpieceIcons.Ear,
                         onClick = { dialog = SettingsDialog.PLAY_THROUGH },
@@ -375,11 +379,11 @@ fun SettingsScreen(
             }
             row {
                 SwitchRow(
-                    title = "Both sides in both ears",
+                    title = stringResource(R.string.settings_both_sides_in_both_ears),
                     summary = if (state.bothEars) {
-                        "Each ear hears the whole call"
+                        stringResource(R.string.settings_each_ear_hears_the_whole_call)
                     } else {
-                        "Each side of the call in its own ear, as recorded"
+                        stringResource(R.string.settings_each_side_of_the_call_in)
                     },
                     icon = SettingsIcons.Headset,
                     checked = state.bothEars,
@@ -388,10 +392,10 @@ fun SettingsScreen(
             }
         }
 
-        SettingsGroup("Saving") {
+        SettingsGroup(stringResource(R.string.settings_saving)) {
             row {
                 SettingsRow(
-                    title = "Saving to",
+                    title = stringResource(R.string.settings_saving_to),
                     summary = state.folder,
                     icon = SettingsIcons.Folder,
                     onClick = { dialog = SettingsDialog.FOLDER },
@@ -400,7 +404,7 @@ fun SettingsScreen(
             row {
                 val problem = fileNamesProblem(state)
                 SettingsRow(
-                    title = "File names",
+                    title = stringResource(R.string.settings_file_names),
                     summary = problem ?: fileNamesLabel(state.fileNames),
                     summaryColor = if (problem != null) {
                         MaterialTheme.colorScheme.error
@@ -413,8 +417,8 @@ fun SettingsScreen(
             }
             row {
                 SettingsRow(
-                    title = "Quality",
-                    summary = "${qualityLabel(state.quality)}, about ${state.quality.mbPerHour} MB an hour",
+                    title = stringResource(R.string.settings_quality),
+                    summary = Strings.get(R.string.settings_about_mb_an_hour, qualityLabel(state.quality), state.quality.mbPerHour),
                     icon = SettingsIcons.GraphicEq,
                     onClick = { dialog = SettingsDialog.QUALITY },
                 )
@@ -424,11 +428,11 @@ fun SettingsScreen(
             // fearing it.
             row {
                 SettingsRow(
-                    title = "Auto-delete old recordings",
+                    title = stringResource(R.string.settings_auto_delete_old_recordings),
                     summary = if (state.autoDeleteAfterDays == 0) {
-                        "Never"
+                        stringResource(R.string.settings_never)
                     } else {
-                        "Older than ${ageChoice(state.autoDeleteAfterDays)}"
+                        Strings.get(R.string.settings_older_than, ageChoice(state.autoDeleteAfterDays))
                     },
                     mark = headerMark(Marked.AUTO_DELETE, headerFacts, status),
                     onClick = { dialog = SettingsDialog.OLD },
@@ -436,11 +440,11 @@ fun SettingsScreen(
             }
             row {
                 SettingsRow(
-                    title = "Auto-delete short calls",
+                    title = stringResource(R.string.settings_auto_delete_short_calls),
                     summary = if (state.autoDeleteShorterThan == 0) {
-                        "Off"
+                        stringResource(R.string.settings_off)
                     } else {
-                        "Shorter than ${state.autoDeleteShorterThan} seconds"
+                        Strings.get(R.string.settings_shorter_than_seconds, state.autoDeleteShorterThan)
                     },
                     icon = SettingsIcons.Timer,
                     onClick = { dialog = SettingsDialog.SHORT },
@@ -448,11 +452,11 @@ fun SettingsScreen(
             }
             row {
                 SettingsRow(
-                    title = "Recently deleted",
+                    title = stringResource(R.string.settings_recently_deleted),
                     summary = when (val count = state.trashed.size) {
-                        0 -> "Empty"
-                        1 -> "1 recording, restorable for ${Trash.DAYS} days"
-                        else -> "$count recordings, restorable for ${Trash.DAYS} days"
+                        0 -> stringResource(R.string.settings_empty)
+                        1 -> Strings.get(R.string.settings_1_recording_restorable_for_days, Trash.DAYS)
+                        else -> Strings.get(R.string.settings_recordings_restorable_for_days, count, Trash.DAYS)
                     },
                     icon = Icons.Filled.Delete,
                     onClick = vm::showTrash,
@@ -460,17 +464,17 @@ fun SettingsScreen(
             }
         }
 
-        SettingsGroup("Notifications and shortcuts") {
+        SettingsGroup(stringResource(R.string.settings_notifications_and_shortcuts)) {
             // The notification that follows each call. Its switch is only about
             // the everyday one: a recording that came out silent is reported
             // either way, because that is the news nobody should miss.
             row {
                 SwitchRow(
-                    title = "Show each call when it ends",
+                    title = stringResource(R.string.settings_show_each_call_when_it_ends),
                     summary = if (state.afterCallNotice) {
-                        "A notification with Play, Share and Delete"
+                        stringResource(R.string.settings_a_notification_with_play_share_and)
                     } else {
-                        "Only when a recording comes out silent"
+                        stringResource(R.string.settings_only_when_a_recording_comes_out)
                     },
                     icon = Icons.Filled.Notifications,
                     checked = state.afterCallNotice,
@@ -486,12 +490,12 @@ fun SettingsScreen(
             // again; if not, its answer is said back.
             row {
                 SettingsRow(
-                    title = "Quick Settings tile",
+                    title = stringResource(R.string.settings_quick_settings_tile),
                     summary = when {
-                        state.tileAdded -> "In your Quick Settings panel"
+                        state.tileAdded -> stringResource(R.string.settings_in_your_quick_settings_panel)
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
-                            "Turn recording on and off from the panel. Tap to add it."
-                        else -> "Edit the Quick Settings panel and drag Joseph into place"
+                            stringResource(R.string.settings_turn_recording_on_and_off_from)
+                        else -> stringResource(R.string.settings_edit_the_quick_settings_panel_and)
                     },
                     icon = SettingsIcons.Tile,
                     onClick = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -505,10 +509,10 @@ fun SettingsScreen(
 
         // Debugging, and what JemRec does with it: Android's reminder that it is
         // on, and what else goes off when JemRec does (issue #37).
-        SettingsGroup("Debugging") {
+        SettingsGroup(stringResource(R.string.settings_debugging)) {
             row {
                 SettingsRow(
-                    title = "When Joseph is off",
+                    title = stringResource(R.string.settings_when_joseph_is_off),
                     summary = offModeTitle(state.offMode),
                     icon = SettingsIcons.Power,
                     onClick = { vm.showScreen(Screen.WHEN_OFF) },
@@ -518,7 +522,7 @@ fun SettingsScreen(
             // it is set: an open port is not a detail to find out later.
             row {
                 SwitchRow(
-                    title = "Start without Wi-Fi",
+                    title = stringResource(R.string.settings_start_without_wi_fi),
                     summary = startWithoutWifiSummary(state),
                     summaryColor = if (startWithoutWifiFailed(state)) {
                         MaterialTheme.colorScheme.error
@@ -538,10 +542,9 @@ fun SettingsScreen(
             // See DebugNotificationCleaner.
             row {
                 SwitchRow(
-                    title = "Hide the debugging notification",
+                    title = stringResource(R.string.settings_hide_the_debugging_notification),
                     summary = state.debugNotificationProblem?.let(::grantProblem)
-                        ?: ("USB debugging stays on for recording, so a computer you " +
-                            "allowed can connect by cable"),
+                        ?: (stringResource(R.string.settings_usb_debugging_stays_on_for_recording)),
                     summaryColor = if (state.debugNotificationProblem != null) {
                         MaterialTheme.colorScheme.error
                     } else {
@@ -556,7 +559,7 @@ fun SettingsScreen(
             // switch shows Android's setting as read, whoever set it.
             row {
                 SwitchRow(
-                    title = "Keep Joseph paired",
+                    title = stringResource(R.string.settings_keep_joseph_paired),
                     summary = keepPairedSummary(state),
                     summaryColor = if (state.keepPairedRefused) {
                         MaterialTheme.colorScheme.error
@@ -570,7 +573,7 @@ fun SettingsScreen(
             }
         }
 
-        SettingsGroup("Troubleshooting") {
+        SettingsGroup(stringResource(R.string.settings_troubleshooting)) {
             // ONLY WHERE THERE IS SOMETHING TO OPEN. On a phone with no launch
             // manager this row would be an offer to fix something that is not
             // broken, which is worse than saying nothing - so AutoStart answers
@@ -578,10 +581,8 @@ fun SettingsScreen(
             if (autoStart != null) {
                 row {
                     SettingsRow(
-                        title = "Survive a restart",
-                        summary = "Allow Joseph in $autoStart, so it can " +
-                            "start again by itself after a reboot, and this " +
-                            "phone does not stop it in the background",
+                        title = stringResource(R.string.settings_survive_a_restart),
+                        summary = Strings.get(R.string.settings_allow_joseph_in_so_it, autoStart),
                         icon = Icons.Filled.Refresh,
                         onClick = { AutoStart.open(context) },
                         modifier = Modifier.bringIntoViewRequester(background),
@@ -590,8 +591,8 @@ fun SettingsScreen(
             }
             row {
                 SettingsRow(
-                    title = "Diagnostics",
-                    summary = if (state.daemonRunning) "Recorder running" else "Recorder not running",
+                    title = stringResource(R.string.settings_diagnostics),
+                    summary = if (state.daemonRunning) stringResource(R.string.settings_recorder_running) else stringResource(R.string.settings_recorder_not_running),
                     summaryColor = if (state.daemonRunning) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
@@ -605,9 +606,8 @@ fun SettingsScreen(
             // still asks before doing anything.
             row {
                 SettingsRow(
-                    title = "Start fresh",
-                    summary = "Set Joseph up again from the first step. Your " +
-                        "recordings are kept.",
+                    title = stringResource(R.string.settings_start_fresh_2),
+                    summary = stringResource(R.string.settings_set_joseph_up_again_from_the),
                     titleColor = MaterialTheme.colorScheme.error,
                     iconTint = MaterialTheme.colorScheme.error,
                     icon = SettingsIcons.Restore,
@@ -620,18 +620,18 @@ fun SettingsScreen(
 
         // What is installed, and the way to the newest beside it
         // (discussion #91): JemRec asks no server itself.
-        SettingsGroup("About") {
+        SettingsGroup(stringResource(R.string.settings_about)) {
             row {
                 SettingsRow(
-                    title = "Joseph version",
+                    title = stringResource(R.string.settings_joseph_version),
                     summary = state.appVersion,
                     icon = Icons.Filled.Info,
                 )
             }
             row {
                 SettingsRow(
-                    title = "Newest version",
-                    summary = "On GitHub, in your browser",
+                    title = stringResource(R.string.settings_newest_version),
+                    summary = stringResource(R.string.settings_on_github_in_your_browser),
                     icon = SettingsIcons.OpenInNew,
                     onClick = vm::openNewestVersion,
                 )
@@ -641,26 +641,25 @@ fun SettingsScreen(
 }
 
 /** What auto-delete promises, said wherever one of its rules is chosen. */
-private const val KEPT_AND_TRASH = "Recordings you mark to keep are never removed. " +
-    "Anything removed waits in Recently deleted for ${Trash.DAYS} days first."
+private val KEPT_AND_TRASH: String get() = Strings.get(R.string.settings_kept_and_trash, Trash.DAYS)
 
 /** An age to choose, in the header's words for it (ageWords) - or Never. */
-private fun ageChoice(days: Int): String = if (days == 0) "Never" else ageWords(days)
+private fun ageChoice(days: Int): String = if (days == 0) Strings.get(R.string.settings_never) else ageWords(days)
 
 /** "Play recordings" in Settings' words. Without a proximity sensor the
  *  earpiece at the ear is not offered, and the default reads as the
  *  loudspeaker it is there (AtTheEar watches no sensor). */
 internal fun playThroughLabel(playThrough: PlayThrough, raiseAvailable: Boolean): String = when (playThrough) {
-    PlayThrough.LOUDSPEAKER -> "Loudspeaker"
-    PlayThrough.LOUDSPEAKER_AND_EAR -> if (raiseAvailable) "Loudspeaker, earpiece at your ear" else "Loudspeaker"
-    PlayThrough.EARPIECE -> "Earpiece"
+    PlayThrough.LOUDSPEAKER -> Strings.get(R.string.settings_loudspeaker)
+    PlayThrough.LOUDSPEAKER_AND_EAR -> if (raiseAvailable) Strings.get(R.string.settings_loudspeaker_earpiece_at_your_ear) else Strings.get(R.string.settings_loudspeaker)
+    PlayThrough.EARPIECE -> Strings.get(R.string.settings_earpiece)
 }
 
 /** Each choice's line in the dialog: what holding the phone does. */
 private fun playThroughDetail(playThrough: PlayThrough): String = when (playThrough) {
-    PlayThrough.LOUDSPEAKER -> "Holding the phone to your ear changes nothing"
-    PlayThrough.LOUDSPEAKER_AND_EAR -> "Hold the phone to your ear for the earpiece, lower it for the loudspeaker"
-    PlayThrough.EARPIECE -> "Never moves to the loudspeaker by itself"
+    PlayThrough.LOUDSPEAKER -> Strings.get(R.string.settings_holding_the_phone_to_your)
+    PlayThrough.LOUDSPEAKER_AND_EAR -> Strings.get(R.string.settings_hold_the_phone_to_your)
+    PlayThrough.EARPIECE -> Strings.get(R.string.settings_never_moves_to_the_loudspeaker)
 }
 
 /**
@@ -670,8 +669,8 @@ private fun playThroughDetail(playThrough: PlayThrough): String = when (playThro
  * Wireless debugging, and the recorder grants it now without either.
  */
 internal fun grantProblem(problem: Setup.GrantProblem): String = when (problem) {
-    Setup.GrantProblem.NO_ANSWER -> "Could not turn this on: the recorder did not answer. Try again once Joseph is ready to record."
-    Setup.GrantProblem.REFUSED -> "Could not turn this on: Android refused it."
+    Setup.GrantProblem.NO_ANSWER -> Strings.get(R.string.settings_could_not_turn_this_on)
+    Setup.GrantProblem.REFUSED -> Strings.get(R.string.settings_could_not_turn_this_on_2)
 }
 
 /**
@@ -682,34 +681,32 @@ internal fun grantProblem(problem: Setup.GrantProblem): String = when (problem) 
  * in red, until a try works.
  */
 internal fun keepPairedSummary(state: UiState): String = when {
-    state.keepPairedRefused -> "Could not change this: Android refused it"
+    state.keepPairedRefused -> Strings.get(R.string.settings_could_not_change_this_android)
     state.keepPairedWaiting == true && !state.pairingKept ->
-        "Turns on when the recorder is running again"
+        Strings.get(R.string.settings_turns_on_when_the_recorder)
     state.keepPairedWaiting == false && state.pairingKept ->
-        "Turns off when the recorder is running again"
+        Strings.get(R.string.settings_turns_off_when_the_recorder)
     // Turned off, Android deletes a pairing older than its days at once:
     // its own check runs as the setting changes (AdbDebuggingManager).
-    state.pairingKept -> "No pairing is forgotten - nor a computer you allowed for USB debugging. " +
-        "Turned off, one older than Android's limit goes at once"
-    else -> "Android forgets Joseph's pairing ${pairingDays(state.pairingDays)} after it is made. " +
-        "Then Joseph has to pair again"
+    state.pairingKept -> Strings.get(R.string.settings_no_pairing_is_forgotten_nor)
+    else -> Strings.get(R.string.settings_android_forgets_joseph_s_pairing, pairingDays(state.pairingDays))
 }
 
 /** Settings' names for [RecordingQuality]: plain words, the rate in the detail. */
 internal fun qualityLabel(quality: RecordingQuality): String = when (quality) {
-    RecordingQuality.SMALLEST -> "Smallest"
-    RecordingQuality.STANDARD -> "Standard"
-    RecordingQuality.HIGH -> "High"
-    RecordingQuality.HIGHEST -> "Highest"
+    RecordingQuality.SMALLEST -> Strings.get(R.string.settings_smallest)
+    RecordingQuality.STANDARD -> Strings.get(R.string.settings_standard)
+    RecordingQuality.HIGH -> Strings.get(R.string.settings_high)
+    RecordingQuality.HIGHEST -> Strings.get(R.string.settings_highest)
 }
 
 /** What each choice costs, and the one thing the smallest gives up: in a
  *  blind test its messenger call "sounds in mono" (RecordingQuality). */
 private fun qualityDetail(quality: RecordingQuality): String {
-    val size = "${quality.bitRate / 1000} kbps, about ${quality.mbPerHour} MB an hour"
+    val size = Strings.get(R.string.settings_kbps_about_mb_an_hour, quality.bitRate / 1000, quality.mbPerHour)
     return when (quality) {
-        RecordingQuality.SMALLEST -> "$size. The two sides of a call may blend into one."
-        RecordingQuality.HIGHEST -> "$size, as every recording was before Joseph 1.2."
+        RecordingQuality.SMALLEST -> Strings.get(R.string.settings_the_two_sides_of_a, size)
+        RecordingQuality.HIGHEST -> Strings.get(R.string.settings_as_every_recording_was_before, size)
         else -> "$size."
     }
 }
@@ -717,18 +714,18 @@ private fun qualityDetail(quality: RecordingQuality): String {
 /** A format's name - the same words in the dialog and on the row, so the row
  *  shows the option that was picked. */
 private fun fileNamesLabel(format: FileNames.Format): String = when (format) {
-    FileNames.Format.DATE -> "Date and time"
-    FileNames.Format.DATE_AND_CALLER -> "With the caller"
-    FileNames.Format.DATE_AND_NUMBER -> "With the phone number"
-    FileNames.Format.HONOR -> "For Honor's Phone app"
+    FileNames.Format.DATE -> Strings.get(R.string.settings_date_and_time)
+    FileNames.Format.DATE_AND_CALLER -> Strings.get(R.string.settings_with_the_caller)
+    FileNames.Format.DATE_AND_NUMBER -> Strings.get(R.string.settings_with_the_phone_number)
+    FileNames.Format.HONOR -> Strings.get(R.string.settings_for_honor_s_phone_app)
 }
 
 /** What stops the chosen format from working yet, or null. */
 internal fun fileNamesProblem(state: UiState): String? = when {
     state.fileNames != FileNames.Format.DATE && !state.canReadCallLog ->
-        "Needs your call log. Named by date and time until then."
+        Strings.get(R.string.settings_needs_your_call_log_named)
     state.fileNames == FileNames.Format.HONOR && !state.inHonorFolder ->
-        "Not saving to ${FileNames.HONOR_FOLDER} yet"
+        Strings.get(R.string.settings_not_saving_to_yet, FileNames.HONOR_FOLDER)
     else -> null
 }
 
@@ -765,20 +762,20 @@ private fun rulesCase(state: UiState): RulesCase {
 }
 
 private fun people(state: UiState): String =
-    state.ruleChosen.size.let { if (it == 1) "1 contact" else "$it contacts" }
+    Strings.plural(R.plurals.count_contacts, state.ruleChosen.size, state.ruleChosen.size)
 
 internal fun rulesSummary(state: UiState): RulesSummary {
-    if (!state.canReadCallLog || !state.canReadContacts) return RulesSummary("Every call")
+    if (!state.canReadCallLog || !state.canReadContacts) return RulesSummary(Strings.get(R.string.settings_every_call))
     val people = people(state)
     return when (rulesCase(state)) {
-        RulesCase.EVERY -> RulesSummary("Every call")
-        RulesCase.CONTACTS -> RulesSummary("Your contacts, not other numbers")
-        RulesCase.ALL_BUT -> RulesSummary("Everyone but $people")
-        RulesCase.CONTACTS_BUT -> RulesSummary("Your contacts but $people, not other numbers")
-        RulesCase.STRANGERS -> RulesSummary("Only numbers not in your contacts")
-        RulesCase.SOME_AND_STRANGERS -> RulesSummary("$people, and numbers not in your contacts")
-        RulesCase.SOME -> RulesSummary("Only $people")
-        RulesCase.NOTHING -> RulesSummary("No call will be kept", nothing = true)
+        RulesCase.EVERY -> RulesSummary(Strings.get(R.string.settings_every_call))
+        RulesCase.CONTACTS -> RulesSummary(Strings.get(R.string.settings_your_contacts_not_other_numbers))
+        RulesCase.ALL_BUT -> RulesSummary(Strings.get(R.string.settings_everyone_but, people))
+        RulesCase.CONTACTS_BUT -> RulesSummary(Strings.get(R.string.settings_your_contacts_but_not_other, people))
+        RulesCase.STRANGERS -> RulesSummary(Strings.get(R.string.settings_only_numbers_not_in_your))
+        RulesCase.SOME_AND_STRANGERS -> RulesSummary(Strings.get(R.string.settings_and_numbers_not_in_your, people))
+        RulesCase.SOME -> RulesSummary(Strings.get(R.string.settings_only, people))
+        RulesCase.NOTHING -> RulesSummary(Strings.get(R.string.settings_no_call_will_be_kept), nothing = true)
     }
 }
 
@@ -786,16 +783,16 @@ internal fun rulesSummary(state: UiState): RulesSummary {
 internal fun rulesSentence(state: UiState): RulesSummary {
     val people = people(state)
     return when (rulesCase(state)) {
-        RulesCase.EVERY -> RulesSummary("Every call is kept.")
-        RulesCase.CONTACTS -> RulesSummary("Calls with your contacts are kept. Other numbers are not.")
-        RulesCase.ALL_BUT -> RulesSummary("Every call is kept, except calls with $people.")
+        RulesCase.EVERY -> RulesSummary(Strings.get(R.string.settings_every_call_is_kept))
+        RulesCase.CONTACTS -> RulesSummary(Strings.get(R.string.settings_calls_with_your_contacts_are))
+        RulesCase.ALL_BUT -> RulesSummary(Strings.get(R.string.settings_every_call_is_kept_except, people))
         RulesCase.CONTACTS_BUT ->
-            RulesSummary("Calls with your contacts are kept, except $people. Other numbers are not.")
-        RulesCase.STRANGERS -> RulesSummary("Only calls with numbers not in your contacts are kept.")
+            RulesSummary(Strings.get(R.string.settings_calls_with_your_contacts_are_2, people))
+        RulesCase.STRANGERS -> RulesSummary(Strings.get(R.string.settings_only_calls_with_numbers_not))
         RulesCase.SOME_AND_STRANGERS ->
-            RulesSummary("Calls with $people, and with numbers not in your contacts, are kept.")
-        RulesCase.SOME -> RulesSummary("Only calls with $people are kept.")
-        RulesCase.NOTHING -> RulesSummary("As set, no call will be kept.", nothing = true)
+            RulesSummary(Strings.get(R.string.settings_calls_with_and_with_numbers, people))
+        RulesCase.SOME -> RulesSummary(Strings.get(R.string.settings_only_calls_with_are_kept, people))
+        RulesCase.NOTHING -> RulesSummary(Strings.get(R.string.settings_as_set_no_call_will), nothing = true)
     }
 }
 
@@ -818,22 +815,22 @@ internal fun rulesSentence(state: UiState): RulesSummary {
 internal fun startWithoutWifiSummary(state: UiState): String = when {
     !state.startWithoutWifi && state.portSet && state.portOurs && state.portCloseFailed ->
         if (state.debuggingOff) {
-            "This phone would not close debugging port 5555. Shut while debugging is off, it opens with it until the phone restarts"
+            Strings.get(R.string.settings_this_phone_would_not_close)
         } else {
-            "This phone would not close debugging port 5555. It stays open until the phone restarts"
+            Strings.get(R.string.settings_this_phone_would_not_close_2)
         }
     !state.startWithoutWifi && state.portSet && state.portOurs && state.debuggingOff ->
-        "Debugging port 5555 is closed while debugging is off. It opens with debugging, then closes once Joseph is on a Wi-Fi that allows Wireless debugging"
+        Strings.get(R.string.settings_debugging_port_5555_is_closed)
     !state.startWithoutWifi && state.portSet && state.portOurs ->
-        "Debugging port 5555 is still open. It closes the next time Joseph is on a Wi-Fi that allows Wireless debugging, or the phone restarts"
+        Strings.get(R.string.settings_debugging_port_5555_is_still)
     !state.startWithoutWifi ->
-        "Turn Joseph back on with no Wi-Fi. Opens debugging port 5555 to any network the phone joins"
+        Strings.get(R.string.settings_turn_joseph_back_on_with)
     state.portSet && state.debuggingOff ->
-        "Debugging port 5555 is closed while debugging is off. Turning Joseph on opens it again, with or without Wi-Fi"
+        Strings.get(R.string.settings_debugging_port_5555_is_closed_2)
     state.portSet ->
-        "Debugging port 5555 is open to any network the phone joins. After a restart, Joseph needs Wi-Fi once"
-    state.portFailed -> "This phone would not open port 5555. Joseph asks again after a restart"
-    else -> "Opens debugging port 5555 the next time Joseph starts on Wi-Fi"
+        Strings.get(R.string.settings_debugging_port_5555_is_open)
+    state.portFailed -> Strings.get(R.string.settings_this_phone_would_not_open)
+    else -> Strings.get(R.string.settings_opens_debugging_port_5555_the)
 }
 
 /** The summaries said as an error: switched on and the port not opened, or
@@ -846,11 +843,11 @@ internal fun startWithoutWifiFailed(state: UiState): Boolean =
     }
 
 internal fun messengerSummary(state: UiState): String = when {
-    !state.voipSupported -> "Needs Android 14 or later"
-    state.voipInstalled.isEmpty() -> "None of the supported apps is installed"
+    !state.voipSupported -> Strings.get(R.string.settings_needs_android_14_or_later)
+    state.voipInstalled.isEmpty() -> Strings.get(R.string.settings_none_of_the_supported_apps)
     else -> state.voipInstalled.filter { it.pkg in state.voipEnabled }
         .joinToString(", ") { it.settingsName }
-        .ifEmpty { "Off" }
+        .ifEmpty { Strings.get(R.string.settings_off) }
 }
 
 /** Where recordings go, and the way to change it. */
@@ -858,7 +855,7 @@ internal fun messengerSummary(state: UiState): String = when {
 private fun FolderDialog(state: UiState, change: () -> Unit, useDefault: () -> Unit, dismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = dismiss,
-        title = { Text("Saving to") },
+        title = { Text(stringResource(R.string.settings_saving_to)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -869,14 +866,10 @@ private fun FolderDialog(state: UiState, change: () -> Unit, useDefault: () -> U
                 Text(
                     when {
                         state.usingDefaultFolder ->
-                            "The phone's standard Recordings folder. Any file manager " +
-                                "or music app can open these."
+                            Strings.get(R.string.settings_the_phone_s_standard_recordings)
                         state.folderLost ->
-                            "A folder you chose - but Joseph can no longer reach it: " +
-                                "${com.khaledhassan.joseph.recordings.FolderAccess.WHY_LOST}. Until you choose it again, " +
-                                "new recordings go to the standard Recordings folder, and the " +
-                                "ones in it do not show."
-                        else -> "A folder you chose."
+                            Strings.get(R.string.settings_a_folder_you_chose_but, com.khaledhassan.joseph.recordings.FolderAccess.WHY_LOST)
+                        else -> Strings.get(R.string.settings_a_folder_you_chose)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -885,14 +878,14 @@ private fun FolderDialog(state: UiState, change: () -> Unit, useDefault: () -> U
         confirmButton = {
             // Live while the screen is busy: the folder picked is taken at
             // once (FOLDER_CHOSEN bypasses it), as the busy table has it.
-            TextButton(onClick = change) { Text("Change") }
+            TextButton(onClick = change) { Text(stringResource(R.string.settings_change)) }
         },
         dismissButton = {
             Row {
                 if (!state.usingDefaultFolder) {
-                    TextButton(onClick = useDefault, enabled = !state.busy) { Text("Use default") }
+                    TextButton(onClick = useDefault, enabled = !state.busy) { Text(stringResource(R.string.settings_use_default)) }
                 }
-                TextButton(onClick = dismiss) { Text("Cancel") }
+                TextButton(onClick = dismiss) { Text(stringResource(R.string.settings_cancel)) }
             }
         },
     )
@@ -920,16 +913,16 @@ private fun FileNamesDialog(
     val needsCallLog = state.fileNames != FileNames.Format.DATE && !state.canReadCallLog
     val needsHonorFolder = state.fileNames == FileNames.Format.HONOR && !state.inHonorFolder
     ChoiceDialog(
-        title = "File names",
+        title = stringResource(R.string.settings_file_names),
         choices = formats,
         selected = state.fileNames,
         label = ::fileNamesLabel,
         detail = { format ->
             val example = when (format) {
                 FileNames.Format.DATE -> "20261020_165705_out.ogg"
-                FileNames.Format.DATE_AND_CALLER -> "20261020_165705_out_Priya Raman.ogg"
-                FileNames.Format.DATE_AND_NUMBER -> "20261020_165705_out_+447700900123.ogg"
-                FileNames.Format.HONOR -> "Priya Raman@+447700900123_20261020165705.ogg"
+                FileNames.Format.DATE_AND_CALLER -> Strings.get(R.string.settings_20261020_165705_out_priya_raman)
+                FileNames.Format.DATE_AND_NUMBER -> Strings.get(R.string.settings_20261020_165705_out_447700900123_ogg)
+                FileNames.Format.HONOR -> Strings.get(R.string.settings_priya_raman_447700900123_20261020165705_ogg)
             }
             // Free to wrap after a _ or an @, between the name's parts: with
             // no space in it, the number's example broke as "...123.o" over
@@ -944,33 +937,25 @@ private fun FileNamesDialog(
                 Text(
                     when (state.fileNames) {
                         FileNames.Format.DATE ->
-                            "When the call began, and which way it went."
+                            Strings.get(R.string.settings_when_the_call_began_and)
                         FileNames.Format.DATE_AND_CALLER ->
-                            "The same, then the contact's name or the number - easier " +
-                                "to find in a file manager or on a computer."
+                            Strings.get(R.string.settings_the_same_then_the_contact)
                         FileNames.Format.DATE_AND_NUMBER ->
-                            "The same, then the number with its country code, even a " +
-                                "contact's - for a program that sorts recordings by number. " +
-                                "A hidden number leaves the date and time; a messenger call " +
-                                "has no number, so its name ends with the app."
+                            Strings.get(R.string.settings_the_same_then_the_number)
                         FileNames.Format.HONOR ->
-                            "The name Honor's own recorder uses. Honor's Phone app then " +
-                                "shows a play button on the call in its history - as long " +
-                                "as the recordings are in ${FileNames.HONOR_FOLDER}."
-                    } + " New recordings only: the ones you have keep their names.",
+                            Strings.get(R.string.settings_the_name_honor_s_own, FileNames.HONOR_FOLDER)
+                    } + Strings.get(R.string.settings_new_recordings_only_the_ones),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (needsCallLog) {
                     Text(
-                        "Needs your call log, to know who each call was with. Until " +
-                            "then, recordings are named by date and time.",
+                        stringResource(R.string.settings_needs_your_call_log_to_know),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
                 } else if (needsHonorFolder) {
                     Text(
-                        "Recordings are not going to ${FileNames.HONOR_FOLDER} yet. " +
-                            "Choose it, then tap Use this folder and Allow.",
+                        Strings.get(R.string.settings_recordings_are_not_going_to, FileNames.HONOR_FOLDER),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -979,10 +964,10 @@ private fun FileNamesDialog(
         },
         action = when {
             needsCallLog -> {
-                { TextButton(onClick = allow) { Text("Allow") } }
+                { TextButton(onClick = allow) { Text(stringResource(R.string.settings_allow)) } }
             }
             needsHonorFolder -> {
-                { TextButton(onClick = chooseHonorFolder) { Text("Choose the folder") } }
+                { TextButton(onClick = chooseHonorFolder) { Text(stringResource(R.string.settings_choose_the_folder)) } }
             }
             else -> null
         },
@@ -1009,16 +994,14 @@ fun WhoseCallsScreen(
     Column(modifier) {
         if (!state.canReadCallLog || !state.canReadContacts) {
             Text(
-                "Every call is kept. To leave some out - keep only your contacts' " +
-                    "calls, say, or everyone's but a few people's - Joseph needs to read " +
-                    "your call log and contacts, to tell who a call was with.",
+                stringResource(R.string.settings_every_call_is_kept_to_leave),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             FilledTonalButton(
                 onClick = { haptics.tap(); askForCallLog() },
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            ) { Text("Allow") }
+            ) { Text(stringResource(R.string.settings_allow)) }
             return@Column
         }
 
@@ -1030,16 +1013,16 @@ fun WhoseCallsScreen(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
 
-        SettingsHeading("Your contacts", top = 8.dp)
+        SettingsHeading(Strings.get(R.string.settings_your_contacts), top = 8.dp)
         ConnectedChoices(
             choices = CallRules.Contacts.entries,
             selected = state.ruleContacts,
             label = { contacts ->
                 when (contacts) {
-                    CallRules.Contacts.ALL -> "All"
-                    CallRules.Contacts.ALL_BUT -> "All but"
-                    CallRules.Contacts.ONLY -> "Only"
-                    CallRules.Contacts.NONE -> "None"
+                    CallRules.Contacts.ALL -> Strings.get(R.string.settings_all)
+                    CallRules.Contacts.ALL_BUT -> Strings.get(R.string.settings_all_but)
+                    CallRules.Contacts.ONLY -> Strings.get(R.string.settings_only_2)
+                    CallRules.Contacts.NONE -> Strings.get(R.string.settings_none)
                 }
             },
             onChoose = vm::setRuleContacts,
@@ -1049,10 +1032,10 @@ fun WhoseCallsScreen(
             val leaveOut = state.ruleContacts == CallRules.Contacts.ALL_BUT
             Text(
                 when {
-                    state.ruleChosen.isEmpty() && leaveOut -> "Add the contacts whose calls to leave out."
-                    state.ruleChosen.isEmpty() -> "Add the contacts whose calls to keep."
-                    leaveOut -> "Calls with these contacts are not kept"
-                    else -> "Calls with these contacts are kept"
+                    state.ruleChosen.isEmpty() && leaveOut -> Strings.get(R.string.settings_add_the_contacts_whose_calls)
+                    state.ruleChosen.isEmpty() -> Strings.get(R.string.settings_add_the_contacts_whose_calls_2)
+                    leaveOut -> Strings.get(R.string.settings_calls_with_these_contacts_are)
+                    else -> Strings.get(R.string.settings_calls_with_these_contacts_are_2)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1068,7 +1051,7 @@ fun WhoseCallsScreen(
                                 IconButton(
                                     onClick = { haptics.tap(); vm.removeRuleContact(chosen.key) },
                                 ) {
-                                    Icon(Icons.Filled.Close, contentDescription = "Remove ${chosen.name}")
+                                    Icon(Icons.Filled.Close, contentDescription = Strings.get(R.string.settings_remove, chosen.name))
                                 }
                             },
                         )
@@ -1076,7 +1059,7 @@ fun WhoseCallsScreen(
                 }
                 row {
                     SettingsRow(
-                        title = "Add a contact",
+                        title = stringResource(R.string.settings_add_a_contact),
                         titleColor = MaterialTheme.colorScheme.primary,
                         iconTint = MaterialTheme.colorScheme.primary,
                         icon = Icons.Filled.Person,
@@ -1086,11 +1069,11 @@ fun WhoseCallsScreen(
             }
         }
 
-        SettingsGroup("Everyone else") {
+        SettingsGroup(stringResource(R.string.settings_everyone_else)) {
             row {
                 SwitchRow(
-                    title = "Numbers not in your contacts",
-                    summary = "And hidden numbers",
+                    title = stringResource(R.string.settings_numbers_not_in_your_contacts),
+                    summary = stringResource(R.string.settings_and_hidden_numbers),
                     checked = state.ruleOtherNumbers,
                     onCheckedChange = vm::setRuleOtherNumbers,
                 )
@@ -1098,12 +1081,8 @@ fun WhoseCallsScreen(
         }
 
         SettingsFooter(
-            "Who a call was with is only known once it ends, from the call log. So " +
-                "every call is recorded, and one left out here is deleted as it " +
-                "ends, before it is saved. If the call log does not say who it was, " +
-                "the recording is kept." +
-                if (state.automatic) "" else {
-                    " In ask-first mode, a call you tap Record on is always kept."
+            Strings.get(R.string.settings_who_a_call_was_with, if) (state.automatic) "" else {
+                    Strings.get(R.string.settings_in_ask_first_mode_a)
                 },
         )
     }
@@ -1119,9 +1098,7 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
     Column(modifier) {
         if (!state.voipSupported) {
             Text(
-                "WhatsApp, Telegram, Signal, Viber and Google Meet calls cannot be recorded " +
-                    "on this phone: its Android does not let the recorder copy another app's " +
-                    "call audio. Android allows it from version 14.",
+                stringResource(R.string.settings_whatsapp_telegram_signal_viber_and_google),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -1129,14 +1106,14 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
         }
         if (state.voipInstalled.isEmpty()) {
             Text(
-                "None of WhatsApp, Telegram, Signal, Viber or Google Meet is on this phone.",
+                stringResource(R.string.settings_none_of_whatsapp_telegram_signal_viber),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             return@Column
         }
 
-        SettingsGroup("Record calls in") {
+        SettingsGroup(stringResource(R.string.settings_record_calls_in)) {
             state.voipInstalled.forEach { app ->
                 row {
                     SwitchRow(
@@ -1150,12 +1127,12 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
         }
 
         if (state.voipEnabled.isNotEmpty()) {
-            SettingsGroup("Caller names") {
+            SettingsGroup(stringResource(R.string.settings_caller_names)) {
                 row {
                     SwitchRow(
-                        title = "Show who called",
+                        title = stringResource(R.string.settings_show_who_called),
                         summary = state.voipNamesProblem?.let(::grantProblem)
-                            ?: "From each app's call notification",
+                            ?: Strings.get(R.string.settings_from_each_app_s_call),
                         summaryColor = if (state.voipNamesProblem != null) {
                             MaterialTheme.colorScheme.error
                         } else {
@@ -1170,15 +1147,8 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
         }
 
         SettingsFooter(
-            "Both sides are recorded, the way phone calls are. Each app is off until " +
-                "you turn it on. An app can refuse to let its calls be recorded, and " +
-                "Android honours that. Their recordings are in Recordings, marked with " +
-                "the app's icon; Whose calls to keep does not apply to them - the switch for " +
-                "each app is the rule.",
-            "These are not phone calls, so Joseph does not look them up in the call " +
-                "log; only the app's own call notification says who it was. Reading it " +
-                "takes notification access, which Android grants to all notifications - " +
-                "Joseph keeps just the caller's name, from these apps' call notifications.",
+            Strings.get(R.string.settings_both_sides_are_recorded_the),
+            Strings.get(R.string.settings_these_are_not_phone_calls),
         )
     }
 }
@@ -1236,17 +1206,16 @@ fun DiagnosticsScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Mo
         SettingsGroup {
             row {
                 SettingsRow(
-                    title = if (state.daemonRunning) "Recorder running" else "Recorder not running",
+                    title = if (state.daemonRunning) Strings.get(R.string.settings_recorder_running) else Strings.get(R.string.settings_recorder_not_running),
                     titleColor = if (state.daemonRunning) {
                         MaterialTheme.colorScheme.onSurface
                     } else {
                         MaterialTheme.colorScheme.error
                     },
                     summary = if (state.connected) {
-                        "ADB session open. Only needed to start the recorder."
+                        Strings.get(R.string.settings_adb_session_open_only_needed)
                     } else {
-                        "No ADB session. Normal - it is only needed to start the " +
-                            "recorder, which then runs without it."
+                        Strings.get(R.string.settings_no_adb_session_normal_it)
                     },
                     leading = {
                         StatusDot(if (state.daemonRunning) JemRecColors.play else MaterialTheme.colorScheme.error)
@@ -1257,13 +1226,13 @@ fun DiagnosticsScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Mo
 
         // Two related actions, one language: tonal buttons sharing the row at
         // equal width, not a loud one beside a faint one.
-        ButtonPair(listOf("Self-test", "Start recorder")) { i, modifier ->
+        ButtonPair(listOf(Strings.get(R.string.settings_self_test), Strings.get(R.string.settings_start_recorder))) { i, modifier ->
             if (i == 0) {
                 FilledTonalButton(
                     onClick = { haptics.tap(); vm.selfTest() },
                     enabled = !state.busy,
                     modifier = modifier,
-                ) { ButtonLabel("Self-test") }
+                ) { ButtonLabel(Strings.get(R.string.settings_self_test)) }
             } else {
                 // Off when there is nothing to start: against a running
                 // recorder it short-circuits on the first ping and reports
@@ -1273,7 +1242,7 @@ fun DiagnosticsScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Mo
                     onClick = { haptics.tap(); vm.bootstrapDaemon() },
                     enabled = !state.busy && !state.daemonRunning,
                     modifier = modifier,
-                ) { ButtonLabel("Start recorder") }
+                ) { ButtonLabel(Strings.get(R.string.settings_start_recorder)) }
             }
         }
 
@@ -1282,9 +1251,8 @@ fun DiagnosticsScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Mo
         SettingsGroup {
             row {
                 SettingsRow(
-                    title = "Copy a report",
-                    summary = "This phone and how its last call was recorded, to paste into a report " +
-                        "on GitHub. No numbers or names in it",
+                    title = stringResource(R.string.settings_copy_a_report),
+                    summary = stringResource(R.string.settings_this_phone_and_how_its_last),
                     icon = Icons.Filled.Share,
                     onClick = { haptics.tap(); vm.copyCallReport() },
                 )
@@ -1319,7 +1287,7 @@ private fun addTile(context: Context, answered: (Int) -> Unit) {
     runCatching {
         context.getSystemService(StatusBarManager::class.java).requestAddTileService(
             ComponentName(context, RecorderTile::class.java),
-            "Joseph",
+            Strings.get(R.string.settings_joseph),
             Icon.createWithResource(context, R.drawable.ic_tile),
             context.mainExecutor,
         ) { result ->
@@ -1338,20 +1306,14 @@ private fun addTile(context: Context, answered: (Int) -> Unit) {
  */
 internal fun startFreshWords(handsBack: Boolean): String {
     val permissions = if (handsBack) {
-        "Joseph will hand back the permissions you allowed, turn Wireless debugging off, "
+        Strings.get(R.string.settings_joseph_will_hand_back_the)
     } else {
-        "Joseph will turn Wireless debugging off, "
+        Strings.get(R.string.settings_joseph_will_turn_wireless_debugging)
     }
     val stays = if (handsBack) {
         ""
     } else {
-        "Android 12 does not let an app hand back the permissions you allowed: take them " +
-            "back in Android's settings, App info, Permissions, if you want them gone. "
+        Strings.get(R.string.settings_android_12_does_not_let)
     }
-    return permissions + "forget its pairing and stop the recorder. Setup starts again " +
-        "from the first step.\n\n" + stays +
-        "What setup granted over debugging - changing settings, and notification access - " +
-        "stays until you uninstall Joseph, which does not use it until you set it up again.\n\n" +
-        "The app will close. Open it again to set it up.\n\n" +
-        "Your recordings are NOT deleted."
+    return permissions + Strings.get(R.string.settings_forget_its_pairing_and_stop, stays)
 }

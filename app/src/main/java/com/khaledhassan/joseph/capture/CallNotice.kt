@@ -50,7 +50,32 @@ internal object CallNotice {
         FOR_GOOD,
     }
 
-    fun of(s: State): Notice {
+    /** Every line the notification can say, with its English wording. The
+     *  wording the user sees comes through [of]'s `say`, which the service
+     *  gives the phone's language; the English here is what the plain JVM
+     *  tests read. */
+    enum class Line(val english: String) {
+        CHECKING_JOSEPH("Checking Joseph"),
+        KEEPS_RUNNING("Making sure it keeps running"),
+        CHECKING_RECORDER("Checking the recorder"),
+        CABLE_CHANGED("A USB cable went in or came out"),
+        TESTING_MACHINE("Testing the answering machine"),
+        GREETING_TO_CALLER("Your greeting is playing to the caller"),
+        TAKING_MESSAGE("Taking a message"),
+        GREETING_MIC_MUTED("Your greeting is playing; your microphone is muted"),
+        RECORDING_STOPPED("Recording stopped"),
+        TRYING_AGAIN("Trying again - this part of the call is not recorded"),
+        REST_NOT_RECORDED("The rest of this call is not recorded"),
+        RECORDING_CALL("Recording call"),
+        SAVING_CALL("Saving this call"),
+        NOT_RECORDING("Not recording this call"),
+        TAP_RECORD("Tap Record to record it from now on"),
+        TAP_TO_SEE_WHY("Tap to see why"),
+        CALL_IN_PROGRESS("Call in progress"),
+        HANDLING_CALL("Joseph is handling this call"),
+    }
+
+    fun of(s: State, say: (Line) -> String = { it.english }): Notice {
         val ticket = s.messageTicket
         // Only the cable watch, no call: a check that ends in seconds when the
         // cable changed nothing, and so the one notification here that waits.
@@ -67,19 +92,17 @@ internal object CallNotice {
         // says what it is doing about THIS call. "Recording call" while it
         // records; "Call in progress" in the gap before recording starts.
         val (title, text) = when {
-            warningWake -> "Checking Joseph" to "Making sure it keeps running"
-            cableOnly -> "Checking the recorder" to "A USB cable went in or came out"
-            ticket != null && s.testing -> "Testing the answering machine" to "Your greeting is playing to the caller"
-            ticket != null -> "Taking a message" to "Your greeting is playing; your microphone is muted"
-            s.recording && s.stopped == Stopped.TRYING ->
-                "Recording stopped" to "Trying again - this part of the call is not recorded"
-            s.recording && s.stopped == Stopped.FOR_GOOD ->
-                "Recording stopped" to "The rest of this call is not recorded"
-            s.recording -> "Recording call" to "Saving this call"
-            record != null -> "Not recording this call" to "Tap Record to record it from now on"
-            s.notRecording -> "Not recording this call" to "Tap to see why"
-            else -> "Call in progress" to "Joseph is handling this call"
+            warningWake -> Line.CHECKING_JOSEPH to Line.KEEPS_RUNNING
+            cableOnly -> Line.CHECKING_RECORDER to Line.CABLE_CHANGED
+            ticket != null && s.testing -> Line.TESTING_MACHINE to Line.GREETING_TO_CALLER
+            ticket != null -> Line.TAKING_MESSAGE to Line.GREETING_MIC_MUTED
+            s.recording && s.stopped == Stopped.TRYING -> Line.RECORDING_STOPPED to Line.TRYING_AGAIN
+            s.recording && s.stopped == Stopped.FOR_GOOD -> Line.RECORDING_STOPPED to Line.REST_NOT_RECORDED
+            s.recording -> Line.RECORDING_CALL to Line.SAVING_CALL
+            record != null -> Line.NOT_RECORDING to Line.TAP_RECORD
+            s.notRecording -> Line.NOT_RECORDING to Line.TAP_TO_SEE_WHY
+            else -> Line.CALL_IN_PROGRESS to Line.HANDLING_CALL
         }
-        return Notice(title, text, deferred = cableOnly || warningWake, buttonTicket = ticket, recordTicket = record)
+        return Notice(say(title), say(text), deferred = cableOnly || warningWake, buttonTicket = ticket, recordTicket = record)
     }
 }

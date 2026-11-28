@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import android.util.Log
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.ui.PairingService
 
 /**
@@ -64,7 +66,7 @@ object PairingNotification {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Pairing",
+                Strings.get(R.string.pairingnotification_pairing),
                 // HIGH so it is easy to find in a shade opened over Settings.
                 // Silent, because it appears while the user is mid-task.
                 NotificationManager.IMPORTANCE_HIGH,
@@ -77,13 +79,11 @@ object PairingNotification {
         )
 
         val builder = Notification.Builder(context, CHANNEL_ID)
-            .setContentTitle("Joseph — pairing")
-            .setContentText(text ?: "Open the pairing dialog, then type the code here.")
+            .setContentTitle(Strings.get(R.string.pairingnotification_joseph_pairing))
+            .setContentText(text ?: Strings.get(R.string.pairingnotification_open_the_pairing_dialog_then))
             .setStyle(
                 Notification.BigTextStyle().bigText(
-                    text ?: "In Settings, open Wireless debugging and tap \"Pair device " +
-                        "with pairing code\". Then swipe this shade down over it and type " +
-                        "the six digits here — you never have to leave the dialog."
+                    text ?: Strings.get(R.string.pairingnotification_in_settings_open_wireless_debugging)
                 )
             )
             .setSmallIcon(android.R.drawable.ic_menu_send)
@@ -94,7 +94,7 @@ object PairingNotification {
 
         if (withReply) {
             val remoteInput = RemoteInput.Builder(KEY_CODE)
-                .setLabel("6-digit code")
+                .setLabel(Strings.get(R.string.pairingnotification_6_digit_code))
                 .build()
 
             // Delivered STRAIGHT to the foreground service, the way Shizuku does
@@ -112,7 +112,7 @@ object PairingNotification {
 
             builder.addAction(
                 Notification.Action.Builder(
-                    android.R.drawable.ic_menu_send, "Enter code", pending,
+                    android.R.drawable.ic_menu_send, Strings.get(R.string.pairingnotification_enter_code), pending,
                 ).addRemoteInput(remoteInput).build()
             )
         }

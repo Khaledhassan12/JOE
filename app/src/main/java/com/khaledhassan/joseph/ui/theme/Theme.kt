@@ -11,11 +11,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import com.khaledhassan.joseph.language.Language
 
 /**
  * The app's colours, in one place instead of two.
@@ -403,7 +405,11 @@ internal fun schemeFor(look: Look, dark: Boolean): ColorScheme = when (look) {
  * Material's styles was in the phone's font in every look: the user found
  * Deck's names and its Recordings and Calls keys in it.
  */
-internal fun typographyFor(look: Look): Typography = when (look) {
+internal fun typographyFor(look: Look, arabic: Boolean = false): Typography = if (arabic) {
+    // None of the looks' faces has Arabic letters: in Arabic every look
+    // reads in Cairo, and the look still shows in its colours and shapes.
+    Typography().inFamilies(names = LookFonts.arabic, rest = LookFonts.arabic)
+} else when (look) {
     Look.MEMO -> Typography()
     // No letter spacing added: Material's suits a proportional face, and on a
     // mono one, every letter already as wide as an m, it spread names out
@@ -461,6 +467,11 @@ fun JemRecTheme(choice: LookChoice = LookChoice(), content: @Composable () -> Un
         LightDark.DARK -> true
     }
     CompositionLocalProvider(LocalDark provides dark, LocalLook provides choice.look, LocalLookChoice provides choice) {
-        MaterialTheme(colorScheme = schemeFor(choice.look, dark), typography = typographyFor(choice.look), content = content)
+        val arabic = Language.isArabic(LocalContext.current)
+        MaterialTheme(
+            colorScheme = schemeFor(choice.look, dark),
+            typography = typographyFor(choice.look, arabic),
+            content = content,
+        )
     }
 }

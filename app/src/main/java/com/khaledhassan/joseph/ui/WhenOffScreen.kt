@@ -4,14 +4,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recorder.OffMode
 
 /** A choice's name: the row in Settings shows it as the setting's value, the
  *  screen as the choice - one wording, so the two cannot drift. */
 internal fun offModeTitle(mode: OffMode): String = when (mode) {
-    OffMode.KEEP_DEBUGGING -> "Keep debugging on"
-    OffMode.HIDE_DEVELOPER_OPTIONS -> "Hide Developer options"
-    OffMode.ALL_DEBUGGING_OFF -> "Turn all debugging off"
+    OffMode.KEEP_DEBUGGING -> Strings.get(R.string.whenoff_keep_debugging_on)
+    OffMode.HIDE_DEVELOPER_OPTIONS -> Strings.get(R.string.whenoff_hide_developer_options)
+    OffMode.ALL_DEBUGGING_OFF -> Strings.get(R.string.whenoff_turn_all_debugging_off)
 }
 
 /**
@@ -28,16 +30,19 @@ internal fun offModeTitle(mode: OffMode): String = when (mode) {
  */
 internal fun offModeLines(mode: OffMode, portSet: Boolean): List<Pair<String, String>> = when (mode) {
     OffMode.KEEP_DEBUGGING -> listOf(
-        "Switches off:" to "nothing else",
-        "Back on:" to "instantly, anywhere",
+        Strings.get(R.string.whenoff_label_switches_off) to Strings.get(R.string.whenoff_nothing_else),
+        Strings.get(R.string.whenoff_label_back_on) to Strings.get(R.string.whenoff_instantly_anywhere),
     )
     OffMode.HIDE_DEVELOPER_OPTIONS -> listOf(
-        "Switches off:" to "Developer options",
-        "Back on:" to "instantly, anywhere",
+        Strings.get(R.string.whenoff_label_switches_off) to Strings.get(R.string.whenoff_developer_options),
+        Strings.get(R.string.whenoff_label_back_on) to Strings.get(R.string.whenoff_instantly_anywhere),
     )
     OffMode.ALL_DEBUGGING_OFF -> listOf(
-        "Switches off:" to "Developer options, USB debugging",
-        "Back on:" to "${if (portSet) "anywhere" else "needs Wi-Fi"}, about 15 s. No answering machine until then",
+        Strings.get(R.string.whenoff_label_switches_off) to Strings.get(R.string.whenoff_developer_options_and_usb),
+        Strings.get(R.string.whenoff_label_back_on) to Strings.get(
+            R.string.whenoff_back_on_slow,
+            Strings.get(if (portSet) R.string.whenoff_anywhere else R.string.whenoff_needs_wifi),
+        ),
     )
 }
 
@@ -81,25 +86,18 @@ fun WhenOffScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifi
  * back what the last off switched off, whatever this says by then.
  */
 internal fun whenOffFooter(state: UiState): List<String> = listOfNotNull(
-    "Some banking apps won't open while Developer options or debugging is on. Try " +
-        "Hide Developer options first; if your bank still refuses, Turn all " +
-        "debugging off. Turning Joseph back on switches back on what it switched off.",
-    "Wireless debugging is off while Joseph runs: Joseph switches it on only for " +
-        "the few seconds it takes to start its recorder. If you switch it on " +
-        "yourself, the last two choices switch it off too.",
+    Strings.get(R.string.whenoff_some_banking_apps_won_t),
+    Strings.get(R.string.whenoff_wireless_debugging_is_off_while),
     when {
         state.startWithoutWifi ->
-            "With Start without Wi-Fi on, debugging port 5555 stays open while " +
-                "Joseph is off, unless Turn all debugging off goes with it."
+            Strings.get(R.string.whenoff_with_start_without_wi_fi)
         // Not "is open": with all debugging off adbd is stopped, and nothing
         // listens until On (as the Settings summary says).
         state.portSet ->
-            "Debugging port 5555 stays open until the phone restarts - while Joseph " +
-                "is off too, unless Turn all debugging off goes with it."
+            Strings.get(R.string.whenoff_debugging_port_5555_stays_open)
         else ->
-            "To turn back on away from Wi-Fi after Turn all debugging off, switch on " +
-                "Start without Wi-Fi in Settings, under Debugging."
+            Strings.get(R.string.whenoff_to_turn_back_on_away)
     },
-    "Joseph is off now, so a new choice applies the next time you turn it off."
+    Strings.get(R.string.whenoff_joseph_is_off_now_so)
         .takeIf { !state.enabled },
 )

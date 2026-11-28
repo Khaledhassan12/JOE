@@ -2,8 +2,10 @@ package com.khaledhassan.joseph.ui
 
 import android.app.Application
 import android.util.Log
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.capture.CaptureDaemon
 import com.khaledhassan.joseph.capture.DebugNotificationCleaner
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recorder.DebugSwitchesOff
 import com.khaledhassan.joseph.recorder.KeepPaired
 import com.khaledhassan.joseph.recorder.NetworkRevive
@@ -39,16 +41,16 @@ private const val RECORDER_ELSEWHERE_MS = 30_000L
 /** Why Start recorder did not start it, by the cause its revive left; null
  *  is no cause kept - JemRec off, or setup unfinished. */
 internal fun notStarted(cause: RecorderHealth.Problem?): String = when (cause) {
-    RecorderHealth.Problem.NEEDS_WIFI -> "it needs Wi-Fi for a few seconds, or Start without Wi-Fi's port"
-    RecorderHealth.Problem.NETWORK_NOT_ALLOWED -> "Android has not allowed Wireless debugging on this Wi-Fi"
-    RecorderHealth.Problem.CANNOT_CONNECT -> "Joseph cannot connect to Wireless debugging - the pairing may be gone"
-    RecorderHealth.Problem.CANNOT_START -> "it would not start on this network"
-    null -> "Joseph is off, or setup has not finished"
+    RecorderHealth.Problem.NEEDS_WIFI -> Strings.get(R.string.recorderandsetup_it_needs_wi_fi_for)
+    RecorderHealth.Problem.NETWORK_NOT_ALLOWED -> Strings.get(R.string.recorderandsetup_android_has_not_allowed_wireless)
+    RecorderHealth.Problem.CANNOT_CONNECT -> Strings.get(R.string.recorderandsetup_joseph_cannot_connect_to_wireless)
+    RecorderHealth.Problem.CANNOT_START -> Strings.get(R.string.recorderandsetup_it_would_not_start_on)
+    null -> Strings.get(R.string.recorderandsetup_joseph_is_off_or_setup)
 }
 
 /** A start that failed, and why: Start recorder's line, and Set to No data
  *  transfer's when the recorder it needs would not start. */
-internal fun couldNotStart(cause: RecorderHealth.Problem?): String = "could not start the recorder: ${notStarted(cause)}"
+internal fun couldNotStart(cause: RecorderHealth.Problem?): String = Strings.get(R.string.recorderandsetup_could_not_start_the_recorder, notStarted(cause))
 
 /**
  * Setup's steps and the recorder's state, from the screen: the setup check
@@ -139,7 +141,7 @@ internal class RecorderAndSetup(
         actions.run(Action.START_FRESH) {
             Setup.reset(app)
                 .onSuccess { state.update { s -> s.copy(resetDone = true) } }
-                .onFailure { log.say("could not reset: ${it.message}") }
+                .onFailure { log.say(Strings.get(R.string.recorderandsetup_could_not_reset, it.message)) }
         }
     }
 
@@ -164,14 +166,14 @@ internal class RecorderAndSetup(
         actions.run(Action.ALLOW_THIS_WIFI) {
             try {
                 if (!CaptureDaemon.askToAllowNetwork(app)) {
-                    log.say("could not switch Wireless debugging - open it in Developer options and allow this network")
+                    log.say(Strings.get(R.string.recorderandsetup_could_not_switch_wireless_debugging))
                 }
                 reading.now()
             } catch (e: CancellationException) {
                 throw e // the screen gone: not a failure to report
             } catch (t: Throwable) {
                 Log.w("JemRec", "allow this Wi-Fi failed", t)
-                log.say("allow this Wi-Fi failed: ${t.javaClass.simpleName}: ${t.message}")
+                log.say(Strings.get(R.string.recorderandsetup_allow_this_wi_fi_failed, t.javaClass.simpleName, t.message))
             } finally {
                 askingForWifi.set(false)
                 starts.end()
@@ -421,7 +423,7 @@ internal class RecorderAndSetup(
      */
     fun startPairingNotification() = actions.run(Action.PAIR_FROM_SHADE) {
         PairingNotification.show(app)
-        log.say("check your notifications - you can type the code there")
+        log.say(Strings.get(R.string.recorderandsetup_check_your_notifications_you_can))
     }
 
     /**
@@ -464,12 +466,12 @@ internal class RecorderAndSetup(
     private suspend fun finishSetupInternal() {
         state.update { it.copy(step = SetupStep.FINISHING, finishFailed = null) }
         Setup.finish(app)
-            .onSuccess { log.say("recorder started") }
+            .onSuccess { log.say(Strings.get(R.string.recorderandsetup_recorder_started)) }
             .onFailure {
-                log.say("could not finish setup: ${it.message}")
+                log.say(Strings.get(R.string.recorderandsetup_could_not_finish_setup, it.message))
                 // The step is FINISHING again, and its spinner says there is
                 // nothing left to do: with a Try again it is not a dead end.
-                state.update { s -> s.copy(finishFailed = it.message ?: "something went wrong") }
+                state.update { s -> s.copy(finishFailed = it.message ?: Strings.get(R.string.recorderandsetup_something_went_wrong)) }
             }
         state.update { it.copy(step = Setup.currentStep(app)) }
     }
@@ -490,7 +492,7 @@ internal class RecorderAndSetup(
      */
     fun bootstrapDaemon() = actions.run(Action.START_RECORDER) {
         if (CaptureDaemon.revive(app, request = CaptureDaemon.Request.USER)) {
-            log.say("recorder running on 127.0.0.1:${CaptureDaemon.PORT}")
+            log.say(Strings.get(R.string.recorderandsetup_recorder_running_on_127_0, CaptureDaemon.PORT))
         } else {
             log.say(couldNotStart(RecorderHealth.cause(app)))
         }

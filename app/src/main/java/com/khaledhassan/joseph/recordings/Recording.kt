@@ -4,7 +4,9 @@ import android.content.Context
 import android.content.IntentSender
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.VoipApps
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.minutesSeconds
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -215,14 +217,14 @@ internal object Recordings {
      *  call from the last few minutes. In Latin digits and English words in
      *  any language, as the app's other times are (the looks' fonts have no
      *  Arabic-Indic digits). */
-    internal fun whenLabel(millis: Long): String {
+    internal fun whenLabel(millis: Long, locale: Locale = Locale.US): String {
         val stamp = Date(millis)
         val day = SimpleDateFormat("yyyyMMdd", Locale.US)
         val time = SimpleDateFormat("HH:mm", Locale.US).format(stamp)
         return if (day.format(stamp) == day.format(Date())) {
-            "Today $time"
+            Strings.get(R.string.recording_today, time)
         } else {
-            SimpleDateFormat("d MMM, HH:mm", Locale.US).format(stamp)
+            SimpleDateFormat("d MMM, HH:mm", locale).format(stamp)
         }
     }
 

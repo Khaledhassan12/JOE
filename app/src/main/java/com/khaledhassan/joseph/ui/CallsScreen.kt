@@ -23,9 +23,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.CallHistory
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.Recording
 
 /**
@@ -71,19 +74,16 @@ fun CallsScreen(
                     Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text("See every call here", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.calls_see_every_call_here), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "This tab is your phone's call log, with each call's recording " +
-                            "beside it - and, for a call that was not recorded, why. It " +
-                            "needs permission to read your call log, and your contacts " +
-                            "for names and photos. Nothing leaves the phone.",
+                        stringResource(R.string.calls_this_tab_is_your_phone_s),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     FilledTonalButton(
                         onClick = { haptics.tap(); askForCallLog() },
                         modifier = Modifier.fillMaxWidth(),
-                    ) { Text("Allow") }
+                    ) { Text(stringResource(R.string.settings_allow)) }
                 }
             }
         }
@@ -138,7 +138,7 @@ fun CallsScreen(
             if (state.calls.isEmpty() && !state.listUnread && !state.callsUnread) {
                 item {
                     Text(
-                        "No calls in the call log yet.",
+                        stringResource(R.string.calls_no_calls_in_the_call_log),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -152,11 +152,11 @@ fun CallsScreen(
                 item {
                     NoMatches(
                         when {
-                            narrowing.notRecorded -> "No unrecorded calls match."
-                            narrowing.messages -> "No messages match."
-                            narrowing.kept -> "No calls with a kept recording match."
-                            narrowing.favorites -> "No calls with favourite contacts match."
-                            else -> "No calls match your search."
+                            narrowing.notRecorded -> Strings.get(R.string.calls_no_unrecorded_calls_match)
+                            narrowing.messages -> Strings.get(R.string.home_no_messages_match)
+                            narrowing.kept -> Strings.get(R.string.calls_no_calls_with_a_kept)
+                            narrowing.favorites -> Strings.get(R.string.calls_no_calls_with_favourite_contacts)
+                            else -> Strings.get(R.string.calls_no_calls_match_your_search)
                         },
                     )
                 }

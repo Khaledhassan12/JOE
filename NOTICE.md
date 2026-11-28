@@ -91,3 +91,9 @@ as GitHub's logo guidelines allow. <https://github.com/primer/octicons>
 `kitsumed/ShizuCallRecorder` is GPL-3.0. It is a **reference for the approach
 only**; no code from it is copied into JemRec, which is why JemRec can be
 Apache-2.0. <https://github.com/kitsumed/ShizuCallRecorder>
+
+## Cairo
+
+Copyright 2009 The Cairo Project Authors (<https://github.com/Gue3bara/Cairo>).
+SIL Open Font License, Version 1.1. The variable font in `res/font/cairo.ttf`
+draws the app's text in Arabic; the looks' own faces have no Arabic letters.

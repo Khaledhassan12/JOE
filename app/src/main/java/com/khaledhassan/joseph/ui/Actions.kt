@@ -1,7 +1,9 @@
 package com.khaledhassan.joseph.ui
 
 import android.util.Log
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.adb.AdbTransport
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.Recording
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,42 +45,42 @@ internal enum class WhenBusy {
  */
 internal enum class Action(val label: String, val whenBusy: WhenBusy, val outlivesTheScreen: Boolean = false) {
     /** Diagnostics' Self-test, greyed while busy. */
-    SELF_TEST("self test", WhenBusy.DROPPED),
+    SELF_TEST(Strings.get(R.string.actions_self_test), WhenBusy.DROPPED),
 
     /** The setup check at every return to the app: one at a time is
      *  enough, and the next return asks again. */
-    CHECK_SETUP("check setup", WhenBusy.DROPPED),
+    CHECK_SETUP(Strings.get(R.string.actions_check_setup), WhenBusy.DROPPED),
 
     /** "They are on already", on the Developer options card; greyed. */
-    DEVELOPER_OPTIONS_ON("check setup", WhenBusy.DROPPED),
+    DEVELOPER_OPTIONS_ON(Strings.get(R.string.actions_check_setup), WhenBusy.DROPPED),
 
     /** The background card's Not now; greyed. */
-    BACKGROUND_NOT_NOW("check setup", WhenBusy.DROPPED),
+    BACKGROUND_NOT_NOW(Strings.get(R.string.actions_check_setup), WhenBusy.DROPPED),
 
     /** Show the code field again, on the pairing card; greyed. */
-    PAIR_FROM_SHADE("pair from the shade", WhenBusy.DROPPED),
+    PAIR_FROM_SHADE(Strings.get(R.string.actions_pair_from_the_shade), WhenBusy.DROPPED),
 
     /** Try again, when setup's last step failed; greyed. */
-    FINISH_SETUP("finish setup", WhenBusy.DROPPED),
+    FINISH_SETUP(Strings.get(R.string.actions_finish_setup), WhenBusy.DROPPED),
 
     /** Diagnostics' Start recorder, greyed. */
-    START_RECORDER("start recorder", WhenBusy.DROPPED),
+    START_RECORDER(Strings.get(R.string.actions_start_recorder), WhenBusy.DROPPED),
 
     /** Recently deleted's Restore and Restore all, greyed. */
     RESTORE("restore", WhenBusy.DROPPED),
-    RESTORE_ALL("restore all", WhenBusy.DROPPED),
+    RESTORE_ALL(Strings.get(R.string.actions_restore_all), WhenBusy.DROPPED),
 
     /** Auto-delete's choices, greyed in their dialogs. */
     AUTO_DELETE("auto-delete", WhenBusy.DROPPED),
 
     /** Messenger calls' caller names switch, greyed. */
-    MESSENGER_NAMES("messenger caller names", WhenBusy.DROPPED),
+    MESSENGER_NAMES(Strings.get(R.string.actions_messenger_caller_names), WhenBusy.DROPPED),
 
     /** The folder dialog's Use default, greyed. */
-    DEFAULT_FOLDER("use default folder", WhenBusy.DROPPED),
+    DEFAULT_FOLDER(Strings.get(R.string.actions_use_default_folder), WhenBusy.DROPPED),
 
     /** Start fresh, said yes to in its dialog. */
-    START_FRESH("start fresh", WhenBusy.QUEUED, outlivesTheScreen = true),
+    START_FRESH(Strings.get(R.string.actions_start_fresh), WhenBusy.QUEUED, outlivesTheScreen = true),
 
     /** Setup's Open settings and Try again on the connection card: Open
      *  settings is never greyed, and goes to Settings at once, so a connect
@@ -87,55 +89,55 @@ internal enum class Action(val label: String, val whenBusy: WhenBusy, val outliv
 
     /** The record control, which takes a tap while busy (setEnabled): the
      *  switch is saved at once, the screen's part waits. */
-    TURN_ON("turn on", WhenBusy.QUEUED),
-    TURN_OFF("turn off", WhenBusy.QUEUED),
+    TURN_ON(Strings.get(R.string.actions_turn_on), WhenBusy.QUEUED),
+    TURN_OFF(Strings.get(R.string.actions_turn_off), WhenBusy.QUEUED),
 
     /** Hiding Android's debugging notification: setup's answer, and
      *  Settings' switch, which is not greyed - a flip dropped while busy did
      *  nothing (0.15's review). */
-    DEBUG_NOTIFICATION("debugging notification", WhenBusy.QUEUED, outlivesTheScreen = true),
+    DEBUG_NOTIFICATION(Strings.get(R.string.actions_debugging_notification), WhenBusy.QUEUED, outlivesTheScreen = true),
 
     /** Keep JemRec paired (KeepPaired): setup's answer, and Settings'
      *  switch, which is not greyed, as the one above. */
-    KEEP_PAIRED("keep paired", WhenBusy.QUEUED, outlivesTheScreen = true),
+    KEEP_PAIRED(Strings.get(R.string.actions_keep_paired), WhenBusy.QUEUED, outlivesTheScreen = true),
 
     /** Set to No data transfer, the USB default card's button and its
      *  notification's (UsbDefault.setNone): the card's button is never
      *  greyed, so a tap during an opening's check waits its turn. */
-    USB_DEFAULT_NONE("set the USB default", WhenBusy.QUEUED, outlivesTheScreen = true),
+    USB_DEFAULT_NONE(Strings.get(R.string.actions_set_the_usb_default), WhenBusy.QUEUED, outlivesTheScreen = true),
 
     /** Ask first's button over calls, Settings' switch, which is not greyed:
      *  its permission, through the recorder or Android's page. */
-    CALL_BUTTON("the button over calls", WhenBusy.BYPASSES),
+    CALL_BUTTON(Strings.get(R.string.actions_the_button_over_calls), WhenBusy.BYPASSES),
 
     /** Delete all for good, said yes to in its dialog. */
-    DELETE_FOR_GOOD("delete for good", WhenBusy.QUEUED, outlivesTheScreen = true),
+    DELETE_FOR_GOOD(Strings.get(R.string.actions_delete_for_good), WhenBusy.QUEUED, outlivesTheScreen = true),
 
     /** The selection's Delete, said yes to in its dialog. */
-    DELETE_SELECTED("delete recordings", WhenBusy.QUEUED, outlivesTheScreen = true),
+    DELETE_SELECTED(Strings.get(R.string.actions_delete_recordings), WhenBusy.QUEUED, outlivesTheScreen = true),
 
     /** A picker's answer - a contact for the rules, a folder - arrives as
      *  the screen resumes, while the resume's check holds busy: dropped,
      *  the contact was picked and nothing was added (measured on an
      *  emulator while 0.12 was made, 2026-10-20). */
-    RULE_CONTACT_ADDED("add a contact", WhenBusy.BYPASSES),
-    FOLDER_CHOSEN("choose a folder", WhenBusy.BYPASSES),
+    RULE_CONTACT_ADDED(Strings.get(R.string.actions_add_a_contact), WhenBusy.BYPASSES),
+    FOLDER_CHOSEN(Strings.get(R.string.actions_choose_a_folder), WhenBusy.BYPASSES),
 
     /** A chosen contact's x, in Whose calls: one preference written. */
-    RULE_CONTACT_REMOVED("remove a contact", WhenBusy.BYPASSES),
+    RULE_CONTACT_REMOVED(Strings.get(R.string.actions_remove_a_contact), WhenBusy.BYPASSES),
 
     /** Diagnostics' Copy a report: the recorder asked, the clipboard
      *  written, nothing else touched. */
-    COPY_REPORT("copy a report", WhenBusy.BYPASSES),
+    COPY_REPORT(Strings.get(R.string.actions_copy_a_report), WhenBusy.BYPASSES),
 
     /** What the recorder is told when a setting changes - the recording
      *  mode, exact call tracking, the messenger apps: at once, as the next
      *  call can come seconds from now. */
-    TELL_RECORDER("tell the recorder", WhenBusy.BYPASSES),
+    TELL_RECORDER(Strings.get(R.string.actions_tell_the_recorder), WhenBusy.BYPASSES),
 
     /** The header's Allow this Wi-Fi, and the alert's: taken while busy, as
      *  the record control is, and Starting while it works (allowThisWifi). */
-    ALLOW_THIS_WIFI("allow this Wi-Fi", WhenBusy.WAITS),
+    ALLOW_THIS_WIFI(Strings.get(R.string.actions_allow_this_wi_fi), WhenBusy.WAITS),
 }
 
 /**
@@ -188,7 +190,7 @@ internal class Actions(
             throw e // the screen gone: not a failure to report
         } catch (t: Throwable) {
             Log.w("JemRec", "$label failed", t)
-            log.say("$label failed: ${t.javaClass.simpleName}: ${t.message}")
+            log.say(Strings.get(R.string.actions_failed, label, t.javaClass.simpleName, t.message))
         } finally {
             state.update { it.copy(busy = false, connected = AdbTransport.lastKnownConnected) }
         }

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 
 /**
  * The vendor screen that decides whether this app may start after a reboot.
@@ -133,15 +135,15 @@ internal object AutoStart {
      * own page in Settings will show them.
      */
     fun label(context: Context): String =
-        labelFor(candidate(context)?.component?.packageName) ?: "the app's start-up settings"
+        labelFor(candidate(context)?.component?.packageName) ?: Strings.get(R.string.autostart_the_app_s_start_up)
 
     /** The screen's own name, or null for one whose name is not known here. */
     internal fun labelFor(pkg: String?): String? = when (pkg) {
-        "com.hihonor.systemmanager", "com.huawei.systemmanager" -> "App launch"
-        "com.miui.securitycenter" -> "Autostart"
-        "com.coloros.safecenter", "com.oppo.safe" -> "Startup manager"
-        "com.vivo.permissionmanager", "com.iqoo.secure" -> "Background start-up"
-        "com.samsung.android.lool" -> "Battery"
+        "com.hihonor.systemmanager", "com.huawei.systemmanager" -> Strings.get(R.string.autostart_app_launch)
+        "com.miui.securitycenter" -> Strings.get(R.string.autostart_autostart)
+        "com.coloros.safecenter", "com.oppo.safe" -> Strings.get(R.string.autostart_startup_manager)
+        "com.vivo.permissionmanager", "com.iqoo.secure" -> Strings.get(R.string.autostart_background_start_up)
+        "com.samsung.android.lool" -> Strings.get(R.string.autostart_battery)
         else -> null
     }
 
@@ -176,18 +178,18 @@ internal object AutoStart {
      * gets a capitalised generic one, where Settings' sentence ("Allow Joseph"     * in the app's start-up settings") reads [label]'s lower-case fallback.
      */
     internal fun screenFor(pkg: String?, activity: String?): Screen =
-        Screen(labelFor(pkg) ?: "Start-up settings", instructionFor(pkg, activity))
+        Screen(labelFor(pkg) ?: Strings.get(R.string.autostart_start_up_settings), instructionFor(pkg, activity))
 
     internal fun instructionFor(pkg: String?, activity: String?): String = when {
         activity?.endsWith(".ProtectActivity") == true ->
-            "Find Joseph and switch it on, so it is protected."
+            Strings.get(R.string.autostart_find_joseph_and_switch_it)
         pkg == "com.hihonor.systemmanager" || pkg == "com.huawei.systemmanager" ->
-            "Find Joseph, switch it to Manage manually, and leave its switches on."
+            Strings.get(R.string.autostart_find_joseph_switch_it_to)
         pkg == "com.miui.securitycenter" || pkg == "com.coloros.safecenter" || pkg == "com.oppo.safe" ||
             pkg == "com.vivo.permissionmanager" || pkg == "com.letv.android.letvsafe" ->
-            "Find Joseph and turn its switch on."
+            Strings.get(R.string.autostart_find_joseph_and_turn_its)
         pkg == "com.samsung.android.lool" ->
-            "Open Background usage limits, then Never sleeping apps, and add Joseph."
-        else -> "Find Joseph and allow it to start and run in the background."
+            Strings.get(R.string.autostart_open_background_usage_limits_then)
+        else -> Strings.get(R.string.autostart_find_joseph_and_allow_it)
     }
 }

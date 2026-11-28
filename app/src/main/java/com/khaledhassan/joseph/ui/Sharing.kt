@@ -4,7 +4,9 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.audio.Transcoder
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.playback.BothEarsSetting
 import com.khaledhassan.joseph.recordings.AppRecordings
 import com.khaledhassan.joseph.recordings.Recording
@@ -79,7 +81,7 @@ internal class Sharing(
             }
             state.update { it.copy(converting = false) }
             if (m4a == null) {
-                log.tell("could not prepare that recording to share")
+                log.tell(Strings.get(R.string.sharing_could_not_prepare_that_recording))
                 return@launch
             }
             val uri = AppRecordings.uriOf(app, m4a)
@@ -107,9 +109,9 @@ internal class Sharing(
             .setType(mime)
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        val chooser = Intent.createChooser(intent, "Share recording")
+        val chooser = Intent.createChooser(intent, Strings.get(R.string.sharing_share_recording))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { app.startActivity(chooser) }
-            .onFailure { log.tell("could not share that recording") }
+            .onFailure { log.tell(Strings.get(R.string.sharing_could_not_share_that_recording)) }
     }
 }

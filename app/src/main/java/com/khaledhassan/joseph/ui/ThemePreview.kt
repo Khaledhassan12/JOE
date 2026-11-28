@@ -27,7 +27,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.VoipApps
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.Recording
 import com.khaledhassan.joseph.recordings.Waveforms
 import com.khaledhassan.joseph.setup.SetupStep
@@ -170,12 +172,12 @@ private class InventedHome {
             )
         }
         val recordings = listOf(
-            call(0, "160200", true, "Olivia Bennett", "4:12", favorite = true, kept = true),
-            call(0, "152400", false, "Marcus Chen", "12:05", app = "whatsapp"),
+            call(0, "160200", true, Strings.get(R.string.themepre_olivia_bennett), "4:12", favorite = true, kept = true),
+            call(0, "152400", false, Strings.get(R.string.themepre_marcus_chen), "12:05", app = "whatsapp"),
             call(0, "101100", true, "+44 7700 900461", "0:47"),
-            call(1, "141600", false, "Priya Raman", "2:38"),
+            call(1, "141600", false, Strings.get(R.string.themepre_priya_raman), "2:38"),
             // Multitrack's rows are the shortest: four left the bottom bare.
-            call(2, "131600", true, "Daniel Okafor", "41:02", kept = true),
+            call(2, "131600", true, Strings.get(R.string.themepre_daniel_okafor), "41:02", kept = true),
         )
         val whatsApp = VoipApps.KNOWN.filter { it.tag == "whatsapp" }
         state = UiState(

@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.ui.theme.JemRecColors
 import com.khaledhassan.joseph.ui.theme.MemoColors
 import com.khaledhassan.joseph.ui.theme.memoColors
@@ -67,11 +69,11 @@ internal fun MemoHeader(state: UiState, vm: MainViewModel, answering: Boolean, p
     val status = recorderStatus(state)
     val marks = marks(state, answering)
     val (title, titleColor) = when (status) {
-        RecorderStatus.READY -> "Ready to record" to c.ready
-        RecorderStatus.STARTING -> "Starting..." to c.idle
-        RecorderStatus.CHECKING -> "Checking..." to c.idle
-        RecorderStatus.OFF -> "Off" to c.idle
-        RecorderStatus.CANNOT -> "Cannot record" to c.alarm
+        RecorderStatus.READY -> Strings.get(R.string.memoheader_ready_to_record) to c.ready
+        RecorderStatus.STARTING -> Strings.get(R.string.memoheader_starting) to c.idle
+        RecorderStatus.CHECKING -> Strings.get(R.string.setup_checking) to c.idle
+        RecorderStatus.OFF -> Strings.get(R.string.settings_off) to c.idle
+        RecorderStatus.CANNOT -> Strings.get(R.string.memoheader_cannot_record) to c.alarm
     }
     Column(
         Modifier
@@ -155,16 +157,16 @@ internal fun MemoHeader(state: UiState, vm: MainViewModel, answering: Boolean, p
 
 /** Memo's words for what the header asks of the user. */
 private fun memoWords(instruction: Instruction): String = when (instruction) {
-    Instruction.SWITCH_ON -> "Tap the button to record calls"
-    Instruction.SWITCH_ON_OVER_WIFI -> "Debugging off · turn on over Wi-Fi"
-    Instruction.ALLOW_WIFI -> "Tap to allow this Wi-Fi"
+    Instruction.SWITCH_ON -> Strings.get(R.string.memoheader_tap_the_button_to_record)
+    Instruction.SWITCH_ON_OVER_WIFI -> Strings.get(R.string.memoheader_debugging_off_turn_on_over)
+    Instruction.ALLOW_WIFI -> Strings.get(R.string.memoheader_tap_to_allow_this_wi)
     // Short enough for one line on the Honor: "Join any Wi-Fi - it resumes
     // on its own" took two there, and its line kept room for both.
-    Instruction.JOIN_WIFI -> "Join any Wi-Fi to resume"
-    Instruction.PAIR_AGAIN -> "Tap to pair again"
-    Instruction.START_AGAIN -> "Tap to start it again"
-    Instruction.TURN_ON_NOTIFICATIONS -> "Tap to turn on notifications"
-    Instruction.ALLOW_BACKGROUND -> "Battery Restricted · tap to allow"
+    Instruction.JOIN_WIFI -> Strings.get(R.string.memoheader_join_any_wi_fi_to)
+    Instruction.PAIR_AGAIN -> Strings.get(R.string.memoheader_tap_to_pair_again)
+    Instruction.START_AGAIN -> Strings.get(R.string.memoheader_tap_to_start_it_again)
+    Instruction.TURN_ON_NOTIFICATIONS -> Strings.get(R.string.memoheader_tap_to_turn_on_notifications)
+    Instruction.ALLOW_BACKGROUND -> Strings.get(R.string.memoheader_battery_restricted_tap_to_allow)
 }
 
 /** The state: shrunk to fit one line, unless not [fitted] - the full size,
@@ -208,7 +210,7 @@ private fun MemoMarks(c: MemoColors, marks: Marks, modifier: Modifier = Modifier
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
                     MemoMark(mark, c)
-                    MemoSmall(if (marks.automatic) "Every call" else "Asks each call", c.idle)
+                    MemoSmall(if (marks.automatic) Strings.get(R.string.settings_every_call) else Strings.get(R.string.memoheader_asks_each_call), c.idle)
                 }
                 mark.lit -> MemoMark(
                     mark,
@@ -222,9 +224,9 @@ private fun MemoMarks(c: MemoColors, marks: Marks, modifier: Modifier = Modifier
 
 private fun memoMarkWords(mark: HeaderMark): String = when (mark.setting) {
     Marked.MODE -> ""
-    Marked.ANSWERING -> "Answering machine on"
-    Marked.MESSENGERS -> "Messenger calls on"
-    Marked.AUTO_DELETE -> "Auto-delete after ${ageWords(mark.days)}"
+    Marked.ANSWERING -> Strings.get(R.string.memoheader_answering_machine_on)
+    Marked.MESSENGERS -> Strings.get(R.string.memoheader_messenger_calls_on)
+    Marked.AUTO_DELETE -> Strings.get(R.string.memoheader_auto_delete_after, ageWords(mark.days))
 }
 
 /**

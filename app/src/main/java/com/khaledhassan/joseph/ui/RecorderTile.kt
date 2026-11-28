@@ -1,5 +1,7 @@
 package com.khaledhassan.joseph.ui
 
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Language
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
@@ -11,6 +13,7 @@ import androidx.core.content.edit
 import com.khaledhassan.joseph.DeepLink
 import com.khaledhassan.joseph.Prefs
 import com.khaledhassan.joseph.TurnOffQuestionActivity
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recorder.DebugSwitchesOff
 import com.khaledhassan.joseph.recorder.RecorderSwitch
 import com.khaledhassan.joseph.recorder.switchesOff
@@ -39,6 +42,9 @@ import kotlinx.coroutines.withContext
  * app, where setup is.
  */
 class RecorderTile : TileService() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(Language.wrap(newBase))
+    }
 
     companion object {
         private const val KEY_ADDED = "qs_tile_added"
@@ -118,16 +124,16 @@ class RecorderTile : TileService() {
     private fun show(on: Boolean, debuggingOff: Boolean = DebugSwitchesOff.recorderGone(this)) {
         val tile = qsTile ?: return
         tile.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = "Joseph"
+        tile.label = Strings.get(R.string.settings_joseph)
         tile.subtitle = when {
-            on -> "Recording calls"
-            debuggingOff -> "Off, debugging off"
-            else -> "Off"
+            on -> Strings.get(R.string.recordertile_recording_calls)
+            debuggingOff -> Strings.get(R.string.recordertile_off_debugging_off)
+            else -> Strings.get(R.string.settings_off)
         }
         tile.contentDescription = when {
-            on -> "Joseph, recording calls"
-            debuggingOff -> "Joseph, off, with debugging off"
-            else -> "Joseph, off"
+            on -> Strings.get(R.string.recordertile_joseph_recording_calls)
+            debuggingOff -> Strings.get(R.string.recordertile_joseph_off_with_debugging_off)
+            else -> Strings.get(R.string.recordertile_joseph_off)
         }
         tile.updateTile()
     }

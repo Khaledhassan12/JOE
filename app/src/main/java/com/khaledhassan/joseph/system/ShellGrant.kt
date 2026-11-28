@@ -1,5 +1,8 @@
 package com.khaledhassan.joseph.system
 
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
+
 
 /**
  * Whether setup's `pm grant` gave JemRec WRITE_SECURE_SETTINGS, and when it
@@ -45,9 +48,7 @@ internal object ShellGrant {
 
     /** What #64's phone printed, for [actAsRefused]. */
     internal const val REFUSAL =
-        "Exception occurred while executing 'grant':\n" +
-            "java.lang.SecurityException: grantRuntimePermission: Neither user 2000 nor current " +
-            "process has android.permission.GRANT_RUNTIME_PERMISSIONS.\npm-exit=255"
+        "Exception occurred while executing 'grant':\njava.lang.SecurityException: grantRuntimePermission: Neither user 2000 nor current process has android.permission.GRANT_RUNTIME_PERMISSIONS.\npm-exit=255"
 
     enum class Outcome {
         GRANTED,
@@ -129,33 +130,26 @@ internal object ShellGrant {
      * guide says 'Disable "Permission monitoring"', and Octoclip's notes give
      * ColorOS in Chinese that label - so that wording is named too.
      */
-    const val SWITCH = "Disable system optimization, at the end of the Apps section " +
-        "(on older phones: Disable permission monitoring; where it says just Permission " +
-        "monitoring, turn that off instead). Not there? Set the phone's language to " +
-        "English, turn it on, then set the language back"
+    val SWITCH: String get() = Strings.get(R.string.shellgrant_switch)
 
     /** Why setup did not finish, and what to do. [monitoring]: see [monitoring]. */
     fun advice(outcome: Outcome, skin: DeviceSkin, monitoring: Boolean?): String {
         val what = if (outcome == Outcome.REFUSED) {
-            "Android would not let Joseph change debugging settings."
+            Strings.get(R.string.shellgrant_android_would_not_let_joseph)
         } else {
-            "Android did not give Joseph the permission to change debugging settings, and did not say why."
+            Strings.get(R.string.shellgrant_android_did_not_give_joseph)
         }
         val todo = when {
             monitoring == true || (monitoring == null && skin == DeviceSkin.OPLUS) ->
-                "This phone needs one more switch on first. In Developer options, turn on $SWITCH. " +
-                    "Then tap Try again, and leave it that way afterwards."
+                Strings.get(R.string.shellgrant_this_phone_needs_one_more, SWITCH)
             // The switch is on and the grant still did not take. A restart is
             // a guess, unmeasured: what else could hold the old answer.
             monitoring == false ->
-                "The switch for it in Developer options is already set, so restart the phone, " +
-                    "then open Joseph on Wi-Fi and tap Try again."
+                Strings.get(R.string.shellgrant_the_switch_for_it_in)
             skin == DeviceSkin.XIAOMI ->
-                "Turn on \"USB debugging (Security settings)\" in Developer options, then tap Try again."
+                Strings.get(R.string.shellgrant_turn_on_usb_debugging_security)
             else ->
-                "Some phones keep a switch for it in Developer options: Disable system optimization " +
-                    "or Disable permission monitoring on OPPO, OnePlus and realme, \"USB debugging " +
-                    "(Security settings)\" on Xiaomi. Turn on the one this phone has, then tap Try again."
+                Strings.get(R.string.shellgrant_some_phones_keep_a_switch)
         }
         return "$what $todo"
     }

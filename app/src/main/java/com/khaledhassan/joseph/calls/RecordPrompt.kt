@@ -14,9 +14,11 @@ import android.os.VibratorManager
 import android.util.Log
 import androidx.core.content.edit
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.RecordPromptActivity
 import com.khaledhassan.joseph.capture.CallMonitorService
 import com.khaledhassan.joseph.hex
+import com.khaledhassan.joseph.language.Strings
 import java.security.SecureRandom
 
 /**
@@ -74,8 +76,8 @@ object RecordPrompt {
      *  its app: the daemon cannot tell which way one went, so incoming is
      *  always false for those and would say "outgoing" of every one. */
     internal fun callText(incoming: Boolean, app: String?): String =
-        app?.let { "${VoipApps.byPackage(it)?.label ?: "Messenger"} call in progress." }
-            ?: if (incoming) "Incoming call in progress." else "Outgoing call in progress."
+        app?.let { Strings.get(R.string.recordprompt_call_in_progress, VoipApps.byPackage(it)?.label ?: Strings.get(R.string.recordprompt_messenger)) }
+            ?: if (incoming) Strings.get(R.string.recordprompt_incoming_call_in_progress) else Strings.get(R.string.recordprompt_outgoing_call_in_progress)
 
     /** Its channel, made at the app's start too (JemRecApp), so it is there
      *  in Android's settings before the first call asks - to be found, and
@@ -86,7 +88,7 @@ object RecordPrompt {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Record this call?",
+                Strings.get(R.string.recordthiscalldialog_record_this_call),
                 // HIGH is what makes it a banner rather than a line in the
                 // shade, which matters when the user has a phone at their ear
                 // and a few seconds to decide.
@@ -99,7 +101,7 @@ object RecordPrompt {
                 setShowBadge(false)
                 enableVibration(true)
                 vibrationPattern = VIBRATION
-                description = "Asked at the start of a call when automatic recording is off"
+                description = Strings.get(R.string.recordprompt_asked_at_the_start_of)
             }
         )
     }
@@ -130,7 +132,7 @@ object RecordPrompt {
         val awake = context.getSystemService(PowerManager::class.java).isInteractive
         val overTheCall = button(ticket) && awake
         val builder = Notification.Builder(context, CHANNEL_ID)
-            .setContentTitle("Record this call?")
+            .setContentTitle(Strings.get(R.string.recordthiscalldialog_record_this_call))
             .setContentText(callText(incoming, app))
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setCategory(Notification.CATEGORY_EVENT)
@@ -151,8 +153,8 @@ object RecordPrompt {
                     setFullScreenIntent(fullScreen(context, incoming, ticket, app), true)
                 }
             }
-            .addAction(action(context, "Record", CallMonitorService.ACTION_RECORD_NOW, incoming, ticket))
-            .addAction(action(context, "Not now", CallMonitorService.ACTION_DECLINE, incoming, ticket))
+            .addAction(action(context, Strings.get(R.string.callbuttonpill_record), CallMonitorService.ACTION_RECORD_NOW, incoming, ticket))
+            .addAction(action(context, Strings.get(R.string.recordthiscalldialog_not_now), CallMonitorService.ACTION_DECLINE, incoming, ticket))
             // A tap anywhere else on it opens the question's window - which a
             // tap did by the full-screen intent alone, SystemUI's way where a
             // notification has no other (StatusBarNotificationActivityStarter),
@@ -292,7 +294,7 @@ object RecordPrompt {
 
     /** The call's own notification's Record (CallMonitorService). */
     fun keptRecord(context: Context, ticket: String): Notification.Action =
-        action(context, "Record", CallMonitorService.ACTION_RECORD_NOW, incoming = false, ticket, KEPT_RECORD_REQUEST)
+        action(context, Strings.get(R.string.callbuttonpill_record), CallMonitorService.ACTION_RECORD_NOW, incoming = false, ticket, KEPT_RECORD_REQUEST)
 
     private fun mintTicket(context: Context): String = synchronized(this) {
         val ticket = hex(ByteArray(16).also { random.nextBytes(it) })

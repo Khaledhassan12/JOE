@@ -27,8 +27,10 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.CallButton.Event
 import com.khaledhassan.joseph.calls.CallButton.Face
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.ui.CallButtonPill
 import com.khaledhassan.joseph.ui.theme.JemRecTheme
 import com.khaledhassan.joseph.ui.theme.Looks
@@ -209,7 +211,7 @@ internal class CallButtonWindow(
 
         fun add() {
             view.filterTouchesWhenObscured = true
-            view.accessibilityPaneTitle = "Record this call?"
+            view.accessibilityPaneTitle = Strings.get(R.string.recordthiscalldialog_record_this_call)
             view.setViewTreeLifecycleOwner(owner)
             view.setViewTreeSavedStateRegistryOwner(owner)
             view.addView(

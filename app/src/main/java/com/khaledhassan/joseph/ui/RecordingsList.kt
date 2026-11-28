@@ -1,6 +1,8 @@
 package com.khaledhassan.joseph.ui
 
 import android.app.Application
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.Recording
 import com.khaledhassan.joseph.recordings.RecordingMarks
 import com.khaledhassan.joseph.recordings.RecordingTags
@@ -202,8 +204,8 @@ internal class RecordingsList(
                 trash.report(
                     still.size,
                     result,
-                    done = { "moved $it to Recently deleted" },
-                    couldNot = { "could not move $it" },
+                    done = { Strings.get(R.string.recordingslist_moved_to_recently_deleted, it) },
+                    couldNot = { Strings.get(R.string.recordingslist_could_not_move, it) },
                     leaving = true,
                 )
                 state.update { it.copy(selecting = false, selected = emptySet()) }

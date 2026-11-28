@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
@@ -48,7 +49,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.NotificationHealth
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.FileNames
 import com.khaledhassan.joseph.capture.AudioAccess
 import com.khaledhassan.joseph.recordings.Recording
@@ -96,7 +99,7 @@ fun HomeScreen(
         AlertDialog(
             onDismissRequest = vm::cancelDeleteSelected,
             title = {
-                Text(if (count == 1) "Delete this recording?" else "Delete $count recordings?")
+                Text(if (count == 1) Strings.get(R.string.home_delete_this_recording) else Strings.get(R.string.home_delete_recordings, count))
             },
             text = {
                 // The count again, in the sentence. A number in a title is
@@ -104,21 +107,19 @@ fun HomeScreen(
                 // read - and this is the last point at which it can be read.
                 Text(
                     if (count == 1) {
-                        "It goes to Recently deleted, in Settings, where it can be " +
-                            "restored for ${Trash.DAYS} days."
+                        Strings.get(R.string.home_it_goes_to_recently_deleted, Trash.DAYS)
                     } else {
-                        "All $count of them go to Recently deleted, in Settings, where " +
-                            "they can be restored for ${Trash.DAYS} days."
+                        Strings.get(R.string.home_all_of_them_go_to, count, Trash.DAYS)
                     }
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = { haptics.confirm(); vm.confirmDeleteSelected() },
-                ) { Text("Delete") }
+                ) { Text(stringResource(R.string.home_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = vm::cancelDeleteSelected) { Text("Cancel") }
+                TextButton(onClick = vm::cancelDeleteSelected) { Text(stringResource(R.string.settings_cancel)) }
             },
         )
     }
@@ -289,15 +290,9 @@ fun HomeScreen(
         if (offer) {
             item {
                 NoticeCard(
-                    title = "Show who called",
-                    text = "Joseph can label each recording with the contact's name " +
-                        "and photo, or the number if they are not in your " +
-                        "contacts. That means permission to read your call log, " +
-                        "which holds the name, and your contacts, which hold " +
-                        "the photo. The call log also lets Joseph tell you if a " +
-                        "call ever goes by unrecorded.\n\nNothing else changes, " +
-                        "and you can say no to either.",
-                    action = "Allow",
+                    title = stringResource(R.string.settings_show_who_called),
+                    text = stringResource(R.string.home_joseph_can_label_each_recording_with),
+                    action = Strings.get(R.string.settings_allow),
                     onAction = askForCallLog,
                     onNotNow = vm::dismissCallLogOffer,
                 )
@@ -358,13 +353,13 @@ fun HomeScreen(
                         ) {
                             Icon(
                                 Icons.Filled.Close,
-                                contentDescription = "Cancel selection",
+                                contentDescription = Strings.get(R.string.home_cancel_selection),
                                 tint = MaterialTheme.colorScheme.onSurface,
                             )
                         }
                         Text(
-                            if (state.selected.isEmpty()) "Select recordings"
-                            else "${state.selected.size} selected",
+                            if (state.selected.isEmpty()) Strings.get(R.string.home_select_recordings)
+                            else Strings.get(R.string.home_n_selected, state.selected.size),
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                             // One line in the bar's fixed height, as an app
@@ -394,7 +389,7 @@ fun HomeScreen(
                             // process ended go (review, 2026-11-18).
                             enabled = !state.listUnread,
                             // Its name, which a checkbox alone does not say.
-                            modifier = Modifier.semantics { contentDescription = "Select all" },
+                            modifier = Modifier.semantics { contentDescription = Strings.get(R.string.home_select_all) },
                         )
                         // Hidden with nothing picked. A delete button that
                         // deletes nothing is a question mark on a toolbar whose
@@ -412,7 +407,7 @@ fun HomeScreen(
                             ) {
                                 Icon(
                                     if (allKept) KeepIcons.NotKept else KeepIcons.Kept,
-                                    contentDescription = if (allKept) "Stop keeping selected" else "Keep selected",
+                                    contentDescription = if (allKept) Strings.get(R.string.home_stop_keeping_selected) else Strings.get(R.string.home_keep_selected),
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
@@ -422,7 +417,7 @@ fun HomeScreen(
                             ) {
                                 Icon(
                                     Icons.Filled.Delete,
-                                    contentDescription = "Delete selected",
+                                    contentDescription = Strings.get(R.string.home_delete_selected),
                                     tint = JemRecColors.delete,
                                 )
                             }
@@ -464,7 +459,7 @@ fun HomeScreen(
                         )
                     }
                     Text(
-                        "No recordings yet",
+                        stringResource(R.string.home_no_recordings_yet),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -478,8 +473,7 @@ fun HomeScreen(
                         // Conditional: on a first install there is nothing from
                         // before, and saying there is would be false.
                         Text(
-                            "If Joseph was installed on this phone before, the calls " +
-                                "it recorded then are still here. " + AudioAccess.askFor,
+                            stringResource(R.string.home_if_joseph_was_installed_on_this) + AudioAccess.askFor,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
@@ -489,7 +483,7 @@ fun HomeScreen(
                                 haptics.tap()
                                 audioPermission.launch(AudioAccess.PERMISSIONS)
                             },
-                        ) { Text("Allow") }
+                        ) { Text(stringResource(R.string.settings_allow)) }
                     }
                 }
             }
@@ -497,13 +491,13 @@ fun HomeScreen(
             item {
                 NoMatches(
                     if (narrowing.messages) {
-                        "No messages match."
+                        Strings.get(R.string.home_no_messages_match)
                     } else if (narrowing.kept) {
-                        "No kept recordings match."
+                        Strings.get(R.string.home_no_kept_recordings_match)
                     } else if (narrowing.favorites) {
-                        "No starred recordings match."
+                        Strings.get(R.string.home_no_starred_recordings_match)
                     } else {
-                        "No recordings match your search or filter."
+                        Strings.get(R.string.home_no_recordings_match_your_search)
                     },
                 )
             }
@@ -544,7 +538,7 @@ fun HomeScreen(
 @Composable
 private fun SelectTip(onDismiss: () -> Unit) {
     TipCard(
-        "Tap a photo, or press and hold a call, to select recordings",
+        Strings.get(R.string.home_tap_a_photo_or_press),
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
         onDismiss = onDismiss,
     )
@@ -587,40 +581,27 @@ private fun NotificationsOffCard(
     onNotNow: () -> Unit,
 ) {
     val (title, text) = when (off) {
-        NotificationHealth.Off.ALL -> "Notifications are off" to when {
+        NotificationHealth.Off.ALL -> Strings.get(R.string.home_notifications_are_off) to when {
             askFirst && !button ->
-                "Ask first asks whether to record each call in a notification, so while " +
-                    "Joseph's notifications are off, no call is recorded. Nor can it tell " +
-                    "you when something stops it recording."
+                Strings.get(R.string.home_ask_first_asks_whether_to)
             askFirst ->
-                "Joseph still asks with its button over calls, but cannot tell you " +
-                    "anything: not that a call was recorded, and not when something stops " +
-                    "it recording."
+                Strings.get(R.string.home_joseph_still_asks_with_its)
             else ->
-                "Joseph still records your calls, but cannot tell you anything: not that a " +
-                    "call was recorded, and not when something stops it recording."
+                Strings.get(R.string.home_joseph_still_records_your_calls)
         }
-        NotificationHealth.Off.ASK_FIRST -> "Ask first cannot ask" to
-            "Its question, \"Record this call?\", comes as a notification, and that " +
-            "notification is off in Android's settings - so no call is being recorded."
-        NotificationHealth.Off.ASK_FIRST_QUIET -> "Ask first's question will not pop up" to
-            "\"Record this call?\" is set not to pop up in Android's settings, so during " +
-            "a call it waits in the notification shade, easy to miss - and a call it " +
-            "is not answered for is not recorded."
-        NotificationHealth.Off.ASK_FIRST_BRIEF -> "Ask first's question will not stay up" to
-            "Joseph's full-screen notifications are off in Android's settings, so " +
-            "during a call \"Record this call?\" stays on screen for a minute rather " +
-            "than until you answer it, then waits in the notification shade, easy " +
-            "to miss."
-        NotificationHealth.Off.PROBLEMS -> "Problem alerts are off" to
-            "If a call goes unrecorded, or something stops Joseph recording, it " +
-            "cannot tell you: its \"Recording problems\" notifications are off in " +
-            "Android's settings."
+        NotificationHealth.Off.ASK_FIRST -> Strings.get(R.string.home_ask_first_cannot_ask) to
+            Strings.get(R.string.home_its_question_record_this_call)
+        NotificationHealth.Off.ASK_FIRST_QUIET -> Strings.get(R.string.home_ask_first_s_question_will) to
+            Strings.get(R.string.home_record_this_call_is_set)
+        NotificationHealth.Off.ASK_FIRST_BRIEF -> Strings.get(R.string.home_ask_first_s_question_will_2) to
+            Strings.get(R.string.home_joseph_s_full_screen_notifications)
+        NotificationHealth.Off.PROBLEMS -> Strings.get(R.string.home_problem_alerts_are_off) to
+            Strings.get(R.string.home_if_a_call_goes_unrecorded)
     }
     NoticeCard(
         title = title,
         text = text,
-        action = "Turn on",
+        action = Strings.get(R.string.home_turn_on),
         onAction = onTurnOn,
         onNotNow = if (NotificationHealth.dismissable(off, askFirst && !button)) onNotNow else null,
     )
@@ -637,7 +618,7 @@ private fun BatteryRestrictedCard(askFirst: Boolean, trackingOff: Boolean, onOpe
         // App info names its page "App battery usage" (Android 17 AVD, whose
         // page has "Allow background usage"), "Battery" before.
         text = com.khaledhassan.joseph.system.BatteryHealth.words(askFirst, trackingOff),
-        action = "Open App info",
+        action = Strings.get(R.string.home_open_app_info),
         onAction = onOpen,
         onNotNow = if (com.khaledhassan.joseph.system.BatteryHealth.dismissable(askFirst)) onNotNow else null,
     )
@@ -662,19 +643,17 @@ internal fun UsbDefaultCard(functions: Long, didNotStay: Boolean, onSet: () -> U
 @Composable
 private fun FolderLostCard(state: UiState, choose: () -> Unit, useStandard: () -> Unit) {
     val honor = if (state.fileNames == FileNames.Format.HONOR) {
-        " Honor's Phone app plays only recordings in Sounds/CallRecord."
+        Strings.get(R.string.home_honor_s_phone_app_plays)
     } else {
         ""
     }
     NoticeCard(
-        title = "Your recordings folder cannot be reached",
-        text = "Joseph can no longer reach ${RecordingStore.chosenWords(state.folder)} - " +
-            "${com.khaledhassan.joseph.recordings.FolderAccess.WHY_LOST}. New recordings go to the standard " +
-            "Recordings folder until you choose it again, and the ones in it do not show here.$honor",
-        action = "Choose again",
+        title = stringResource(R.string.home_your_recordings_folder_cannot_be_reached),
+        text = Strings.get(R.string.home_joseph_can_no_longer_reach, RecordingStore.chosenWords(state.folder), com.khaledhassan.joseph.recordings.FolderAccess.WHY_LOST, honor),
+        action = Strings.get(R.string.home_choose_again),
         onAction = choose,
         onNotNow = useStandard,
-        notNow = "Use the standard folder",
+        notNow = Strings.get(R.string.home_use_the_standard_folder),
         // As the Settings folder dialog's Use default: dropped while the screen
         // is busy, so greyed. Choose again stays live: the folder picked is
         // taken at once (FOLDER_CHOSEN bypasses the busy screen).

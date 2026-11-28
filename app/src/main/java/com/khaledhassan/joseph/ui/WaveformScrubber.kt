@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.Waveforms
 import kotlin.math.abs
 import kotlin.math.max
@@ -157,8 +159,8 @@ internal fun WaveformScrubber(
                 )
             }
             .semantics {
-                contentDescription = "Position in the recording"
-                stateDescription = "${clock(position)} of ${clock(durationMs)}"
+                contentDescription = Strings.get(R.string.waveformscrubber_position_in_the_recording)
+                stateDescription = Strings.get(R.string.waveformscrubber_position_of, clock(position), clock(durationMs))
                 progressBarRangeInfo = ProgressBarRangeInfo(position.toFloat(), 0f..max(1, durationMs).toFloat())
                 setProgress { target ->
                     goTo(target.roundToInt().coerceIn(0, durationMs))

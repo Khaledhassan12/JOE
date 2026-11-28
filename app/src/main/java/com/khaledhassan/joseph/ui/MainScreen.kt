@@ -58,8 +58,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.khaledhassan.joseph.DeepLink
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.CallLogLookup
 import com.khaledhassan.joseph.capture.CaptureDaemon
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.RecordingLibrary
 import com.khaledhassan.joseph.setup.SetupStep
 import com.khaledhassan.joseph.ui.theme.LocalLook
@@ -509,14 +511,14 @@ internal fun AppHeader(state: UiState, vm: MainViewModel, panel: (@Composable ()
     }
     SettingsBar(
         title = when (state.screen) {
-            Screen.WHOSE_CALLS -> "Whose calls to keep"
-            Screen.MESSENGER_CALLS -> "Messenger calls"
-            Screen.DIAGNOSTICS -> "Diagnostics"
-            Screen.ANSWERING_MACHINE -> "Answering machine"
-            Screen.TRASH -> "Recently deleted"
-            Screen.THEME -> "Theme"
-            Screen.WHEN_OFF -> "When Joseph is off"
-            else -> "Settings"
+            Screen.WHOSE_CALLS -> Strings.get(R.string.settings_whose_calls_to_keep)
+            Screen.MESSENGER_CALLS -> Strings.get(R.string.settings_messenger_calls)
+            Screen.DIAGNOSTICS -> Strings.get(R.string.settings_diagnostics)
+            Screen.ANSWERING_MACHINE -> Strings.get(R.string.settings_answering_machine)
+            Screen.TRASH -> Strings.get(R.string.settings_recently_deleted)
+            Screen.THEME -> Strings.get(R.string.settings_theme)
+            Screen.WHEN_OFF -> Strings.get(R.string.settings_when_joseph_is_off)
+            else -> Strings.get(R.string.main_settings)
         },
         busy = state.busy,
         onBack = { haptics.tap(); vm.back() },

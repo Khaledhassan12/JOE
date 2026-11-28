@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import androidx.core.content.edit
 import com.khaledhassan.joseph.Prefs
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 
 /**
  * The answering machine, from the app's side: the user's settings, and the
@@ -213,18 +215,18 @@ object AnsweringMachine {
      * "no" is the safe side: the call rings on, as if JemRec were not there.
      */
     fun decide(r: Ringing): Decision = when {
-        !r.enabled -> Decision.No("switched off")
-        !r.greeting -> Decision.No("no greeting recorded")
-        !r.recorderOn -> Decision.No("recording is switched off")
-        !r.trackingOn -> Decision.No("exact call tracking is off")
-        r.otherCalls > 0 -> Decision.No("another call is up")
-        r.otherAppCall -> Decision.No("a messenger or meeting call is up")
-        r.emergencyCallback -> Decision.No("an emergency service may be calling back")
-        r.emergencyPaused -> Decision.No("paused after an emergency call")
+        !r.enabled -> Decision.No(Strings.get(R.string.answeringmachine_switched_off))
+        !r.greeting -> Decision.No(Strings.get(R.string.answeringmachine_no_greeting_recorded))
+        !r.recorderOn -> Decision.No(Strings.get(R.string.answeringmachine_recording_is_switched_off))
+        !r.trackingOn -> Decision.No(Strings.get(R.string.answeringmachine_exact_call_tracking_is_off))
+        r.otherCalls > 0 -> Decision.No(Strings.get(R.string.answeringmachine_another_call_is_up))
+        r.otherAppCall -> Decision.No(Strings.get(R.string.answeringmachine_a_messenger_or_meeting_call))
+        r.emergencyCallback -> Decision.No(Strings.get(R.string.answeringmachine_an_emergency_service_may_be))
+        r.emergencyPaused -> Decision.No(Strings.get(R.string.answeringmachine_paused_after_an_emergency_call_3))
         r.roaming -> Decision.No("roaming")
-        !r.simAllowed -> Decision.No("not a SIM it answers on")
-        r.rulesKeep == null -> Decision.No("the caller could not be identified")
-        !r.rulesKeep -> Decision.No("whose calls to keep leaves this caller out")
+        !r.simAllowed -> Decision.No(Strings.get(R.string.answeringmachine_not_a_sim_it_answers))
+        r.rulesKeep == null -> Decision.No(Strings.get(R.string.answeringmachine_the_caller_could_not_be))
+        !r.rulesKeep -> Decision.No(Strings.get(R.string.answeringmachine_whose_calls_to_keep_leaves))
         r.dndSilences && r.dndShort -> Decision.Answer(minOf(DND_DELAY, r.delay))
         else -> Decision.Answer(r.delay)
     }

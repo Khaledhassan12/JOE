@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import com.khaledhassan.joseph.capture.DebugNotificationCleaner
+import com.khaledhassan.joseph.language.Language
 import com.khaledhassan.joseph.recorder.BackgroundKill
 import com.khaledhassan.joseph.recorder.RecorderLifecycle
 import com.khaledhassan.joseph.recorder.Trigger
@@ -24,6 +25,10 @@ import com.khaledhassan.joseph.ui.theme.Looks
  * that has started keeping state the transport should own.
  */
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Language.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The launcher, over JemRec's task begun another way (a notification,

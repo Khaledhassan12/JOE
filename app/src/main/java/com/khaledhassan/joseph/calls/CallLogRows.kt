@@ -1,5 +1,7 @@
 package com.khaledhassan.joseph.calls
 
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import android.content.Context
 import android.database.Cursor
 import android.provider.CallLog
@@ -14,7 +16,7 @@ internal object CallLogRows {
 
     /** What a person sees for a call with neither a name nor a number: a
      *  withheld number is still worth saying so. */
-    const val UNKNOWN = "Unknown number"
+    val UNKNOWN: String get() = Strings.get(R.string.calllogrows_unknown_number)
 
     /** One row. A column the query did not ask for reads as 0 or none. */
     data class Row(

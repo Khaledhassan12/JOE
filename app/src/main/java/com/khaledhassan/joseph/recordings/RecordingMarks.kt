@@ -1,5 +1,7 @@
 package com.khaledhassan.joseph.recordings
 
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import android.content.Context
 import android.util.Log
 import androidx.core.content.edit
@@ -388,7 +390,7 @@ internal object RecordingMarks {
             // A messenger call is never in the call log: who it was comes
             // from its name, or from what was noted when it was saved, or it
             // is simply that app's call.
-            val messenger = recording.app?.let { app -> noted[recording.name] ?: "$app call" }
+            val messenger = recording.app?.let { app -> noted[recording.name] ?: Strings.get(R.string.playback_kind_app_call, app) }
             recording.copy(
                 caller = caller?.label ?: fromName?.caller ?: fromName?.number ?: messenger,
                 callerPhoto = caller?.photo,

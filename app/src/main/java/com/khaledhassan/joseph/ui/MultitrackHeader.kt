@@ -36,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.ui.theme.LookFonts
 import com.khaledhassan.joseph.ui.theme.MultitrackColors
 import com.khaledhassan.joseph.ui.theme.multitrackColors
@@ -145,14 +147,14 @@ internal fun MultitrackHeader(state: UiState, vm: MainViewModel, answering: Bool
 }
 
 private fun multiWords(instruction: Instruction): String = when (instruction) {
-    Instruction.SWITCH_ON -> "TAP THE BUTTON TO RECORD CALLS"
-    Instruction.SWITCH_ON_OVER_WIFI -> "DEBUGGING OFF · ON NEEDS WI-FI"
-    Instruction.ALLOW_WIFI -> "TAP TO ALLOW THIS WI-FI"
-    Instruction.JOIN_WIFI -> "JOIN ANY WI-FI · RESUMES ITSELF"
-    Instruction.PAIR_AGAIN -> "TAP TO PAIR AGAIN"
-    Instruction.START_AGAIN -> "TAP TO START IT AGAIN"
-    Instruction.TURN_ON_NOTIFICATIONS -> "TAP TO TURN ON NOTIFICATIONS"
-    Instruction.ALLOW_BACKGROUND -> "TAP TO ALLOW BACKGROUND USE"
+    Instruction.SWITCH_ON -> Strings.get(R.string.multitrackheader_tap_the_button_to_record)
+    Instruction.SWITCH_ON_OVER_WIFI -> Strings.get(R.string.multitrackheader_debugging_off_on_needs_wi)
+    Instruction.ALLOW_WIFI -> Strings.get(R.string.multitrackheader_tap_to_allow_this_wi)
+    Instruction.JOIN_WIFI -> Strings.get(R.string.multitrackheader_join_any_wi_fi_resumes)
+    Instruction.PAIR_AGAIN -> Strings.get(R.string.multitrackheader_tap_to_pair_again)
+    Instruction.START_AGAIN -> Strings.get(R.string.multitrackheader_tap_to_start_it_again)
+    Instruction.TURN_ON_NOTIFICATIONS -> Strings.get(R.string.multitrackheader_tap_to_turn_on_notifications)
+    Instruction.ALLOW_BACKGROUND -> Strings.get(R.string.multitrackheader_tap_to_allow_background_use)
 }
 
 /** The state in the editor's capitals: shrunk to fit one line, unless not
@@ -285,9 +287,9 @@ private fun MultiTabs(state: UiState, c: MultitrackColors, modifier: Modifier = 
  *  with it down too, the link is
  *  what is lost, as Memo and Deck say (review, 2026-11-18). */
 internal fun multitrackWord(status: RecorderStatus, instruction: Instruction?): String = when (status) {
-    RecorderStatus.READY -> "ARMED"
-    RecorderStatus.STARTING -> "ARMING"
-    RecorderStatus.CHECKING -> "CHECKING"
-    RecorderStatus.OFF -> "DISARMED"
-    RecorderStatus.CANNOT -> if (instruction?.cannotAsk == true) "CAN'T ASK" else "NO LINK"
+    RecorderStatus.READY -> Strings.get(R.string.multitrackheader_armed)
+    RecorderStatus.STARTING -> Strings.get(R.string.multitrackheader_arming)
+    RecorderStatus.CHECKING -> Strings.get(R.string.multitrackheader_checking)
+    RecorderStatus.OFF -> Strings.get(R.string.multitrackheader_disarmed)
+    RecorderStatus.CANNOT -> if (instruction?.cannotAsk == true) Strings.get(R.string.multitrackheader_can_t_ask) else Strings.get(R.string.multitrackheader_no_link)
 }

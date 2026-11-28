@@ -1,5 +1,7 @@
 package com.khaledhassan.joseph.ui
 
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Language
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.RemoteInput
@@ -12,6 +14,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
 import com.khaledhassan.joseph.adb.AdbTransport
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.setup.PairingNotification
 import com.khaledhassan.joseph.setup.Setup
 import com.khaledhassan.joseph.system.GlobalSettings
@@ -57,6 +60,9 @@ import kotlinx.coroutines.launch
  * in question.
  */
 class PairingService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(Language.wrap(newBase))
+    }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -147,7 +153,7 @@ class PairingService : Service() {
             val port = steps.discover(app)
             if (port == null) {
                 finishWith(
-                    "No pairing dialog found. Open it in Settings and tap Enter code again.",
+                    Strings.get(R.string.pairingservice_no_pairing_dialog_found_open),
                     withReply = true,
                 )
                 return
@@ -155,7 +161,7 @@ class PairingService : Service() {
 
             if (!steps.pair(app, port, code)) {
                 finishWith(
-                    "Pairing failed. Reopen the dialog for a fresh code and try again.",
+                    Strings.get(R.string.pairingservice_pairing_failed_reopen_the_dialog),
                     withReply = true,
                 )
                 return
@@ -173,7 +179,7 @@ class PairingService : Service() {
             }
 
             stage = Stage.FINISHING
-            say("Paired. Starting the recorder…")
+            say(Strings.get(R.string.pairingservice_paired_starting_the_recorder))
             if (steps.finish(app)) {
                 Log.i(TAG, "pairing service: done")
                 stopForeground(STOP_FOREGROUND_REMOVE)
@@ -181,8 +187,7 @@ class PairingService : Service() {
                 stopSelf()
             } else {
                 finishWith(
-                    "Paired, but the recorder did not start. Reopen Joseph - it will " +
-                        "finish on its own.",
+                    Strings.get(R.string.pairingservice_paired_but_the_recorder_did),
                     withReply = false,
                 )
             }
@@ -212,29 +217,23 @@ class PairingService : Service() {
             val wd = Setup.wirelessDebuggingOn(app)
             when {
                 usbOff && !wd -> say(
-                    "Paired! In Developer options turn on USB debugging and " +
-                        "Wireless debugging - any order. I connect the moment both are on."
+                    Strings.get(R.string.pairingservice_paired_in_developer_options_turn)
                 )
                 usbOff -> say(
-                    "Paired! USB debugging switched itself off - turn it on again " +
-                        "(a couple of rows above Wireless debugging). I connect the " +
-                        "moment it is on."
+                    Strings.get(R.string.pairingservice_paired_usb_debugging_switched_itself)
                 )
                 !wd && usb == GlobalSettings.Reading.UNKNOWN -> say(
-                    "Paired! Wireless debugging is off - turn it on again, and USB " +
-                        "debugging too if it is not on. I connect the moment it is on."
+                    Strings.get(R.string.pairingservice_paired_wireless_debugging_is_off)
                 )
                 !wd -> say(
-                    "Paired! Wireless debugging switched itself off - turn it on " +
-                        "again. I connect the moment it is on."
+                    Strings.get(R.string.pairingservice_paired_wireless_debugging_switched_itself)
                 )
                 else -> {
                     say(
                         if (usb == GlobalSettings.Reading.UNKNOWN) {
-                            "Paired. Connecting… If this takes long, check that USB " +
-                                "debugging is on too."
+                            Strings.get(R.string.pairingservice_paired_connecting_if_this_takes)
                         } else {
-                            "Paired. Connecting…"
+                            Strings.get(R.string.pairingservice_paired_connecting)
                         }
                     )
                     if (AdbTransport.autoConnect(app, timeoutMs = 5_000).isSuccess) return true
@@ -325,10 +324,10 @@ class PairingService : Service() {
         private const val TAG = "JemRec"
 
         /** The card's words while the code is tried. */
-        internal const val PAIRING = "Pairing…"
+        internal val PAIRING: String get() = Strings.get(R.string.pairingservice_pairing_state)
 
         /** The card's words for a code there is no use in trying. */
-        internal const val NOT_SIX_DIGITS = "That was not six digits. Try again."
+        internal val NOT_SIX_DIGITS: String get() = Strings.get(R.string.pairingservice_not_six_digits)
 
         /** The steps run takes: the real ones, except in a test. */
         @Volatile internal var steps: Steps = RealSteps
@@ -357,13 +356,11 @@ internal fun pairingCodeFrom(text: CharSequence?): String? =
  */
 internal fun timedOut(stage: PairingService.Stage): String = when (stage) {
     PairingService.Stage.PAIRING ->
-        "Pairing did not finish in time. Reopen the dialog for a fresh code and try again."
+        Strings.get(R.string.pairingservice_pairing_did_not_finish_in)
     PairingService.Stage.CONNECTING ->
-        "Paired! I could not connect in time. Reopen Joseph to finish - it " +
-            "will say which switch to turn on. No need to pair again."
+        Strings.get(R.string.pairingservice_paired_i_could_not_connect)
     PairingService.Stage.FINISHING ->
-        "Paired, but setup did not finish in time. Reopen Joseph - it will finish " +
-            "on its own. No need to pair again."
+        Strings.get(R.string.pairingservice_paired_but_setup_did_not)
 }
 
 /**
@@ -377,5 +374,5 @@ internal fun failureText(t: Throwable): String? =
     if (t is kotlin.coroutines.cancellation.CancellationException) {
         null
     } else {
-        "Something went wrong: ${t.message}"
+        Strings.get(R.string.pairingservice_something_went_wrong, t.message)
     }

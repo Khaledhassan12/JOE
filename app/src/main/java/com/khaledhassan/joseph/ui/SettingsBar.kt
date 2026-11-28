@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.ui.theme.LocalLook
 import com.khaledhassan.joseph.ui.theme.Look
 import com.khaledhassan.joseph.ui.theme.LookFonts
@@ -112,7 +114,7 @@ private fun MemoBar(title: String, busy: Boolean, onBack: () -> Unit) {
                     .border(1.dp, c.discEdge, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = scheme.onSurface, modifier = Modifier.size(20.dp))
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.get(R.string.settingsbar_back), tint = scheme.onSurface, modifier = Modifier.size(20.dp))
             }
         }
         Text(
@@ -156,7 +158,7 @@ private fun DeckBar(title: String, busy: Boolean, onBack: () -> Unit) {
                 .clickable(role = Role.Button, onClick = onBack),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = c.keyOffInk)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.get(R.string.settingsbar_back), tint = c.keyOffInk)
         }
         val lcdShape = RoundedCornerShape(8.dp)
         Row(
@@ -206,7 +208,7 @@ private fun MultitrackBar(title: String, busy: Boolean, onBack: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = c.control)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.get(R.string.settingsbar_back), tint = c.control)
         }
         Text(
             title.uppercase(),

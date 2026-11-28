@@ -26,12 +26,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.CallHistory
 import com.khaledhassan.joseph.calls.CallHistory.Kind
 import com.khaledhassan.joseph.calls.CallHistory.Status
+import com.khaledhassan.joseph.language.Language
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.minutesSeconds
 import com.khaledhassan.joseph.ui.theme.LocalLook
 import com.khaledhassan.joseph.ui.theme.Look
@@ -66,11 +70,12 @@ private val UNANSWERED = setOf(Kind.MISSED, Kind.DECLINED, Kind.BLOCKED, Kind.VO
 /** The details, as RowMeta's for a phone call: which way, a phone, when. */
 @Composable
 private fun CallMeta(call: CallHistory.Call, day: Day, style: TextStyle, tint: Color) {
+    val names = Language.nameLocale(LocalContext.current)
     DetailsLine(
         style, tint,
         incoming = call.incoming,
         phone = true,
-        time = timeUnder(day, call.at),
+        time = timeUnder(day, call.at, names),
         arrowTint = if (unanswered(call)) MaterialTheme.colorScheme.error else tint,
         arrowWords = kindWord(call),
     )
@@ -117,29 +122,29 @@ internal fun outcomeWords(call: CallHistory.Call): String =
 /** What became of a call with no recording, in a few words. */
 private fun statusWords(call: CallHistory.Call): String = when (call.status) {
     Status.RECORDED -> ""
-    Status.GREETING_HANGUP -> "Hung up during the greeting"
-    Status.GREETING_FAILED -> "Greeting could not play"
-    Status.TEST_CALL -> "Answering machine test"
-    Status.IN_TRASH -> "In Recently deleted"
-    Status.DELETED -> "Recording deleted"
-    Status.SKIPPED -> "Left out by your rules"
-    Status.TOO_SHORT -> "Too short"
-    Status.PENDING -> "Recorded, not saved yet"
-    Status.RECORDING_OFF -> "Recording was off"
-    Status.ASK_FIRST -> "Ask first, not recorded"
-    Status.NOT_RECORDED -> "Not recorded"
-    Status.NO_RECORDING -> "No recording"
+    Status.GREETING_HANGUP -> Strings.get(R.string.callrows_hung_up_during_the_greeting)
+    Status.GREETING_FAILED -> Strings.get(R.string.callrows_greeting_could_not_play)
+    Status.TEST_CALL -> Strings.get(R.string.callrows_answering_machine_test)
+    Status.IN_TRASH -> Strings.get(R.string.callrows_in_recently_deleted)
+    Status.DELETED -> Strings.get(R.string.callrows_recording_deleted)
+    Status.SKIPPED -> Strings.get(R.string.callrows_left_out_by_your_rules)
+    Status.TOO_SHORT -> Strings.get(R.string.callrows_too_short)
+    Status.PENDING -> Strings.get(R.string.callrows_recorded_not_saved_yet)
+    Status.RECORDING_OFF -> Strings.get(R.string.callrows_recording_was_off)
+    Status.ASK_FIRST -> Strings.get(R.string.callrows_ask_first_not_recorded)
+    Status.NOT_RECORDED -> Strings.get(R.string.callrows_not_recorded)
+    Status.NO_RECORDING -> Strings.get(R.string.callrows_no_recording)
     Status.NOT_CONNECTED -> kindWord(call)
 }
 
 private fun kindWord(call: CallHistory.Call): String = when (call.kind) {
-    Kind.INCOMING -> "Incoming"
-    Kind.OUTGOING -> if (call.status == Status.NOT_CONNECTED) "No answer" else "Outgoing"
-    Kind.MISSED -> "Missed"
-    Kind.DECLINED -> "Declined"
-    Kind.BLOCKED -> "Blocked"
-    Kind.VOICEMAIL -> "Voicemail"
-    Kind.OTHER -> "Answered elsewhere"
+    Kind.INCOMING -> Strings.get(R.string.callrows_incoming)
+    Kind.OUTGOING -> if (call.status == Status.NOT_CONNECTED) Strings.get(R.string.callrows_no_answer) else Strings.get(R.string.callrows_outgoing)
+    Kind.MISSED -> Strings.get(R.string.callrows_missed)
+    Kind.DECLINED -> Strings.get(R.string.callrows_declined)
+    Kind.BLOCKED -> Strings.get(R.string.callrows_blocked)
+    Kind.VOICEMAIL -> Strings.get(R.string.callrows_voicemail)
+    Kind.OTHER -> Strings.get(R.string.callrows_answered_elsewhere)
 }
 
 /** "3:21", from the call log's seconds. */

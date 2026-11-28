@@ -20,8 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.recordings.Recording
 import com.khaledhassan.joseph.recordings.Trash
 
@@ -47,11 +50,9 @@ fun TrashScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
         item {
             Text(
                 if (state.trashed.isEmpty()) {
-                    "Nothing here. Deleted recordings wait here for ${Trash.DAYS} days, " +
-                        "and can be restored until then."
+                    Strings.get(R.string.trash_nothing_here_deleted_recordings_wait, Trash.DAYS)
                 } else {
-                    "Each recording here is removed for good ${Trash.DAYS} days after it " +
-                        "was deleted. Until then, Restore puts it back in the list."
+                    Strings.get(R.string.trash_each_recording_here_is_removed, Trash.DAYS)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -63,7 +64,7 @@ fun TrashScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     TextButton(onClick = { haptics.tap(); vm.restoreAll() }, enabled = !state.busy) {
-                        Text("Restore all")
+                        Text(stringResource(R.string.trash_restore_all))
                     }
                     // Live while the app checks: it only asks, and the yes
                     // waits its turn (DELETE_FOR_GOOD, QUEUED), as home's
@@ -71,7 +72,7 @@ fun TrashScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
                     TextButton(
                         onClick = { haptics.tap(); vm.askEmptyTrash() },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    ) { Text("Delete all for good") }
+                    ) { Text(stringResource(R.string.trash_delete_all_for_good)) }
                 }
             }
         }
@@ -111,7 +112,7 @@ fun TrashScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
                 TextButton(
                     onClick = { haptics.tap(); vm.restore(recording) },
                     enabled = !state.busy,
-                ) { Text("Restore") }
+                ) { Text(stringResource(R.string.trash_restore)) }
             }
         }
     }
@@ -124,13 +125,13 @@ private fun EmptyTrashDialog(count: Int, vm: MainViewModel) {
     val haptics = LocalHapticFeedback.current
     AlertDialog(
         onDismissRequest = vm::cancelEmptyTrash,
-        title = { Text(if (count == 1) "Delete it for good?" else "Delete all $count for good?") },
+        title = { Text(if (count == 1) Strings.get(R.string.trash_delete_it_for_good) else Strings.get(R.string.trash_delete_all_for_good_2, count)) },
         text = {
             Text(
                 if (count == 1) {
-                    "The recording in Recently deleted is deleted now, and cannot be restored."
+                    Strings.get(R.string.trash_the_recording_in_recently_deleted)
                 } else {
-                    "All $count recordings in Recently deleted are deleted now, and cannot be restored."
+                    Strings.get(R.string.trash_all_recordings_in_recently_deleted, count)
                 }
             )
         },
@@ -138,9 +139,9 @@ private fun EmptyTrashDialog(count: Int, vm: MainViewModel) {
             TextButton(
                 onClick = { haptics.confirm(); vm.confirmEmptyTrash() },
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) { Text("Delete for good") }
+            ) { Text(stringResource(R.string.trash_delete_for_good)) }
         },
-        dismissButton = { TextButton(onClick = vm::cancelEmptyTrash) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = vm::cancelEmptyTrash) { Text(stringResource(R.string.settings_cancel)) } },
     )
 }
 
@@ -154,8 +155,8 @@ private fun goesIn(recording: Recording): String? {
     // Non-breaking spaces: wrapped, it moves to the next line whole, not as
     // "goes in 14" over "days".
     return when {
-        days <= 0L -> "goes\u00A0today"
-        days == 1L -> "goes\u00A0tomorrow"
-        else -> "goes\u00A0in\u00A0$days\u00A0days"
+        days <= 0L -> Strings.get(R.string.trash_goes_u00a0today)
+        days == 1L -> Strings.get(R.string.trash_goes_u00a0tomorrow)
+        else -> Strings.get(R.string.trash_goes_u00a0in_u00a0_u00a0days, days)
     }
 }
