@@ -11,6 +11,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /** When the recorder-down alert speaks, and what it says the cause is. */
 class RecorderHealthTest {
@@ -123,6 +127,9 @@ class RecorderHealthTest {
 }
 
 /** The ledger's entries survive a round trip, and rubbish does not stop it. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class CallLedgerTest {
 
     @Test fun recordingsAndReportsRoundTrip() {

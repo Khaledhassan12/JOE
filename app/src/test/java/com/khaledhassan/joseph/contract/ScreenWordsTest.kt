@@ -95,7 +95,7 @@ class ScreenWordsTest {
      *  - not its code, where a word may stand as a name (review round 9). */
     private val written: String by lazy {
         val joined = Repo.app.replace(Regex(""""\s*\+\s*""""), "")
-        Regex(""""((?:[^"\\\n]|\\.)*)"""").findAll(joined).joinToString("\n") { it.groupValues[1] }
+        Regex(""""((?:[^"\\\n]|\\.)*)"""").findAll(joined).joinToString("\n") { it.groupValues[1] } + "\n" + Repo.words
     }
 
     @Test fun everyWordTheChecksWaitForIsStillWritten() {

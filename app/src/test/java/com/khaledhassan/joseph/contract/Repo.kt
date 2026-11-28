@@ -29,6 +29,19 @@ internal object Repo {
     /** The app's own code, as a release has it. */
     val app: String by lazy { tree("app/src/main/java") }
 
+    /** The app's English words (res/values/strings.xml), as a person reads them: the
+     *  texts the code once wrote as literals, now kept in resources. A contract
+     *  that looks for a word the app writes looks here as well. */
+    val words: String by lazy {
+        Regex("""<(?:string|item)\b[^>]*>(.*?)</(?:string|item)>""", RegexOption.DOT_MATCHES_ALL)
+            .findAll(text("app/src/main/res/values/strings.xml"))
+            .joinToString("\n") { m ->
+                m.groupValues[1].replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"")
+                    .replace("&amp;", "&").replace("\\'", "'").replace("\\\"", "\"")
+                    .replace("\\n", "\n").replace("\\u2026", "\u2026")
+            }
+    }
+
     /** The same, file by file - (its path under the tree, its code without
      *  comments) - for a test that must tie a call to where its arguments
      *  were made (ProblemButtonsTest). */
@@ -41,7 +54,7 @@ internal object Repo {
 
     /** All the code a phone runs: the app, its debug build (which the
      *  emulator checks install), and the recorder. */
-    val sources: String by lazy { listOf(app, tree("app/src/debug/java"), recorder).joinToString("\n") }
+    val sources: String by lazy { listOf(app, words, tree("app/src/debug/java"), recorder).joinToString("\n") }
 
     /**
      * [text] without its comments. Strings are kept whole, a comment's
