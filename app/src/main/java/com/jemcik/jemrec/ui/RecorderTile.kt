@@ -118,16 +118,16 @@ class RecorderTile : TileService() {
     private fun show(on: Boolean, debuggingOff: Boolean = DebugSwitchesOff.recorderGone(this)) {
         val tile = qsTile ?: return
         tile.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = "JOE"
+        tile.label = "JemRec"
         tile.subtitle = when {
             on -> "Recording calls"
             debuggingOff -> "Off, debugging off"
             else -> "Off"
         }
         tile.contentDescription = when {
-            on -> "JOE, recording calls"
-            debuggingOff -> "JOE, off, with debugging off"
-            else -> "JOE, off"
+            on -> "JemRec, recording calls"
+            debuggingOff -> "JemRec, off, with debugging off"
+            else -> "JemRec, off"
         }
         tile.updateTile()
     }
