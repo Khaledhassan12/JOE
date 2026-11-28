@@ -90,6 +90,15 @@ abstract class ScreenTest {
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
     }
 
+    /** A phone already on the battery allowlist, as the screens here were
+     *  made for: Robolectric's is not, and the Home card that says so
+     *  (BatteryExemption.notice) moved every list a card lower. */
+    @Before fun onTheBatteryAllowlist() {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app.getSystemService(android.os.PowerManager::class.java))
+            .setIgnoringBatteryOptimizations(app.packageName, true)
+    }
+
     @After fun restoreLanguageAndZone() {
         Locale.setDefault(locale)
         TimeZone.setDefault(zone)
