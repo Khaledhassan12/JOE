@@ -47,7 +47,7 @@ internal object UpdateNotice {
     fun show(context: Context, release: Release) {
         ensureChannel(context)
         val title = Strings.get(R.string.update_notification_title, release.versionName)
-        val text = release.summary().ifBlank { Strings.get(R.string.update_notification_text) }
+        val text = release.noticeText(Strings.isArabic()).ifBlank { Strings.get(R.string.update_notification_text) }
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download_done)
             // The app's own icon, as the feature asks: the picture in the shade

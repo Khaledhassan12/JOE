@@ -37,4 +37,11 @@ class VersionsTest {
         val long = release.copy(notes = "word ".repeat(100))
         assertTrue(long.summary(40).endsWith("…"))
     }
+
+    @Test fun noticeTextIsTheNewPartInTheAppsLanguage() {
+        val notes = "# Joseph 1.2\n\n## English\n\n**What is new**\n- \uD83C\uDF99 New look\n- Check Updates\n\n**Good to know**\n- Needs Android 12\n\n## \u0627\u0644\u0639\u0631\u0628\u064a\u0629\n\n**\u0627\u0644\u062c\u062f\u064a\u062f**\n- \u0634\u0643\u0644 \u062c\u062f\u064a\u062f\n\n**\u0645\u0647\u0645**\n- \u0623\u0646\u062f\u0631\u0648\u064a\u062f 12\n\n---\n\nThanks"
+        val release = Release("1.2.0", 10200, "t", notes, 0L, "p", null, 0L)
+        assertEquals("\uD83C\uDF99 New look Check Updates", release.noticeText(arabic = false))
+        assertEquals("\u0634\u0643\u0644 \u062c\u062f\u064a\u062f", release.noticeText(arabic = true))
+    }
 }

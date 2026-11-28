@@ -38,6 +38,9 @@ object Strings {
         testSource = source
     }
 
+    /** Whether the app's words are Arabic now: its choice, or the phone's when it follows the phone. */
+    fun isArabic(): Boolean = resources().configuration.locales[0].language == "ar"
+
     fun get(@StringRes id: Int, vararg args: Any?): String = resources().getString(id, *args)
 
     /** The text for [count], in the language's own plural forms; [args] fill the placeholders. */

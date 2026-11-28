@@ -1,5 +1,7 @@
 package com.khaledhassan.joseph.update
 
+import com.khaledhassan.joseph.ui.ReleaseNotesText
+
 /**
  * A release published on the project's own GitHub, as Settings' Check Updates
  * sheet shows it: the version, the words its author wrote for it, and the APK
@@ -36,6 +38,25 @@ data class Release(
      * words after [max] left out with an ellipsis. Empty for a release with no
      * notes, which the caller words itself.
      */
+    /**
+     * What the notification says: the "what is new" part of the notes in one
+     * language ([arabic] or English), without the title, the section labels or
+     * the "good to know" part after the first label, and cut at [max].
+     */
+    fun noticeText(arabic: Boolean, max: Int = 300): String {
+        val label = Regex("""\*\*[^*]+\*\*""")
+        var labels = 0
+        val kept = ReleaseNotesText.forLanguage(notes, arabic).lineSequence().map { it.trim() }.filter { line ->
+            when {
+                line.isEmpty() || line.startsWith("#") -> false
+                line.matches(Regex("""([-*_]\s*){3,}""")) -> false
+                line.matches(label) -> { labels++; false }
+                else -> labels < 2
+            }
+        }.joinToString("\n")
+        return copy(notes = kept).summary(max)
+    }
+
     fun summary(max: Int = 140): String {
         val plain = notes.lineSequence()
             .map { line ->
