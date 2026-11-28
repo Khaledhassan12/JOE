@@ -515,7 +515,7 @@ internal fun AppHeader(state: UiState, vm: MainViewModel, panel: (@Composable ()
             Screen.ANSWERING_MACHINE -> "Answering machine"
             Screen.TRASH -> "Recently deleted"
             Screen.THEME -> "Theme"
-            Screen.WHEN_OFF -> "When JemRec is off"
+            Screen.WHEN_OFF -> "When JOE is off"
             else -> "Settings"
         },
         busy = state.busy,
