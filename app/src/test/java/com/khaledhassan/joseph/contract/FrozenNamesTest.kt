@@ -145,6 +145,7 @@ class FrozenNamesTest {
             ".capture.CallTracker",
             ".capture.DebugNotificationCleaner",
             ".capture.NetworkReviveReceiver",
+            ".capture.UpdatedReceiver",
             ".capture.PlaybackService",
             ".capture.UsbStateReceiver",
             ".ui.PairingService",

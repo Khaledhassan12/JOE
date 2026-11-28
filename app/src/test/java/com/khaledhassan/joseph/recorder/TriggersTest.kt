@@ -27,6 +27,7 @@ class TriggersTest {
         assertEquals(
             mapOf(
                 Trigger.BOOT to listOf(USB_WATCH, HEARTBEAT, KICK, WIFI_WATCH),
+                Trigger.UPDATED to listOf(USB_WATCH, HEARTBEAT, KICK, WIFI_WATCH),
                 Trigger.WIFI_BACK to listOf(WIFI_RUN),
                 Trigger.APP_OPEN to listOf(USB_WATCH, HEARTBEAT, KICK),
                 Trigger.SETUP_CHECK to listOf(USB_WATCH, HEARTBEAT, KICK, WIFI_WATCH),
@@ -57,7 +58,7 @@ class TriggersTest {
     private val offWithAll = gates(on = false, recorded = true, gone = true)
 
     @Test fun bootAndWifiAskSetupNotTheSwitch() {
-        for (trigger in listOf(Trigger.BOOT, Trigger.WIFI_BACK)) {
+        for (trigger in listOf(Trigger.BOOT, Trigger.UPDATED, Trigger.WIFI_BACK)) {
             assertEquals(Admit.Go(), admit(trigger, offWithAll))
             assertEquals(Admit.Skip, admit(trigger, gates(setUp = false)))
         }

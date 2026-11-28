@@ -10,6 +10,12 @@ internal enum class Trigger {
     /** The phone has booted (BootReceiver). */
     BOOT,
 
+    /** Joseph itself was updated in place (UpdatedReceiver, Android's
+     *  MY_PACKAGE_REPLACED): what an update's restart of the process drops is
+     *  armed again, as after a boot, so the recorder is looked after without
+     *  anyone opening the app. */
+    UPDATED,
+
     /** Wi-Fi is back: the system-held watch fired (NetworkReviveReceiver). */
     WIFI_BACK,
 
@@ -84,7 +90,7 @@ internal enum class Keeper {
  * nor does a revive itself.
  */
 internal fun armedBy(trigger: Trigger): List<Keeper> = when (trigger) {
-    Trigger.BOOT, Trigger.SETUP_CHECK -> listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.KICK, Keeper.WIFI_WATCH)
+    Trigger.BOOT, Trigger.UPDATED, Trigger.SETUP_CHECK -> listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.KICK, Keeper.WIFI_WATCH)
     Trigger.APP_OPEN -> listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.KICK)
     Trigger.TURN_ON -> listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.WIFI_WATCH)
     Trigger.KEEP_ALIVE -> listOf(Keeper.USB_WATCH)
@@ -153,7 +159,7 @@ internal sealed interface Admit {
 internal fun admit(trigger: Trigger, gates: Gates): Admit {
     val standingDown = standingDown(gates.recorderGone, gates.switchOn)
     return when (trigger) {
-        Trigger.BOOT, Trigger.WIFI_BACK -> if (gates.setUp) Admit.Go() else Admit.Skip
+        Trigger.BOOT, Trigger.UPDATED, Trigger.WIFI_BACK -> if (gates.setUp) Admit.Go() else Admit.Skip
         Trigger.APP_OPEN, Trigger.SETUP_CHECK -> if (gates.switchOn) Admit.Go() else Admit.Skip
         Trigger.KEEP_ALIVE, Trigger.USB_CHANGED, Trigger.USB_STATE -> when {
             !gates.setUp -> Admit.Skip

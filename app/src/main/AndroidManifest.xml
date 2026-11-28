@@ -354,6 +354,20 @@
             android:exported="false" />
 
         <!--
+          Joseph itself was updated in place. Android sends this to the
+          updated app alone (MY_PACKAGE_REPLACED), so it is not exported:
+          nothing else can send it. It arms the recorder's keep-alive as a
+          boot does, so an update needs no opening of the app.
+        -->
+        <receiver
+            android:name=".capture.UpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
           The update download notification's Cancel. Not exported: only this
           app's own immutable PendingIntent reaches it.
         -->
