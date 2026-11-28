@@ -665,7 +665,7 @@ object Setup {
                 val ran = AdbTransport.exec(ShellGrant.grantCommand(pkg, PERMISSION)).getOrElse {
                     val why = it.message ?: it.javaClass.simpleName
                     error(
-                        "JOE lost its connection to this phone ($why). Check that Wireless " +
+                        "JemRec lost its connection to this phone ($why). Check that Wireless " +
                             "debugging is still on, then tap Try again.",
                     )
                 }
