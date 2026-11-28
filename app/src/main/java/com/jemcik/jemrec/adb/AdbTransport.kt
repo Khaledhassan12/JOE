@@ -51,7 +51,7 @@ private class JemAdbConnectionManager(context: Context) : AbsAdbConnectionManage
     override fun getCertificate(): Certificate = identity.certificate
 
     /** Shown on the phone's "paired devices" list in Wireless debugging. */
-    override fun getDeviceName(): String = "JOE"
+    override fun getDeviceName(): String = "JemRec"
 }
 
 /**
