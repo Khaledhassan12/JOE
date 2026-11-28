@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The Quick Settings tile's icon: the launcher icon's five bars, alone, at
-  tile size. The same paths as ic_launcher_monochrome.xml, scaled from its
-  108-unit canvas so the bars fill a 24dp square with a small margin. The
+  The Quick Settings tile's icon: the launcher icon's disc and half-mic, alone,
+  at tile size. The same paths as ic_launcher_monochrome.xml, scaled from its
+  108-unit canvas so the disc fills a 24dp square with a small margin. The
   tile is tinted by the system, so only the shape matters.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -18,18 +18,7 @@
         android:translateY="-6">
         <path
             android:fillColor="#FFFFFF"
-            android:pathData="M24,49a4,4 0 0 1 8,0v10a4,4 0 0 1 -8,0z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M36,40a4,4 0 0 1 8,0v28a4,4 0 0 1 -8,0z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M64,40a4,4 0 0 1 8,0v28a4,4 0 0 1 -8,0z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M76,49a4,4 0 0 1 8,0v10a4,4 0 0 1 -8,0z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M49,32a5,5 0 0 1 10,0v44a5,5 0 0 1 -10,0z" />
+            android:fillType="evenOdd"
+            android:pathData="M23,54 a31,31 0 1 0 62,0 a31,31 0 1 0 -62,0 Z M53.9,26.96 L43.5,26.96 A25,28 0 0 0 33.96,32.52 L53.9,32.52 Z M53.9,34.92 L31.7,34.92 A25,28 0 0 0 28.73,39.28 L53.9,39.28 Z M53.9,41.68 L27.55,41.68 A25,28 0 0 0 26.03,46.04 L53.9,46.04 Z M53.9,48.44 L25.5,48.44 A25,28 0 0 0 25.02,52.8 L53.9,52.8 Z M53.9,55.2 L25.02,55.2 A25,28 0 0 0 25.5,59.56 L53.9,59.56 Z M53.9,61.96 L26.03,61.96 A25,28 0 0 0 27.55,66.32 L53.9,66.32 Z M53.9,68.72 L28.73,68.72 A25,28 0 0 0 31.7,73.08 L53.9,73.08 Z M53.9,75.48 L33.96,75.48 A25,28 0 0 0 43.5,81.04 L53.9,81.04 Z M53.9,28.26 a1.3,1.3 0 0 1 2.6,0 v51.47 a1.3,1.3 0 0 1 -2.6,0 Z" />
     </group>
 </vector>

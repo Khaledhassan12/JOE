@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark mode: black tile, deep green disc, bright green mic. -->
+    <color name="ic_launcher_background">#0A0C0B</color>
+    <color name="ic_launcher_disc">#0F3F28</color>
+    <color name="ic_launcher_mic">#3FDC8A</color>
+</resources>

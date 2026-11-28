@@ -195,12 +195,10 @@ private val DarkScheme = darkColorScheme(
 object JemRecColors {
 
     /**
-     * The launcher icon's red (ic_launcher_foreground.xml), which Memo's
-     * record button is lit in. NOT taken from the scheme: the icon is a fixed
-     * thing that sits on a home screen next to other icons, and it does not
-     * change with the theme - so what is meant to match it must not either.
-     * A copy of the drawable's colour, named so it can be found when that
-     * one changes.
+     * The record red, which Memo's record button is lit in. Once the launcher
+     * icon's colour, now its own thing: the icon is black and green and does
+     * not use it. Kept as a fixed value, NOT taken from the scheme, because a
+     * record light has to read as red whatever the theme.
      */
     val iconRecord: Color = Color(0xFFE8564B)
 

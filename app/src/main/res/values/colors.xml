@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#0B1B2E</color>
+    <!-- Light mode: white tile, green disc, white mic. -->
+    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="ic_launcher_disc">#22B96D</color>
+    <color name="ic_launcher_mic">#FFFFFF</color>
 </resources>
