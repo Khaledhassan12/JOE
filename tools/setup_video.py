@@ -160,7 +160,7 @@ CARDS = {
               "Filmed on an Honor Magic 8 Pro, MagicOS 11, Android 17, JemRec 0.19.1"),
     "end": ("Ready to record",
             ["Test it: call someone and talk for twenty seconds.",
-             "The manual: jemcik.github.io/JemRec"],
+             "The manual: github.com/Khaledhassan12/JOE"],
             ""),
 }
 

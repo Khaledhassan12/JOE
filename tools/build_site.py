@@ -19,11 +19,8 @@ import textwrap
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
-REPO = "https://github.com/jemcik/JemRec"
+REPO = "https://github.com/Khaledhassan12/JOE"
 FDROID = "https://f-droid.org/packages/com.khaledhassan.joseph/"
-# The one way to support the project: a Ukrainian service, because the ones
-# better known abroad (PayPal, Buy Me a Coffee) do not pay out to Ukraine.
-DONATE = "https://donatello.to/jemcik"
 TAGLINE = "A call recorder for unrooted Android — phone and messenger calls."
 # The setup video, made by tools/setup_video.py from a take on the Honor and
 # published on the user's channel (2026-10-24). docs/video/setup.jpg is that
@@ -3050,7 +3047,6 @@ def page(title: str, description: str, body: str, here: str, main_class: str = "
     <a class="brand" href="index.html"><img src="icon.png" alt="" width="34" height="34">JemRec</a>
     <div class="bar-end">
       <nav>{nav("index.html", "Home", roomy=True)}{nav("how-it-works.html", "How it works", roomy=True)}{nav("setup.html", "Setup")}{nav("privacy-policy.html", "Privacy", roomy=True)}<a class="roomy" href="{REPO}">GitHub</a></nav>
-      <a class="support-btn" href="{DONATE}" aria-label="Support JemRec on Donatello"><span aria-hidden="true">&#9829;</span><span class="support-name">Support</span></a>
       {LOOK_BUTTON}{THEME_BUTTON}
     </div>
   </div>
@@ -3066,7 +3062,6 @@ def page(title: str, description: str, body: str, here: str, main_class: str = "
       <a href="privacy-policy.html">Privacy policy</a>
       <a href="{REPO}/releases">Releases</a>
       <a href="{REPO}">Source on GitHub</a>
-      <a href="{DONATE}">Support JemRec</a>
     </nav>
     <p>JemRec is free software under the Apache&nbsp;2.0 licence.</p>
     <p class="credit">The F-Droid logo is by William Theaker, Robert Martinez and
@@ -3626,7 +3621,7 @@ FAQ = [
      "where it is a data mode, such as <em>File transfer</em>, each switch "
      "stops the debugging service the recorder runs under, and the recorder "
      "with it &mdash; on some phones until you open JemRec, or for 15 minutes "
-     "or more, until its next check (<a href=\"https://github.com/jemcik/JemRec/issues/131\">issue "
+     "or more, until its next check (<a href=\"https://github.com/Khaledhassan12/JOE/issues/131\">issue "
      "#131</a>). Since 1.7 the home screen says so, with <strong>Set to No data "
      "transfer</strong>: one tap, and a lock no longer stops it. A phone "
      "plugged into a computer then only charges until you choose <em>File "
@@ -3642,7 +3637,7 @@ FAQ = [
      "reproducible from its source, which this one is. It never will be on "
      "Play."),
     ("How do I get a new version before F-Droid has it?",
-     "From <a href=\"https://github.com/jemcik/JemRec/releases\">Releases</a> "
+     "From <a href=\"https://github.com/Khaledhassan12/JOE/releases\">Releases</a> "
      "on GitHub. F-Droid builds each release on its own machines and checks it "
      "against the APK there before publishing it, which takes some days: 0.30 "
      "reached F-Droid four days after its release. What it publishes is that "
@@ -3713,7 +3708,7 @@ FAQ = [
      "for too; the second closes it. Turning JemRec back on puts back what it "
      "switched off. Our own banks open with debugging on, so we could not test "
      "one that refuses &mdash; if yours needed the second choice, or neither "
-     "worked, say so in <a href=\"https://github.com/jemcik/JemRec/issues/37\">"
+     "worked, say so in <a href=\"https://github.com/Khaledhassan12/JOE/issues/37\">"
      "issue #37</a>."),
     ("Why does JemRec ask me to pair again?",
      "Android forgets a debugging pairing 7 days after it is made, however "
@@ -3984,9 +3979,6 @@ INDEX_BODY = f"""
      the Self-test tells you in a second whether your phone hands over both
      sides.</p>
   {STORES}
-  <p class="support" id="support"><span aria-hidden="true">&#9829;</span> JemRec is
-     free: no ads, no account, nothing collected. If it has been useful to you,
-     <a href="{DONATE}">support its development on Donatello</a>.</p>
 </section>
 """
 

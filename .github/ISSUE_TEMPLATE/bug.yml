@@ -12,7 +12,7 @@ body:
       value: |
         Please don't attach recordings of real calls, or put anyone's name or number here.
 
-        A question goes to [Q&A](https://github.com/jemcik/JemRec/discussions/categories/q-a), an idea to [Ideas](https://github.com/jemcik/JemRec/discussions/categories/ideas).
+        A question or an idea can go in a new issue too: say so in the title.
   - type: textarea
     id: what
     attributes:
@@ -24,11 +24,11 @@ body:
     id: report
     attributes:
       label: Copy a report
-      description: Settings → Diagnostics → Copy a report, tapped before your next call, pasted here. It names your phone and JemRec's settings, and no numbers or people. For the answering machine, use the Copy a report on its own screen.
+      description: Settings → Diagnostics → Copy a report, tapped before your next call, pasted here. It names your phone and Joseph's settings, and no numbers or people. For the answering machine, use the Copy a report on its own screen.
       render: text
   - type: input
     id: phone
     attributes:
-      label: Phone, Android version and JemRec version
-      description: Not needed with the Diagnostics report, which says all three; the answering machine's report says only the JemRec version. JemRec's page in Android's Settings → Apps shows its version.
-      placeholder: Galaxy S23, Android 16, JemRec 0.25.3
+      label: Phone, Android version and Joseph version
+      description: Not needed with the Diagnostics report, which says all three; the answering machine's report says only the Joseph version. Joseph's page in Android's Settings → Apps shows its version.
+      placeholder: Galaxy S23, Android 16, Joseph 0.25.3
