@@ -55,7 +55,7 @@ internal object MediaStoreRecordings {
         MediaStore.Audio.Media.DATE_EXPIRES,
     )
 
-    /** Somewhere to write [name] in Recordings/JemRec. */
+    /** Somewhere to write [name] in Recordings/Joseph. */
     fun open(context: Context, name: String): RecordingStore.Target? = runCatching {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
@@ -108,7 +108,7 @@ internal object MediaStoreRecordings {
         rows(context, onlyTrashed, trashed = true)
     }.onFailure { Log.w(TAG, "trash: MediaStore query failed", it) }.getOrNull()
 
-    /** The one selection: Recordings/JemRec, however the path is written. */
+    /** The one selection: Recordings/Joseph, however the path is written. */
     private fun inRecordingsFolder() = Bundle().apply {
         putString(ContentResolver.QUERY_ARG_SQL_SELECTION, "${MediaStore.Audio.Media.RELATIVE_PATH} LIKE ?")
         putStringArray(
