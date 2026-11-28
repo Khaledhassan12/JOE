@@ -89,7 +89,7 @@ internal class FakeMediaStore : ContentProvider() {
         val sizeBytes: Long = 1000,
         val modifiedSeconds: Long = 0,
         val durationMillis: Long = 0,
-        val relativePath: String = "Recordings/JemRec/",
+        val relativePath: String = "Recordings/JOE/",
         var trashed: Boolean = false,
         val expiresSeconds: Long = 0,
         var pending: Boolean = false,
@@ -182,9 +182,10 @@ internal class FakeMediaStore : ContentProvider() {
         queries += Query(selection, args, match)
         listing?.let { throw it }
         // SQL's LIKE, for the one selection asked: % is anything.
-        val like = args.firstOrNull()
-            ?.takeIf { selection == "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" }
-            ?.let { pattern -> Regex(pattern.split('%').joinToString(".*") { Regex.escape(it) }) }
+        val one_like = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?"
+        val either = "(${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?)"
+        val likes = args.takeIf { selection == one_like || selection == either }
+            ?.map { pattern -> Regex(pattern.split('%').joinToString(".*") { Regex.escape(it) }) }
         val columns = projection ?: arrayOf(MediaStore.MediaColumns._ID)
         val cursor = MatrixCursor(columns)
         // One row, by its own uri: as Android answers it, whatever else matches.
@@ -195,7 +196,7 @@ internal class FakeMediaStore : ContentProvider() {
                 MediaStore.MATCH_INCLUDE -> true
                 else -> !row.trashed
             }
-            (one == null || one == row.id) && trashedOk && !row.pending && (like == null || like.matches(row.relativePath))
+            (one == null || one == row.id) && trashedOk && !row.pending && (likes == null || likes.any { it.matches(row.relativePath) })
         }.forEach { row ->
             cursor.addRow(
                 columns.map { column ->
