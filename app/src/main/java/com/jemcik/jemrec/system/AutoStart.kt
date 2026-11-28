@@ -181,14 +181,14 @@ internal object AutoStart {
 
     internal fun instructionFor(pkg: String?, activity: String?): String = when {
         activity?.endsWith(".ProtectActivity") == true ->
-            "Find JemRec and switch it on, so it is protected."
+            "Find JOE and switch it on, so it is protected."
         pkg == "com.hihonor.systemmanager" || pkg == "com.huawei.systemmanager" ->
-            "Find JemRec, switch it to Manage manually, and leave its switches on."
+            "Find JOE, switch it to Manage manually, and leave its switches on."
         pkg == "com.miui.securitycenter" || pkg == "com.coloros.safecenter" || pkg == "com.oppo.safe" ||
             pkg == "com.vivo.permissionmanager" || pkg == "com.letv.android.letvsafe" ->
-            "Find JemRec and turn its switch on."
+            "Find JOE and turn its switch on."
         pkg == "com.samsung.android.lool" ->
-            "Open Background usage limits, then Never sleeping apps, and add JemRec."
-        else -> "Find JemRec and allow it to start and run in the background."
+            "Open Background usage limits, then Never sleeping apps, and add JOE."
+        else -> "Find JOE and allow it to start and run in the background."
     }
 }
