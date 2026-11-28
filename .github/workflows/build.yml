@@ -17,6 +17,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      apk_only:
+        description: Build and upload only the debug APK, to try a change at once (no tests, lint or release checks)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -71,14 +76,17 @@ jobs:
       # Robolectric runs offline: its Android jars are Gradle dependencies,
       # pinned, and kept by setup-gradle with the rest (app/build.gradle.kts).
       - name: Tests
+        if: ${{ !inputs.apk_only }}
         run: ./gradlew test
 
       # Error Prone over all of the daemon's Java, an analysis only: the jar in
       # the APK is still built by shellserver/build.sh (shellserver/tests).
       - name: Error Prone on the daemon
+        if: ${{ !inputs.apk_only }}
         run: ./gradlew :daemon-tests:errorProne
 
       - name: Lint
+        if: ${{ !inputs.apk_only }}
         run: ./gradlew lint
 
       # The site and the manual are made from tools/build_site.py, which reads
@@ -86,6 +94,7 @@ jobs:
       # committed - an edit to either side alone fails, as a screen's picture
       # does (review, 2026-11-18). Standard library only, no dates written.
       - name: The site as its source makes it
+        if: ${{ !inputs.apk_only }}
         run: |
           python3 tools/build_site.py
           # New files too, which a diff of tracked ones leaves out.
@@ -98,6 +107,7 @@ jobs:
       # with the release's rules (app/build.gradle.kts). Built here so a
       # change that breaks only it shows on the push, not on release day.
       - name: Build the shrunk APK
+        if: ${{ !inputs.apk_only }}
         run: ./gradlew assembleShrunk
 
       # The reproducibility check, on every push. With no keystore in the
@@ -114,6 +124,7 @@ jobs:
       # was built from, so a PR run's digest matches no local build by design.
       # The daemon jar's digest has no such stamp and compares anywhere.
       - name: Build the release APK unsigned and print its digest
+        if: ${{ !inputs.apk_only }}
         run: |
           ./gradlew assembleRelease
           APK=app/build/outputs/apk/release/app-release-unsigned.apk
@@ -131,6 +142,7 @@ jobs:
       # mode, with a warning dialog on any phone that uses 16 KB pages. That
       # is how Conscrypt 2.5.3 did it. See the script for what it checks.
       - name: Check the native libraries suit 16 KB pages
+        if: ${{ !inputs.apk_only }}
         run: python3 tools/check_16k_pages.py app/build/outputs/apk/release/app-release-unsigned.apk
 
       # A keep rule can keep a class and let R8 remove the constructor that
@@ -139,6 +151,7 @@ jobs:
       # release from 0.5 to 0.25.2 (issue #69). See the script for what it
       # checks.
       - name: Check R8 left every class made by name its constructor
+        if: ${{ !inputs.apk_only }}
         run: python3 tools/check_r8_constructors.py app/build/outputs/apk/release/app-release-unsigned.apk
 
       - name: Upload APK
