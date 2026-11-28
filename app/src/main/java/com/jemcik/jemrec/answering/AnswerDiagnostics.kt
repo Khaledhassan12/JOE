@@ -369,7 +369,7 @@ object AnswerDiagnostics {
         mixer: Set<String> = emptySet(),
     ): String =
         buildString {
-            appendLine("JOE $appVersion - answering machine report")
+            appendLine("JemRec $appVersion - answering machine report")
             appendLine("Checks: ${stageOneLine ?: "not run"}")
             appendLine("Route: $route")
             if (results.isEmpty()) {
