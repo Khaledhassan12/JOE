@@ -375,7 +375,7 @@ object AnswerDiagnostics {
                 appendLine(Strings.get(R.string.answerdiagnostics_test_calls_none_yet))
             } else {
                 results.entries.sortedBy { it.key }.forEach { (type, v) ->
-                    appendLine(Strings.get(R.string.answerdiagnostics_test_call_on, type, v, if) (type in mixer) Strings.get(R.string.answerdiagnostics_through_the_mixer) else "")
+                    appendLine(Strings.get(R.string.answerdiagnostics_test_call_on, type, v, if (type in mixer) Strings.get(R.string.answerdiagnostics_through_the_mixer) else ""))
                 }
             }
         }.trimEnd()

@@ -573,11 +573,11 @@ internal fun testedSummary(a: AnswerUi): String {
  *  AnswerSummaryTest. */
 internal fun answerSummary(a: AnswerUi): String = when {
     a.paused != null -> Strings.get(R.string.answeringmachine_paused_after_an_emergency_call_2)
-    a.enabled -> Strings.get(R.string.answeringmachine_after_seconds, a.delay, when) {
+    a.enabled -> Strings.get(R.string.answeringmachine_after_seconds, a.delay, when {
         a.cleared != null -> Strings.get(R.string.answeringmachine_test_again_after_the_update)
         a.results.isEmpty() -> Strings.get(R.string.answeringmachine_not_tested_on_this_phone_2)
         else -> ""
-    }
+    })
     a.stageOne?.possible == false -> Strings.get(R.string.answeringmachine_not_available_on_this_phone)
     // Why it is off, where the user looks: Android's settings guide, a
     // dependent setting with "a brief explanation of why" it is unavailable.

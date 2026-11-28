@@ -333,7 +333,7 @@ internal object AfterCall {
             // The early end first: what went wrong, and the one to act on -
             // a short remnant's silence is no sign of a muted phone.
             early(call) -> {
-                val text = Strings.get(R.string.aftercall_recorded_it_stopped_about_s, who, length, inParts, StoppedEarly.seconds(call.missedMs!!), if) (silent(call)) Strings.get(R.string.aftercall_no_sound_came_through_in) else ""
+                val text = Strings.get(R.string.aftercall_recorded_it_stopped_about_s, who, length, inParts, StoppedEarly.seconds(call.missedMs!!), if (silent(call)) Strings.get(R.string.aftercall_no_sound_came_through_in) else "")
                 builder.setContentTitle(Strings.get(R.string.stoppedearly_recording_stopped_early))
                     .setContentText(text)
                     .setStyle(Notification.BigTextStyle().bigText(text))

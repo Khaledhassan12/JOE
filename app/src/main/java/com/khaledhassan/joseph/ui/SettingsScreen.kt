@@ -1081,9 +1081,10 @@ fun WhoseCallsScreen(
         }
 
         SettingsFooter(
-            Strings.get(R.string.settings_who_a_call_was_with, if) (state.automatic) "" else {
-                    Strings.get(R.string.settings_in_ask_first_mode_a)
-                },
+            Strings.get(
+                R.string.settings_who_a_call_was_with,
+                if (state.automatic) "" else Strings.get(R.string.settings_in_ask_first_mode_a),
+            ),
         )
     }
 }

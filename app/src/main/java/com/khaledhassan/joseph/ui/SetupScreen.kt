@@ -679,7 +679,7 @@ private fun FinishingCard(state: UiState, vm: MainViewModel) {
  * there.
  */
 private fun developerOptionsStep(skin: DeviceSkin, mayBeOff: Boolean = false): String =
-    Strings.get(R.string.setup_tap_open_settings_below_and, skin.developerOptionsHint, if) (mayBeOff) Strings.get(R.string.setup_not_there_turn_them_on) else ""
+    Strings.get(R.string.setup_tap_open_settings_below_and, skin.developerOptionsHint, if (mayBeOff) Strings.get(R.string.setup_not_there_turn_them_on) else "")
 
 /**
  * The two debugging switches as ONE step. Both must be on - Wireless debugging
