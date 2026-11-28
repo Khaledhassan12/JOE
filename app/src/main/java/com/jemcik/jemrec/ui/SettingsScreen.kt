@@ -281,7 +281,7 @@ fun SettingsScreen(
                             !state.callButton -> "Asks with a button on the call screen instead of a pop-up"
                             state.automatic -> "Only while Record every call is off"
                             refused ->
-                                "Not shown: Display over other apps is off for JemRec in Android's settings. " +
+                                "Not shown: Display over other apps is off for JOE in Android's settings. " +
                                     "Switch this off and on to allow it"
                             else -> "Stays on the call screen until you answer it or the call ends"
                         },
@@ -491,7 +491,7 @@ fun SettingsScreen(
                         state.tileAdded -> "In your Quick Settings panel"
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
                             "Turn recording on and off from the panel. Tap to add it."
-                        else -> "Edit the Quick Settings panel and drag JemRec into place"
+                        else -> "Edit the Quick Settings panel and drag JOE into place"
                     },
                     icon = SettingsIcons.Tile,
                     onClick = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -508,7 +508,7 @@ fun SettingsScreen(
         SettingsGroup("Debugging") {
             row {
                 SettingsRow(
-                    title = "When JemRec is off",
+                    title = "When JOE is off",
                     summary = offModeTitle(state.offMode),
                     icon = SettingsIcons.Power,
                     onClick = { vm.showScreen(Screen.WHEN_OFF) },
@@ -556,7 +556,7 @@ fun SettingsScreen(
             // switch shows Android's setting as read, whoever set it.
             row {
                 SwitchRow(
-                    title = "Keep JemRec paired",
+                    title = "Keep JOE paired",
                     summary = keepPairedSummary(state),
                     summaryColor = if (state.keepPairedRefused) {
                         MaterialTheme.colorScheme.error
@@ -579,7 +579,7 @@ fun SettingsScreen(
                 row {
                     SettingsRow(
                         title = "Survive a restart",
-                        summary = "Allow JemRec in $autoStart, so it can " +
+                        summary = "Allow JOE in $autoStart, so it can " +
                             "start again by itself after a reboot, and this " +
                             "phone does not stop it in the background",
                         icon = Icons.Filled.Refresh,
@@ -606,7 +606,7 @@ fun SettingsScreen(
             row {
                 SettingsRow(
                     title = "Start fresh",
-                    summary = "Set JemRec up again from the first step. Your " +
+                    summary = "Set JOE up again from the first step. Your " +
                         "recordings are kept.",
                     titleColor = MaterialTheme.colorScheme.error,
                     iconTint = MaterialTheme.colorScheme.error,
@@ -623,7 +623,7 @@ fun SettingsScreen(
         SettingsGroup("About") {
             row {
                 SettingsRow(
-                    title = "JemRec version",
+                    title = "JOE version",
                     summary = state.appVersion,
                     icon = Icons.Filled.Info,
                 )
@@ -670,7 +670,7 @@ private fun playThroughDetail(playThrough: PlayThrough): String = when (playThro
  * Wireless debugging, and the recorder grants it now without either.
  */
 internal fun grantProblem(problem: Setup.GrantProblem): String = when (problem) {
-    Setup.GrantProblem.NO_ANSWER -> "Could not turn this on: the recorder did not answer. Try again once JemRec is ready to record."
+    Setup.GrantProblem.NO_ANSWER -> "Could not turn this on: the recorder did not answer. Try again once JOE is ready to record."
     Setup.GrantProblem.REFUSED -> "Could not turn this on: Android refused it."
 }
 
@@ -691,8 +691,8 @@ internal fun keepPairedSummary(state: UiState): String = when {
     // its own check runs as the setting changes (AdbDebuggingManager).
     state.pairingKept -> "No pairing is forgotten - nor a computer you allowed for USB debugging. " +
         "Turned off, one older than Android's limit goes at once"
-    else -> "Android forgets JemRec's pairing ${pairingDays(state.pairingDays)} after it is made. " +
-        "Then JemRec has to pair again"
+    else -> "Android forgets JOE's pairing ${pairingDays(state.pairingDays)} after it is made. " +
+        "Then JOE has to pair again"
 }
 
 /** Settings' names for [RecordingQuality]: plain words, the rate in the detail. */
@@ -709,7 +709,7 @@ private fun qualityDetail(quality: RecordingQuality): String {
     val size = "${quality.bitRate / 1000} kbps, about ${quality.mbPerHour} MB an hour"
     return when (quality) {
         RecordingQuality.SMALLEST -> "$size. The two sides of a call may blend into one."
-        RecordingQuality.HIGHEST -> "$size, as every recording was before JemRec 1.2."
+        RecordingQuality.HIGHEST -> "$size, as every recording was before JOE 1.2."
         else -> "$size."
     }
 }
@@ -832,21 +832,21 @@ internal fun startWithoutWifiSummary(state: UiState): String = when {
             "This phone would not close debugging port 5555. It stays open until the phone restarts"
         }
     !state.startWithoutWifi && state.portSet && state.portOurs && state.debuggingOff ->
-        "Debugging port 5555 is closed while debugging is off. It opens with debugging, then closes once JemRec is on a Wi-Fi that allows Wireless debugging"
+        "Debugging port 5555 is closed while debugging is off. It opens with debugging, then closes once JOE is on a Wi-Fi that allows Wireless debugging"
     !state.startWithoutWifi && state.portSet && state.portOurs ->
-        "Debugging port 5555 is still open. It closes the next time JemRec is on a Wi-Fi that allows Wireless debugging, or the phone restarts"
+        "Debugging port 5555 is still open. It closes the next time JOE is on a Wi-Fi that allows Wireless debugging, or the phone restarts"
     !state.startWithoutWifi && state.portSet && state.debuggingOff ->
-        "Debugging port 5555 is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so JemRec turns back on with or without Wi-Fi"
+        "Debugging port 5555 is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so JOE turns back on with or without Wi-Fi"
     !state.startWithoutWifi && state.portSet ->
-        "Debugging port 5555 is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and JemRec starts over it with no Wi-Fi"
+        "Debugging port 5555 is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and JOE starts over it with no Wi-Fi"
     !state.startWithoutWifi ->
-        "Turn JemRec back on with no Wi-Fi. Opens debugging port 5555 to any network the phone joins"
+        "Turn JOE back on with no Wi-Fi. Opens debugging port 5555 to any network the phone joins"
     state.portSet && state.debuggingOff ->
-        "Debugging port 5555 is closed while debugging is off. Turning JemRec on opens it again, with or without Wi-Fi"
+        "Debugging port 5555 is closed while debugging is off. Turning JOE on opens it again, with or without Wi-Fi"
     state.portSet ->
-        "Debugging port 5555 is open to any network the phone joins. After a restart, JemRec needs Wi-Fi once"
-    state.portFailed -> "This phone would not open port 5555. JemRec asks again after a restart"
-    else -> "Opens debugging port 5555 the next time JemRec starts on Wi-Fi"
+        "Debugging port 5555 is open to any network the phone joins. After a restart, JOE needs Wi-Fi once"
+    state.portFailed -> "This phone would not open port 5555. JOE asks again after a restart"
+    else -> "Opens debugging port 5555 the next time JOE starts on Wi-Fi"
 }
 
 /** The summaries said as an error: switched on and the port not opened, or
@@ -885,7 +885,7 @@ private fun FolderDialog(state: UiState, change: () -> Unit, useDefault: () -> U
                             "The phone's standard Recordings folder. Any file manager " +
                                 "or music app can open these."
                         state.folderLost ->
-                            "A folder you chose - but JemRec can no longer reach it: " +
+                            "A folder you chose - but JOE can no longer reach it: " +
                                 "${com.jemcik.jemrec.recordings.FolderAccess.WHY_LOST}. Until you choose it again, " +
                                 "new recordings go to the standard Recordings folder, and the " +
                                 "ones in it do not show."
@@ -1023,7 +1023,7 @@ fun WhoseCallsScreen(
         if (!state.canReadCallLog || !state.canReadContacts) {
             Text(
                 "Every call is kept. To leave some out - keep only your contacts' " +
-                    "calls, say, or everyone's but a few people's - JemRec needs to read " +
+                    "calls, say, or everyone's but a few people's - JOE needs to read " +
                     "your call log and contacts, to tell who a call was with.",
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1188,10 +1188,10 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
                 "Android honours that. Their recordings are in Recordings, marked with " +
                 "the app's icon; Whose calls to keep does not apply to them - the switch for " +
                 "each app is the rule.",
-            "These are not phone calls, so JemRec does not look them up in the call " +
+            "These are not phone calls, so JOE does not look them up in the call " +
                 "log; only the app's own call notification says who it was. Reading it " +
                 "takes notification access, which Android grants to all notifications - " +
-                "JemRec keeps just the caller's name, from these apps' call notifications.",
+                "JOE keeps just the caller's name, from these apps' call notifications.",
         )
     }
 }
@@ -1332,7 +1332,7 @@ private fun addTile(context: Context, answered: (Int) -> Unit) {
     runCatching {
         context.getSystemService(StatusBarManager::class.java).requestAddTileService(
             ComponentName(context, RecorderTile::class.java),
-            "JemRec",
+            "JOE",
             Icon.createWithResource(context, R.drawable.ic_tile),
             context.mainExecutor,
         ) { result ->
@@ -1351,9 +1351,9 @@ private fun addTile(context: Context, answered: (Int) -> Unit) {
  */
 internal fun startFreshWords(handsBack: Boolean): String {
     val permissions = if (handsBack) {
-        "JemRec will hand back the permissions you allowed, turn Wireless debugging off, "
+        "JOE will hand back the permissions you allowed, turn Wireless debugging off, "
     } else {
-        "JemRec will turn Wireless debugging off, "
+        "JOE will turn Wireless debugging off, "
     }
     val stays = if (handsBack) {
         ""
@@ -1364,7 +1364,7 @@ internal fun startFreshWords(handsBack: Boolean): String {
     return permissions + "forget its pairing and stop the recorder. Setup starts again " +
         "from the first step.\n\n" + stays +
         "What setup granted over debugging - changing settings, and notification access - " +
-        "stays until you uninstall JemRec, which does not use it until you set it up again.\n\n" +
+        "stays until you uninstall JOE, which does not use it until you set it up again.\n\n" +
         "The app will close. Open it again to set it up.\n\n" +
         "Your recordings are NOT deleted."
 }
