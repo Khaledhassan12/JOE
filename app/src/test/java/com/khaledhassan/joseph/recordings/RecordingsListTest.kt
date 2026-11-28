@@ -188,6 +188,15 @@ class RecordingsListTest {
         assertEquals("1:05", byName.getValue(fine.name).durationLabel)
     }
 
+    @Test fun recordingsStillInTheOldJemRecFolderAreListedToo() {
+        FakeMediaStore.install()
+        FakeMediaStore.rows += FakeMediaStore.Row(id = 1, name = "20261020_101010_in.ogg", durationMillis = 3_000, sizeBytes = 2048)
+        FakeMediaStore.rows += FakeMediaStore.Row(id = 2, name = "20260101_101010_out.ogg", relativePath = "Recordings/JemRec/", durationMillis = 5_000, sizeBytes = 4096)
+        FakeMediaStore.rows += FakeMediaStore.Row(id = 3, name = "20261021_101010_in.ogg", relativePath = "Recordings/Other/", sizeBytes = 1024)
+
+        assertEquals(setOf("20261020_101010_in.ogg", "20260101_101010_out.ogg"), listed().map { it.name }.toSet())
+    }
+
     @Test fun mediaStoreIsAskedForRecordingsJemRecAndSaysTheLengthItself() {
         FakeMediaStore.install()
         FakeMediaStore.rows += FakeMediaStore.Row(id = 1, name = "20261020_101010_in.ogg", durationMillis = 3_000, sizeBytes = 2048)
@@ -199,8 +208,8 @@ class RecordingsListTest {
         val byName = listed().associateBy { it.name }
         assertEquals(setOf("20261020_101010_in.ogg", "voice-note.ogg"), byName.keys)
         val query = FakeMediaStore.queries.single()
-        assertEquals("${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", query.selection)
-        assertEquals(listOf("%Recordings/Joseph%"), query.args)
+        assertEquals("${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", query.selection)
+        assertEquals(listOf("%Recordings/Joseph%", "%Recordings/JemRec%"), query.args)
         assertEquals(MediaStore.MATCH_EXCLUDE, query.matchTrashed)
         assertEquals(3_000L, byName.getValue("20261020_101010_in.ogg").durationMillis)
         assertEquals("0:03", byName.getValue("20261020_101010_in.ogg").durationLabel)
