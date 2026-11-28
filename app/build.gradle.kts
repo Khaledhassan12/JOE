@@ -142,6 +142,15 @@ android {
     // were fixed, or are allowed where they stand with the reason beside them
     // (lint.xml, tools:ignore, @SuppressLint). So any warning fails the
     // build, locally and in CI.
+    // The language is changed inside the app (Settings > Language), so the
+    // bundle must not split by language: Play would send only the phone's own
+    // language, and the other one would be missing when picked.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     lint {
         lintConfig = file("lint.xml")
         warningsAsErrors = true

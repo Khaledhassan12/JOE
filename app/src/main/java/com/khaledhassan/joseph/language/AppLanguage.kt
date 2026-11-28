@@ -1,6 +1,7 @@
 package com.khaledhassan.joseph.language
 
 import android.content.Context
+import androidx.core.content.edit
 import android.content.res.Configuration
 import java.util.Locale
 
@@ -36,9 +37,7 @@ object Language {
 
     fun set(context: Context, language: AppLanguage) {
         context.getSharedPreferences(PREFS_FILE, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY, language.name)
-            .apply()
+            .edit { putString(KEY, language.name) }
         Strings.init(context)
     }
 
