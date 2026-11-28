@@ -63,6 +63,10 @@ data class UpdateUi(
     val cancelled: Boolean = false,
     /** The download stopped on its own, or Android would not start it. */
     val downloadFailed: Boolean = false,
+    /** The downloaded APK is signed with another key than the running app, so
+     *  Android will not install it over this one: the sheet says to remove
+     *  the current version first. */
+    val signatureDiffers: Boolean = false,
 ) {
     /** Which of the six states of the download this is. */
     val phase: UpdatePhase
@@ -250,6 +254,9 @@ internal class UpdateController(
             download(release)
             return
         }
+        // Signed with another key: the installer would refuse, and the sheet
+        // already says what to do. Nothing is opened.
+        if (current.signatureDiffers) return
         // The installer opening takes a moment: a tap in the meantime would
         // open it twice.
         val now = System.currentTimeMillis()
@@ -315,10 +322,22 @@ internal class UpdateController(
                         ),
                     )
                 }
+                if (progress?.finished == true) checkSignature(release)
                 if (wasMinimized) noticeFor(release, progress, gone)
                 if (progress == null || !progress.running) break
                 delay(PROGRESS_MS)
             }
+        }
+    }
+
+    /** Reads the finished APK's signing certificate once and puts the answer
+     *  in the state. Unknown counts as the same. */
+    private fun checkSignature(release: Release) {
+        if (state.value.update.signatureDiffers) return
+        val file = UpdateDownload.apk(app, release) ?: return
+        scope.launch {
+            val differs = withContext(Dispatchers.IO) { UpdateSignature.differs(app, file) } == true
+            if (differs) state.update { it.copy(update = it.update.copy(signatureDiffers = true)) }
         }
     }
 

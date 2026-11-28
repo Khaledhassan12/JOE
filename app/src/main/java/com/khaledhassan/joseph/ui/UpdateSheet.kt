@@ -173,6 +173,15 @@ internal fun UpdateSheet(state: UiState, vm: MainViewModel) {
                 )
             }
 
+            if (release != null && update.signatureDiffers) {
+                Text(
+                    stringResource(R.string.update_signature_differs),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 20.dp),
+                )
+            }
+
             Button(
                 onClick = {
                     haptics.tap()

@@ -1118,6 +1118,7 @@
     <string name="update_downloading">بيحمّل %1$s%%</string>
     <string name="update_failed_text">التحميل وقف. اضغط عشان تجرّب تاني</string>
     <string name="update_install">ثبّت Joseph</string>
+    <string name="update_signature_differs">النسخة دي متوقّعة بمفتاح مختلف عن اللي على موبايلك، فأندرويد مش هيثبّتها فوق الحالية. شيل جوزيف الحالي الأول (الإعدادات، التطبيقات، جوزيف، إلغاء التثبيت)، وبعدين ثبّت النسخة الجديدة. التسجيلات هتفضل في فولدر التسجيلات، لكن الإعدادات والربط هيبدأوا من الأول.</string>
     <string name="update_install_failed">المثبّت مفتحش. جرّب تاني.</string>
     <string name="update_locked_note">سيب الشاشة دي مفتوحة لحد ما يخلص، أو اضغط تصغير.</string>
     <string name="update_minimize">تصغير</string>
