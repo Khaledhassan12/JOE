@@ -276,6 +276,9 @@
     <string name="calllogrows_unknown_number">رقم مجهول</string>
 
     <!-- callmonitorservice -->
+    <string name="readyservice_channel">Joseph شغّال</string>
+    <string name="readyservice_title">Joseph شغّال</string>
+    <string name="readyservice_text">شغّال في الخلفية وجاهز لمكالماتك.</string>
     <string name="callmonitorservice_call_recording">تسجيل المكالمة</string>
     <string name="callmonitorservice_hang_up">إنهاء</string>
     <string name="callmonitorservice_talk_to_them">اتكلم معاه</string>

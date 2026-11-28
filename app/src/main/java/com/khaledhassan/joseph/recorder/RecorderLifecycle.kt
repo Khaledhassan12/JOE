@@ -324,6 +324,7 @@ object RecorderLifecycle {
             Keeper.KICK -> RecorderKeepAlive.kickNow(context)
             Keeper.WIFI_RUN -> RecorderKeepAlive.kickForWifi(context)
             Keeper.WIFI_WATCH -> NetworkRevive.arm(context)
+            Keeper.READY_SERVICE -> com.khaledhassan.joseph.capture.ReadyService.start(context)
         }
     }
 

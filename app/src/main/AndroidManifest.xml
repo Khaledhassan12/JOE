@@ -449,6 +449,24 @@
         </service>
 
         <!--
+          Joseph's standing notification, and the foreground service that
+          keeps the app warm between calls (capture/ReadyService). Not
+          exported: only this app starts it.
+        -->
+        <service
+            android:name=".capture.ReadyService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Shows a permanent, quiet notification that the
+                    call recorder app is running, and keeps its process from
+                    being ended between calls so it can bring back the
+                    shell-privileged capture process it relies on. It does no
+                    work of its own and uses no audio, location or wake lock." />
+        </service>
+
+        <!--
           Exported so the shell-side daemon can wake it with
           `am start-foreground-service` when a call begins. That is the route
           that lets the app be dormant between calls instead of holding a

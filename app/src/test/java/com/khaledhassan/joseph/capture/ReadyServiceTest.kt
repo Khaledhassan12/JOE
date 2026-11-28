@@ -1,0 +1,76 @@
+package com.khaledhassan.joseph.capture
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.Context
+import com.khaledhassan.joseph.recorder.RecorderSwitch
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
+
+/** Joseph's standing notification (ReadyService): when it is wanted, what it
+ *  says, and that it goes with the switch. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
+class ReadyServiceTest {
+
+    private val context: Context get() = RuntimeEnvironment.getApplication()
+
+    @Test fun wantedOnlyWhenSetUpAndSwitchedOn() {
+        assertFalse(ReadyService.wanted(context))
+        TestPhone.setUp(context)
+        assertTrue(ReadyService.wanted(context))
+        RecorderSwitch.set(context, false)
+        assertFalse(ReadyService.wanted(context))
+    }
+
+    @Test fun startsTheServiceWhereWanted() {
+        TestPhone.setUp(context)
+        ReadyService.start(context)
+        val started = shadowOf(RuntimeEnvironment.getApplication()).nextStartedService
+        assertNotNull(started)
+        assertEquals(ReadyService::class.java.name, started.component?.className)
+    }
+
+    @Test fun startsNothingBeforeSetupOrWhenOff() {
+        ReadyService.start(context)
+        assertNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedService)
+        TestPhone.setUp(context)
+        RecorderSwitch.set(context, false)
+        ReadyService.start(context)
+        assertNull(shadowOf(RuntimeEnvironment.getApplication()).nextStartedService)
+    }
+
+    @Test fun theNotificationIsQuietPermanentAndOnItsOwnChannel() {
+        TestPhone.setUp(context)
+        val service = Robolectric.buildService(ReadyService::class.java).create().get()
+        val notification = shadowOf(service).lastForegroundNotification
+        assertNotNull(notification)
+        assertTrue(notification.flags and Notification.FLAG_ONGOING_EVENT != 0)
+        assertEquals(ReadyService.CHANNEL_ID, notification.channelId)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val channel = manager.getNotificationChannel(ReadyService.CHANNEL_ID)
+        assertEquals(NotificationManager.IMPORTANCE_LOW, channel.importance)
+        assertFalse(channel.canShowBadge())
+        assertEquals("Joseph is running", notification.extras.getString(Notification.EXTRA_TITLE))
+    }
+
+    @Test fun anOffSwitchTakesItDown() {
+        TestPhone.setUp(context)
+        RecorderSwitch.set(context, false)
+        val controller = Robolectric.buildService(ReadyService::class.java).create()
+        controller.startCommand(0, 1)
+        assertTrue(shadowOf(controller.get()).isStoppedBySelf)
+    }
+}

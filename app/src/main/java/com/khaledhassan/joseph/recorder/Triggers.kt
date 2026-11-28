@@ -74,6 +74,10 @@ internal enum class Keeper {
 
     /** The system-held watch for Wi-Fi coming back (NetworkRevive). */
     WIFI_WATCH,
+
+    /** Joseph's standing notification and the foreground service behind it
+     *  (ReadyService): started where set up and switched on. */
+    READY_SERVICE,
 }
 
 /**
@@ -90,9 +94,10 @@ internal enum class Keeper {
  * nor does a revive itself.
  */
 internal fun armedBy(trigger: Trigger): List<Keeper> = when (trigger) {
-    Trigger.BOOT, Trigger.UPDATED, Trigger.SETUP_CHECK -> listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.KICK, Keeper.WIFI_WATCH)
-    Trigger.APP_OPEN -> listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.KICK)
-    Trigger.TURN_ON -> listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.WIFI_WATCH)
+    Trigger.BOOT, Trigger.UPDATED, Trigger.SETUP_CHECK ->
+        listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.KICK, Keeper.WIFI_WATCH, Keeper.READY_SERVICE)
+    Trigger.APP_OPEN -> listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.KICK, Keeper.READY_SERVICE)
+    Trigger.TURN_ON -> listOf(Keeper.USB_WATCH, Keeper.HEARTBEAT, Keeper.WIFI_WATCH, Keeper.READY_SERVICE)
     Trigger.KEEP_ALIVE -> listOf(Keeper.USB_WATCH)
     Trigger.WIFI_BACK -> listOf(Keeper.WIFI_RUN)
     Trigger.SELF_TEST -> listOf(Keeper.KICK)

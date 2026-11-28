@@ -2,6 +2,7 @@ package com.khaledhassan.joseph.recorder
 
 import com.khaledhassan.joseph.recorder.Keeper.HEARTBEAT
 import com.khaledhassan.joseph.recorder.Keeper.KICK
+import com.khaledhassan.joseph.recorder.Keeper.READY_SERVICE
 import com.khaledhassan.joseph.recorder.Keeper.USB_WATCH
 import com.khaledhassan.joseph.recorder.Keeper.WIFI_RUN
 import com.khaledhassan.joseph.recorder.Keeper.WIFI_WATCH
@@ -26,12 +27,12 @@ class TriggersTest {
         val table = Trigger.entries.associateWith(::armedBy)
         assertEquals(
             mapOf(
-                Trigger.BOOT to listOf(USB_WATCH, HEARTBEAT, KICK, WIFI_WATCH),
-                Trigger.UPDATED to listOf(USB_WATCH, HEARTBEAT, KICK, WIFI_WATCH),
+                Trigger.BOOT to listOf(USB_WATCH, HEARTBEAT, KICK, WIFI_WATCH, READY_SERVICE),
+                Trigger.UPDATED to listOf(USB_WATCH, HEARTBEAT, KICK, WIFI_WATCH, READY_SERVICE),
                 Trigger.WIFI_BACK to listOf(WIFI_RUN),
-                Trigger.APP_OPEN to listOf(USB_WATCH, HEARTBEAT, KICK),
-                Trigger.SETUP_CHECK to listOf(USB_WATCH, HEARTBEAT, KICK, WIFI_WATCH),
-                Trigger.TURN_ON to listOf(USB_WATCH, HEARTBEAT, WIFI_WATCH),
+                Trigger.APP_OPEN to listOf(USB_WATCH, HEARTBEAT, KICK, READY_SERVICE),
+                Trigger.SETUP_CHECK to listOf(USB_WATCH, HEARTBEAT, KICK, WIFI_WATCH, READY_SERVICE),
+                Trigger.TURN_ON to listOf(USB_WATCH, HEARTBEAT, WIFI_WATCH, READY_SERVICE),
                 Trigger.TURN_OFF to emptyList(),
                 Trigger.KEEP_ALIVE to listOf(USB_WATCH),
                 Trigger.USB_CHANGED to emptyList(),

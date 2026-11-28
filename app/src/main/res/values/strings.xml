@@ -277,6 +277,9 @@
     <string name="calllogrows_unknown_number">Unknown number</string>
 
     <!-- callmonitorservice -->
+    <string name="readyservice_channel">Joseph is running</string>
+    <string name="readyservice_title">Joseph is running</string>
+    <string name="readyservice_text">On in the background, ready for your calls.</string>
     <string name="callmonitorservice_call_recording">Call recording</string>
     <string name="callmonitorservice_hang_up">Hang up</string>
     <string name="callmonitorservice_talk_to_them">Talk to them</string>

@@ -169,6 +169,8 @@ object RecorderSwitch {
             // Not recording calls is the choice now, not a problem to tell.
             RecorderHealth.standingDown(context)
             CallMonitorService.stop(context)
+            // Joseph's standing notification goes with the switch.
+            com.khaledhassan.joseph.capture.ReadyService.stop(context)
             // Then whatever else the user chose to have off with it: Settings,
             // When JemRec is off. The default switches nothing.
             RecorderLifecycle.switchOff(context)
