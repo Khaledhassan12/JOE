@@ -2755,6 +2755,29 @@ _STEP = re.compile(r"Step (\d+) — (.*)")
 
 
 @functools.cache
+def _english_strings() -> dict:
+    """The app's English texts by resource name (res/values/strings.xml), as a
+    person reads them: the XML's escapes undone."""
+    xml = (ROOT / "app/src/main/res/values/strings.xml").read_text()
+    out = {}
+    for name, body in re.findall(r'<string name="(\w+)"[^>]*>(.*?)</string>', xml, re.S):
+        for a, b in (("&lt;", "<"), ("&gt;", ">"), ("&quot;", '"'), ("\\'", "'"), ('\\"', '"'),
+                     ("\\n", "\n"), ("\\u2026", "\u2026"), ("&amp;", "&")):
+            body = body.replace(a, b)
+        out[name] = body
+    return out
+
+
+def _with_english(code: str) -> str:
+    """Kotlin source with each `Strings.get(R.string.name)` written as the
+    English text it shows, so the readers below find the words where they
+    once stood as literals."""
+    texts = _english_strings()
+    return re.sub(r'Strings\.get\(R\.string\.(\w+)\)',
+                  lambda m: '"' + texts[m.group(1)].replace('"', '\\"') + '"', code)
+
+
+@functools.cache
 def header_words() -> dict:
     """Each look's home header, in the app's own words: the state
     (RecorderStatus) and the line under it (Instruction), read from the three
@@ -2769,7 +2792,7 @@ def header_words() -> dict:
     out = {}
     # The lines that are a tap: the Instruction entries that carry one
     # (HeaderFacts.kt), which Memo draws in its primary colour.
-    facts = (ui / "HeaderFacts.kt").read_text()
+    facts = _with_english((ui / "HeaderFacts.kt").read_text())
     enum = facts[facts.index("enum class Instruction"):]
     out["taps"] = set(re.findall(r'^\s*(\w+)\("[^"]+"[,)]', enum[:enum.index("}")], re.M))
     # The ones that mean Ask first cannot ask (Instruction.cannotAsk), which
@@ -2780,7 +2803,7 @@ def header_words() -> dict:
     for look, file in (("memo", "MemoHeader.kt"), ("deck", "DeckHeader.kt"),
                        ("multitrack", "MultitrackHeader.kt")):
         words: dict = {}
-        text = (ui / file).read_text()
+        text = _with_english((ui / file).read_text())
         for key, word in re.findall(r'(?:RecorderStatus|Instruction)\.(\w+) -> "([^"]+)"', text):
             words.setdefault(key, html.escape(word, quote=False))
         # A look that names Ask first unable to ask apart from a recorder down
