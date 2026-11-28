@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
+import androidx.core.graphics.createBitmap
 import com.khaledhassan.joseph.DeepLink
 import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.language.Strings
@@ -119,7 +120,7 @@ class ReadyService : Service() {
         private fun appIcon(context: Context): android.graphics.Bitmap? = runCatching {
             val drawable = context.getDrawable(R.mipmap.ic_launcher) ?: return null
             val size = (128 * context.resources.displayMetrics.density).toInt().coerceIn(96, 256)
-            val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+            val bitmap = createBitmap(size, size)
             val canvas = android.graphics.Canvas(bitmap)
             drawable.setBounds(0, 0, size, size)
             drawable.draw(canvas)
