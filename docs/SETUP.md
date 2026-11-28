@@ -12,10 +12,10 @@ right path for your phone as you go.
 
 ## Installing
 
-**Download the APK** from the project's **Releases** page and open it.
-Android asks whether to allow installing from whatever you opened it with — a
-browser, or a file manager — and that permission is granted per app, not once
-for the phone.
+**Download the APK** from the project's **Releases** page and open it. Android
+asks whether to allow installing from whatever you opened it with — a browser,
+or a file manager — and that permission is granted per app, not once for the
+phone.
 
 **Play Protect may object, and what it takes differs by phone.** It warns about
 apps it has not seen before, which is every app that is not on Google Play, so
@@ -964,8 +964,8 @@ everything still works, with the time as each recording's headline.
 
 - **Joseph version** — the version you have, the one a copied report gives.
 - **Newest version** — opens the newest release on GitHub in your browser; its
-  page has the APK, which installs over this one. Joseph makes
-  no request itself.
+  page has the APK, which installs over this one. Joseph makes no request
+  itself.
 
 ## If something goes wrong
 
