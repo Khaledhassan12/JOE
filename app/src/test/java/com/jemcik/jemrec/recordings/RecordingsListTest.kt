@@ -21,7 +21,7 @@ import java.util.TimeZone
 
 /**
  * The recordings list as it reads its three places today - MediaStore's
- * Recordings/JemRec, a folder the user picked, app storage - before the 1.0
+ * Recordings/JOE, a folder the user picked, app storage - before the 1.0
  * restructuring reads them through one library: which rows, in what order,
  * which copy when a name is in two places, and what a row says when its file
  * cannot be measured.
@@ -129,7 +129,7 @@ class RecordingsListTest {
     }
 
     @Test fun anEmptyRowInMediaStoreIsLeftOutAndAStaleOneIsNot() {
-        // With Recordings/JemRec itself chosen, a save through the folder is
+        // With Recordings/JOE itself chosen, a save through the folder is
         // a row of MediaStore's too: no IS_PENDING to hide it.
         val dir = File(app.cacheDir, "media").apply { mkdirs() }
         FakeMediaStore.install(dir)
@@ -188,7 +188,19 @@ class RecordingsListTest {
         assertEquals("1:05", byName.getValue(fine.name).durationLabel)
     }
 
-    @Test fun mediaStoreIsAskedForRecordingsJemRecAndSaysTheLengthItself() {
+    @Test fun recordingsInTheOldJemRecFolderAreListedBesideThoseInJOE() {
+        FakeMediaStore.install()
+        FakeMediaStore.rows += FakeMediaStore.Row(id = 1, name = "20261020_101010_in.ogg", relativePath = "Recordings/JemRec/", sizeBytes = 2048)
+        FakeMediaStore.rows += FakeMediaStore.Row(id = 2, name = "20261121_101010_in.ogg", relativePath = "Recordings/JOE/", sizeBytes = 2048)
+        FakeMediaStore.rows += FakeMediaStore.Row(id = 3, name = "20261122_101010_in.ogg", relativePath = "Music/", sizeBytes = 2048)
+
+        assertEquals(
+            setOf("20261020_101010_in.ogg", "20261121_101010_in.ogg"),
+            listed().map { it.name }.toSet(),
+        )
+    }
+
+    @Test fun mediaStoreIsAskedForRecordingsJOEAndJemRecAndSaysTheLengthItself() {
         FakeMediaStore.install()
         FakeMediaStore.rows += FakeMediaStore.Row(id = 1, name = "20261020_101010_in.ogg", durationMillis = 3_000, sizeBytes = 2048)
         FakeMediaStore.rows += FakeMediaStore.Row(id = 2, name = "20261021_101010_in.ogg", relativePath = "Music/")
@@ -199,8 +211,8 @@ class RecordingsListTest {
         val byName = listed().associateBy { it.name }
         assertEquals(setOf("20261020_101010_in.ogg", "voice-note.ogg"), byName.keys)
         val query = FakeMediaStore.queries.single()
-        assertEquals("${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", query.selection)
-        assertEquals(listOf("%Recordings/JemRec%"), query.args)
+        assertEquals("(${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?)", query.selection)
+        assertEquals(listOf("%Recordings/JOE%", "%Recordings/JemRec%"), query.args)
         assertEquals(MediaStore.MATCH_EXCLUDE, query.matchTrashed)
         assertEquals(3_000L, byName.getValue("20261020_101010_in.ogg").durationMillis)
         assertEquals("0:03", byName.getValue("20261020_101010_in.ogg").durationLabel)
