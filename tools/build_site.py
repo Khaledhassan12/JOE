@@ -3041,8 +3041,8 @@ def page(title: str, description: str, body: str, here: str, main_class: str = "
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="icon.png">
 {HEAD_SCRIPT}
-<link rel="stylesheet" href="jemrec.css">
-<script src="jemrec.js" defer></script>
+<link rel="stylesheet" href="joseph.css">
+<script src="joseph.js" defer></script>
 </head>
 <body>
 <header class="bar">
@@ -4550,7 +4550,7 @@ if __name__ == "__main__":
     # underscore and would rather render Markdown than serve it. Nothing here
     # needs Jekyll.
     (DOCS / ".nojekyll").write_text("")
-    (DOCS / "jemrec.css").write_text(CSS.replace("__PALETTES__", palettes_css()))
+    (DOCS / "joseph.css").write_text(CSS.replace("__PALETTES__", palettes_css()))
     # The looks' fonts and their licences; anything else there is a font that
     # has left FONTS, and would otherwise be served for good.
     fonts = DOCS / "fonts"
@@ -4562,7 +4562,7 @@ if __name__ == "__main__":
     for _, file, licence, *_ in FONTS:
         shutil.copyfile(ROOT / "app/src/main/res/font" / file, fonts / file)
         shutil.copyfile(ROOT / "app/src/main/assets/licenses" / licence, fonts / licence)
-    (DOCS / "jemrec.js").write_text(JS)
+    (DOCS / "joseph.js").write_text(JS)
     (DOCS / "index.html").write_text(
         page(f"JemRec · {TAGLINE}", TAGLINE, INDEX_BODY, "index.html", "home")
     )
@@ -4601,7 +4601,7 @@ if __name__ == "__main__":
             "privacy-policy.html",
         )
     )
-    for name in (".nojekyll", "jemrec.css", "jemrec.js", "index.html",
+    for name in (".nojekyll", "joseph.css", "joseph.js", "index.html",
                  "how-it-works.html", "setup.html", "privacy-policy.html", "SETUP.md",
                  *(f"fonts/{name}" for name in sorted(keep))):
         print(f"wrote docs/{name}")

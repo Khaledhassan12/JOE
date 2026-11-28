@@ -18,11 +18,11 @@ background; the recorder, as the shell, may. Signal was not tried.
 
 | | WhatsApp | Viber | Telegram |
 | --- | --- | --- | --- |
-| Answered by JemRec | yes | yes | from the shell only |
+| Answered by Joseph | yes | yes | from the shell only |
 | Greeting heard by the caller | yes | yes | yes |
 | The room sent | no | no | no |
 | Microphone back mid-call | - | yes | yes |
-| JemRec's own recording ran meanwhile | yes | yes | yes |
+| Joseph's own recording ran meanwhile | yes | yes | yes |
 
 ## 1. Answering
 
@@ -31,8 +31,8 @@ lists self-managed phone accounts for Gmail, Meet and Slack, and none for
 WhatsApp, Telegram or Viber. So `TelecomManager.acceptRingingCall()` - how the
 recorder answers a phone call - cannot reach them.
 
-What both do post is a standard call notification, which JemRec's notification
-listener can read (it is bound whenever the user lets JemRec hide the debugging
+What both do post is a standard call notification, which Joseph's notification
+listener can read (it is bound whenever the user lets Joseph hide the debugging
 notification or name messenger callers):
 
 ```
@@ -120,7 +120,7 @@ What a feature has to get right, each measured:
 
 ## 3. Recording the message
 
-JemRec's existing messenger recording (`Voip.java`: a playback-capture policy
+Joseph's existing messenger recording (`Voip.java`: a playback-capture policy
 for the other side, the microphone for the user's) ran alongside the injection
 on both calls and saved them. Its "you" side is the real microphone - the room
 - not the greeting, so a message from a messenger call would keep the other
@@ -145,7 +145,7 @@ side only, as the phone-call message keeps what the caller says.
   Whose calls to keep does not apply to messenger calls today; a feature would
   need its own rule (per app, or by the name in the notification).
 - **Android versions.** Measured on 17 only. The injector role is API 33+;
-  CallStyle notifications 31+; the messenger recording JemRec already has is
+  CallStyle notifications 31+; the messenger recording Joseph already has is
   14+. Other phones' audio HALs were not tried.
 - **Messengers change.** Answering leans on each app posting a CallStyle
   notification with an answer intent; that is theirs to change.
@@ -164,7 +164,7 @@ adb shell cat /data/local/tmp/voipinject/probe.log
 ```
 
 Answering, in the debug build (the token is in `shared_prefs/jemrec_diag.xml`,
-read with `run-as`; on Honor, JemRec must be set to manage its app launch
+read with `run-as`; on Honor, Joseph must be set to manage its app launch
 manually or the broadcast is dropped):
 
 ```

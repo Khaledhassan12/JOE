@@ -1,4 +1,4 @@
-# How JemRec works
+# How Joseph works
 
 The design, the measurements behind it, and every feature in depth. The
 [README](../README.md) is the short version; this is the long one, for anyone
@@ -60,7 +60,7 @@ app can hold. But `com.android.shell`, the UID an ADB session runs as, holds
 them both.
 
 **The obstacle.** Getting shell privilege normally means a computer, or root, or
-a second app like Shizuku that you keep alive. JemRec needs none of them,
+a second app like Shizuku that you keep alive. Joseph needs none of them,
 because the phone can be its own computer.
 
 ## The phone is both ADB host and ADB device
@@ -368,7 +368,7 @@ still waiting out a failed attempt's backoff ignores (found on the Android 17
 emulator). With a cable in, that took about six seconds.
 Without one, Honor holds every background app's scheduled work while the phone
 is in use and lets it run for the app in front: the recorder came back when
-JemRec was opened, or — with the phone locked straight after — 37 seconds after
+Joseph was opened, or — with the phone locked straight after — 37 seconds after
 the switch went off. Off Wi-Fi nothing can bring it back until there is Wi-Fi -
 unless *Start without Wi-Fi* has opened its port (next section) - so on such a
 phone Developer options is best left alone away from it.
@@ -418,10 +418,10 @@ of `adbd` listens on port 5555 too - on every interface, loopback included,
 Wi-Fi or not - until a reboot clears the property. Only `init`, `adbd` and
 `system_server` may set it (AOSP's sepolicy), so the shell cannot, but any adb
 client can ask `adbd` to. Settings → *Start without Wi-Fi*
-(`StartWithoutWifi`), off until switched on, has JemRec ask, once each boot,
+(`StartWithoutWifi`), off until switched on, has Joseph ask, once each boot,
 over Wireless debugging; after that the recorder can be started over
 `127.0.0.1:5555` with no network at all. Apps may read the property
-(`get_prop(appdomain, adbd_config_prop)`), which is how JemRec knows the port
+(`get_prop(appdomain, adbd_config_prop)`), which is how Joseph knows the port
 will be there while `adbd` is stopped and nothing can answer on it.
 
 Measured on the Honor (MagicOS 11, Android 17), 2026-10-28, off the cable:
@@ -429,7 +429,7 @@ Measured on the Honor (MagicOS 11, Android 17), 2026-10-28, off the cable:
 - With the port open and Wi-Fi off, *Turn all debugging off* from the tile
   stopped `adbd` and the recorder; On from the tile, 38 seconds later,
   switched USB debugging back on, `adbd` came back on 5555 with the property
-  kept, took JemRec's paired key there without asking, and the recorder was
+  kept, took Joseph's paired key there without asking, and the recorder was
   up 6.1 seconds after the tap. A call half a minute later, Wi-Fi still off,
   was recorded both sides (16.5 s, -26 dB each).
 - Unplugged from a computer with Wi-Fi off, the recorder died with `adbd`
@@ -448,7 +448,7 @@ Measured on the Honor (MagicOS 11, Android 17), 2026-10-28, off the cable:
 recorder with it, so it is changed only where the recorder can be started
 again at once: on Wi-Fi, never in a call, and only while the switch still asks
 for it, both asked again once the revive has connected, up to half a minute
-on - and not while *When JemRec is off* has debugging switched off, which a
+on - and not while *When Joseph is off* has debugging switched off, which a
 revive would have to switch Wireless debugging on for; the change waits for
 On. After a reboot the first start opens it before starting the recorder, so
 nothing restarts twice. Every flip of the switch has a revive of its own, and
@@ -461,7 +461,7 @@ Wireless debugging's advertisement with it, for over 9 seconds on the same phone
 and a revive that can connect only over the port does not close it. Switched on
 while the recorder runs, the next revive - the switch's own, at once on Wi-Fi -
 opens it and restarts the recorder; switched off, the next revive on Wi-Fi
-closes it (`usb:`), but only a port JemRec opened this boot: one a computer
+closes it (`usb:`), but only a port Joseph opened this boot: one a computer
 opened with `adb tcpip` is the computer's - and never over the port itself: on
 a Wi-Fi Android has not allowed Wireless debugging on, a revive's connection
 falls back on 5555, and closing it would leave nothing to start the recorder
@@ -491,7 +491,7 @@ taken for nothing advertised (`RecorderHealth.meant`), and the header asks to
 allow the Wi-Fi.
 Measured on the Android 12 emulator, 2026-10-28, with port 5555 blocked for
 the app so that nothing but Wireless debugging could start the recorder:
-before, with JemRec open, each revive asked again over it (and, by the code,
+before, with Joseph open, each revive asked again over it (and, by the code,
 the cause could not be "not allowed", which wanted the switch on, so the
 header offered no Allow this Wi-Fi); now the revive left the
 switch alone, the header said "Tap to allow this Wi-Fi", the tap put the
@@ -504,7 +504,7 @@ with it. And the switch
 flipped by hand after a refusal noted in the background asked at once, and
 Allow had the port open 14 seconds after the flip. An ask after which the property
 does not say 5555 is not repeated until the next boot, and the switch says so -
-as for a close after which it still does, which leaves the port JemRec's to
+as for a close after which it still does, which leaves the port Joseph's to
 show, open until a restart (an ask lost on a connection that had just died);
 a slow `adbd` is not taken for that, and where the property cannot be read,
 `adbd` answering on the port is. The reconnect after a change switches
@@ -517,10 +517,10 @@ connects on it rather than standing down.
 
 **What it costs.** Port 5555 is open on every network the phone joins - home,
 a hotel's Wi-Fi, mobile data - whenever `adbd` runs, which is whenever USB
-debugging is on: while JemRec is on, and while it is off unless *Turn all
+debugging is on: while Joseph is on, and while it is off unless *Turn all
 debugging off* goes with it. *Hide Developer options*, the first choice for a
-bank, leaves USB debugging on, so the port stays open while JemRec is off; the
-*When JemRec is off* screen says so while the switch is on. `adbd` can be kept
+bank, leaves USB debugging on, so the port stays open while Joseph is off; the
+*When Joseph is off* screen says so while the switch is on. `adbd` can be kept
 to loopback only through `service.adb.listen_addrs`, which only
 `system_server` may set. A computer that reaches the port - or any app on the
 phone, at `127.0.0.1` - still needs its key accepted on the phone, but it can
@@ -552,7 +552,7 @@ Wi-Fi before telling `adbd` to start, every time (2026-10-27). It is not built.
 ## Unplugged from a computer
 
 **On some phones, pulling the cable out of a computer stops the recorder, and
-JemRec starts it again by itself.** Measured on the Honor (Android 17),
+Joseph starts it again by itself.** Measured on the Honor (Android 17),
 2026-10-24: three seconds after the cable came out - Android's debounce of a USB disconnect -
 the phone took USB debugging off the cable's functions and `adbd` was stopped.
 The recorder was started through `adbd`, so it is in `adbd`'s cgroup, and
@@ -573,15 +573,15 @@ With Wireless debugging off between starts (1.5), about the same: recording
 16 seconds after the recorder's wake, 2026-11-22. Off
 Wi-Fi, the next revive on Wi-Fi does the same.
 
-**With the screen off it needs JemRec allowed to run on its own** - the
+**With the screen off it needs Joseph allowed to run on its own** - the
 setting [After a restart](#after-a-restart) is about. A cable usually comes out
 with the screen off. On *Manage manually*, measured: recording again 13
-seconds after the unplug, JemRec started from nothing by the wake and done two
-seconds later. On *Manage automatically*, Honor's power manager freezes JemRec,
+seconds after the unplug, Joseph started from nothing by the wake and done two
+seconds later. On *Manage automatically*, Honor's power manager freezes Joseph,
 foreground service or not, and takes its wake lock away; its own log says so.
 Measured 2026-10-25: unfrozen for the recorder's wake at 00:10:09.72,
 `freeze pid=... reason=PG` with the wake lock released half a second later,
-three seconds' thaw when JemRec's notification appeared, then frozen until the
+three seconds' thaw when Joseph's notification appeared, then frozen until the
 phone was plugged in at 00:14:46 - and nothing an app may do outranks that.
 The same happened in two earlier runs, once before the recorder was started
 and once after. The watch keeps the phone awake while it works, a minute and a
@@ -644,13 +644,13 @@ step. Android tells apps instead: `UsbManager.ACTION_USB_STATE`
 (`android.hardware.usb.action.USB_STATE`, `@SystemApi`, a protected
 broadcast), sent with `FLAG_RECEIVER_INCLUDE_BACKGROUND`, which lets it reach
 the manifest receiver of an app that is not running (AOSP main and the 12, 13,
-14 and 16 tags). Measured with JemRec's process killed: delivered on the four
+14 and 16 tags). Measured with Joseph's process killed: delivered on the four
 emulators - also in the restricted standby bucket and with Battery set to
 Restricted - the receiver running 86 to 143 ms after the kill; and on the
-Honor, Android starting JemRec "for broadcast", 337 ms after the change -
+Honor, Android starting Joseph "for broadcast", 337 ms after the change -
 with App launch on Manage manually, as *Survive a restart* asks (read that
 evening; Manage automatically not measured); a phone that holds
-JemRec back holds this too ([Stopped in the
+Joseph back holds this too ([Stopped in the
 background](#stopped-in-the-background)). Delivery rests on that flag, not on
 Android's list of implicit broadcasts a manifest may still receive, which
 does not name `USB_STATE` - as AOSP's own `MtpReceiver` receives it, from
@@ -661,9 +661,9 @@ one. None is sent whose extras match the last one sent
 (`isUsbStateChanged`): on the Honor that was a change to the same functions,
 which killed nothing either.
 
-**What JemRec does with it** (`UsbStateReceiver`, `UsbStateWatch`): on a
+**What Joseph does with it** (`UsbStateReceiver`, `UsbStateWatch`): on a
 phone set up, the receiver queues an expedited job, which asks, as the USB
-debugging watch does, whether JemRec stands down, and then runs the cable's
+debugging watch does, whether Joseph stands down, and then runs the cable's
 own watch ([Unplugged from a computer](#unplugged-from-a-computer)) - three
 seconds of looks, not the cable's eight, a revive if the recorder went,
 three tries, then the keep-alive. The cable's note - which has the next revive switch Wireless
@@ -683,7 +683,7 @@ waiting takes the next, one running gets one behind it. Three seconds, as
 where a change kills the kill comes with the broadcast or before it - the
 emulators' second, their old configuration set again, 1.1 s after the first
 - and each run is an expedited job, whose time comes out of the expedited
-quota JemRec's kicks share: five minutes a day in the restricted standby
+quota Joseph's kicks share: five minutes a day in the restricted standby
 bucket (developer.android.com, "Power management resource limits"). Two runs
 to a change, six seconds where nothing died; out of quota, a run waits as a
 regular job, and the heartbeat is still there. Measured with the
@@ -723,7 +723,7 @@ phone after an `adbd` restart with Wireless debugging off between starts.
 the recorder is and dies the same way; its author calls it intended, with no
 solution (Shizuku #366, 2023), and the forks restart it with a foreground
 service always on, listening for the server's binder to die (Shizuku-Next,
-thedjchi's, Shizuku+; their code, read 2026-11-22) - JemRec keeps nothing
+thedjchi's, Shizuku+; their code, read 2026-11-22) - Joseph keeps nothing
 running between calls and uses Android's own broadcast instead. Shizuku's
 guide gives the advice that applies here too: Developer options' *Default USB
 configuration* left at *No data transfer*. Set to anything else, Android
@@ -739,10 +739,10 @@ cars.
 
 **With a PIN, pattern or password, and a data mode as Developer options'
 *Default USB configuration*, every lock and every unlock can stop the
-recorder. Since 1.7 JemRec says so, and sets it to *No data transfer* with one
-tap.** [Issue #131](https://github.com/jemcik/JemRec/issues/131), a Redmi
+recorder. Since 1.7 Joseph says so, and sets it to *No data transfer* with one
+tap.** [Issue #131](https://github.com/Khaledhassan12/JOE/issues), a Redmi
 Note 9S (MIUI 14, Android 12) on 1.2.1: calls while the phone was locked went
-unrecorded; with no screen lock, or with MacroDroid opening JemRec at each
+unrecorded; with no screen lock, or with MacroDroid opening Joseph at each
 incoming call, they were recorded. Not measured on a Xiaomi; what follows
 fits all three.
 
@@ -757,7 +757,7 @@ handler each one sets `sys.usb.config` to none first, which init answers with
 recorder goes with adbd. Android sends no `USB_STATE` for it - nothing at the
 lock, and at the unlock only extras it has sent before (`isUsbStateChanged`) -
 so 1.6's watch does not run: the recorder stays down until something else
-starts it - JemRec opened, a call's end (8 s after one, on the Android 12
+starts it - Joseph opened, a call's end (8 s after one, on the Android 12
 emulator), the keep-alive's next run - and the next lock or unlock ends it
 again.
 
@@ -778,13 +778,13 @@ again.
   the first while still locked. After that unlock adb stayed off the cable
   once one was plugged in, until the USB mode was chosen again.
 
-**What JemRec does** (`UsbDefault`). The recorder reads the default as the
+**What Joseph does** (`UsbDefault`). The recorder reads the default as the
 shell (`IUsbManager.getScreenUnlockedFunctions`, under `MANAGE_USB`, which the
 shell holds and an app cannot), at each of home's readings and each
 keep-alive run; the app keeps the last answer for while the recorder is
 down - which is when it matters, a lock having just ended it. With a data mode
 there, a PIN, pattern or password (`KeyguardManager.isDeviceSecure`), and
-JemRec on and set up, home shows a card, *Locking your phone stops the
+Joseph on and set up, home shows a card, *Locking your phone stops the
 recorder*, and a notification says it once - new words, another data mode or
 the way by hand, said again in place and quietly while it is up, never posted
 anew by a reading; *Not now* puts the card away until the setting or the lock
@@ -816,7 +816,7 @@ OnePlus, Xiaomi and Samsung phones - locking the screen during a call
 restarted the USB connection and the recorder with it - and sets *Charging
 only* from the app: a setup step, a setting, and a prompt while a data mode is
 set. Shizuku's thedjchi fork has its users set it by hand (its wiki, "Shizuku
-keeps stopping randomly"). JemRec asks the USB service directly rather than
+keeps stopping randomly"). Joseph asks the USB service directly rather than
 reading `dumpsys usb`, whose lines vary by phone (CallVault's notes), and says
 nothing where the lock is not secure.
 
@@ -842,7 +842,7 @@ transfer* a lock 1.4 s into a 42 s call ended the recorder: 1.4 s and 26.6 s
 saved, as two parts, the 14 s between lost - back 14 s after the lock, by the
 USB-state watch. Asked while a call rang and while one was up, the button set
 nothing and said why; with the recorder down it started it first, and off
-Wi-Fi said what it needs and set nothing. JemRec's process ended, one
+Wi-Fi said what it needs and set nothing. Joseph's process ended, one
 keep-alive run said it once, the next not again; switched off, card and
 notification went.
 
@@ -859,9 +859,9 @@ cable plugged in again.
 **A reboot kills the recorder, and building it again takes a few seconds of
 Wi-Fi.** Whether that happens without you comes down to one phone setting.
 
-**Allow JemRec to start automatically.** JemRec's Settings has a *Survive a
+**Allow Joseph to start automatically.** Joseph's Settings has a *Survive a
 restart* row that opens the right screen on your phone; on an Honor
-that is Settings → Battery → App launch → JemRec → *Manage manually*, with
+that is Settings → Battery → App launch → Joseph → *Manage manually*, with
 *Auto-launch* on. Measured on that phone: the app started at boot, and the
 recorder was back **ten seconds** after Wi-Fi came on, with the app never
 opened.
@@ -870,7 +870,7 @@ opened.
 system declined to start the app for the boot broadcast — `don't meet
 cpuload`, in its own log — so neither the scheduled job nor the Wi-Fi watcher
 was ever armed, and seven minutes after Wi-Fi returned nothing had come back.
-**Opening JemRec once** had it recording sixteen seconds later. That is the
+**Opening Joseph once** had it recording sixteen seconds later. That is the
 fallback, and it always works.
 
 **A restart can leave Wireless debugging switched on and not running.**
@@ -885,7 +885,7 @@ keep-alive's next try. So a revive now reads whether adbd runs, from init's
 own note of it (`init.svc.adbd`, `AdbdState`) - readable by apps, measured on
 the Honor and the Android 12, 13, 16 and 17 emulators - and with adbd stopped
 switches Wireless debugging off and on itself. The same phone rebooted with
-that build: JemRec's first try, as the phone was unlocked, read adbd stopped,
+that build: Joseph's first try, as the phone was unlocked, read adbd stopped,
 switched it, and had the recorder up **eleven seconds** later, the app never
 opened. Where the note cannot be read, a revive that finds nothing switches it
 off and on once per Wi-Fi connection: that starts an adbd not running, and on
@@ -900,23 +900,23 @@ it on, and switching it on is what starts `adbd`. Measured on the same phone,
 restart and the cable out before the boot, nothing tapped: the run Wi-Fi
 started at 19:39:28.5 read `adbd` stopped and the switch off, switched it on,
 which alone started `adbd`, and had the recorder up at 19:39:38.9 - 10.4 s
-after that run began, about 13 s after JemRec's first try, about 38 s after
+after that run began, about 13 s after Joseph's first try, about 38 s after
 the boot. The off and on above stays, for a Wireless
 debugging the user had on.
 
-**Android decides when the boot reaches JemRec.** Nothing of JemRec's runs
+**Android decides when the boot reaches Joseph.** Nothing of Joseph's runs
 until Android hands it `BOOT_COMPLETED`, which it gives apps one after another,
 and the queue hardly moves while the phone sleeps. Measured on a Galaxy S20
 (One UI 5.1, Android 13), 2026-11-04, the phone locked again straight after the
 first unlock: the broadcast was queued at 23:46:17, the phone slept from
-23:46:59 to 23:50:40 but for a few wakes of a second or two, JemRec's turn came
+23:46:59 to 23:50:40 but for a few wakes of a second or two, Joseph's turn came
 at 23:51:03, and the recorder was up at 23:51:18, the app never opened. That is
 five minutes after the unlock, about 70 seconds of them awake. How long it
-takes with nobody waking the phone was not measured. Opening JemRec does not
+takes with nobody waking the phone was not measured. Opening Joseph does not
 wait for it.
 
 **Android can cut the first start.** On a OnePlus 13 (LineageOS 23.2, Android
-16), 2026-11-04, three seconds after JemRec connected at boot Android logged
+16), 2026-11-04, three seconds after Joseph connected at boot Android logged
 `Detected wifi network change. Disabling adbwifi` and the session went, half way
 through starting the recorder. The keep-alive's retry had it up 82 seconds
 after the first try, the app never opened.
@@ -936,7 +936,7 @@ watch on USB debugging (`UsbDebuggingWatch`, a one-time run itself), after
 a cable is pulled the app's own revive (`CableWatch`), which falls back to a
 one-time run, and since 1.6 that same watch run as a job when Android says
 the USB state changed (`UsbStateWatch`, [A USB mode
-changed](#a-usb-mode-changed-with-the-cable-in)). Opening JemRec starts it
+changed](#a-usb-mode-changed-with-the-cable-in)). Opening Joseph starts it
 too, on the app's own. Each of these
 jobs asks for a network, and the one-time runs but the USB watch are
 expedited - its content trigger keeps it a regular job ("Expedited jobs may
@@ -948,7 +948,7 @@ the loopback with it, from an app idle in the rare standby bucket or below
 on battery - giving it back to a job only if it asks for one ("bypass Doze,
 app standby, and battery saver network restrictions (if the job has a
 setRequiredNetwork(NetworkRequest))", `JobInfo.Builder.setExpedited`). In the
-restricted bucket, JemRec idle on battery (2026-11-18): without it, on the
+restricted bucket, Joseph idle on battery (2026-11-18): without it, on the
 Android 17 emulator, a kick's run started and its revive timed out at every
 step, 15 to 18 s each - so too with the emulator's charger in, though whether
 Android took that for charging, which lifts the standby firewall (AOSP's
@@ -965,7 +965,7 @@ and mobile data off, as a traveller often has it, calls still coming - a
 revive over Wireless debugging could not succeed anyway, and the runs wait
 for one, the collecting of a stranded recording, the missed-call check,
 auto-delete and the recorder-down alert a revive posts with them - all but a
-kick made while JemRec is in front - an activity on the screen, or a
+kick made while Joseph is in front - an activity on the screen, or a
 foreground service such as the call's (its end, its watch's end and revive,
 said so outright as the service may stand down before the kick is read;
 review round 13) - which asks for none when there is none: the loopback is
@@ -981,7 +981,7 @@ port is closed, a revive needs Wi-Fi to open it again, and a run that asks
 keeps the network a job is given in the buckets and in Doze. The trade, for
 that switch: in the rare or restricted bucket on battery a run that asks for
 none finds no loopback, as every run did before 1.2.
-The user's Battery setting *Restricted* runs none of them while JemRec is in
+The user's Battery setting *Restricted* runs none of them while Joseph is in
 the background ([Stopped in the background](#stopped-in-the-background)).
 
 **What each does is one table** (`Triggers.kt`): what each of these, boot,
@@ -989,21 +989,21 @@ opening the app, its check of setup, On and Off arms to keep the recorder
 alive (`armedBy`); whether it goes on, by what it finds (`admit`) - boot and
 Wi-Fi coming back ask whether the phone is set up, not the switch, as the
 recorder is kept for an On anywhere; the app's own ask the switch; the
-keep-alive and the USB watch ask setup, then whether JemRec is standing down;
+keep-alive and the USB watch ask setup, then whether Joseph is standing down;
 and every revive asks that first; and what follows a revive (`followUp`) -
 the keep-alive's Wi-Fi watch off Wi-Fi and its retry, the watches' hand-over
 of a recorder still down. `RecorderLifecycle` reads what the table needs,
 holds the recorder's lock, and is the one place in the app that writes the
 debugging switches. A revive that has the lock runs to its end, as Start
 fresh does: its changes come in pairs - Wireless debugging off and on, adbd
-on the port and the port noted as JemRec's, an old recorder retired and the
+on the port and the port noted as Joseph's, an old recorder retired and the
 new one started, Wireless debugging on and, once the recorder is up, off
 again - and one cut between
 the two, by a worker stopped or a screen closed from Recents, left the first
 half alone (shown in the unit tests on a stand-in phone; what that left behind
 is read from the code). Closing from Recents is what ends the screen: Back
 only moves it to the background, since Android 12. Measured on the Honor,
-2026-11-04: Start without Wi-Fi switched off and JemRec closed from Recents
+2026-11-04: Start without Wi-Fi switched off and Joseph closed from Recents
 6 seconds into the revive, with adbd's restart having taken the recorder: the
 screen went, the process stayed, the revive ran on, and the recorder was back
 3.7 seconds later.
@@ -1014,7 +1014,7 @@ recorder a revive was starting could come up after the quit and run on - read
 from the code, not seen on a phone; the unit tests show the order.
 
 **In the release build, from 0.5 to 0.25.2, no one-time run ran**
-([#69](https://github.com/jemcik/JemRec/issues/69)): not the restart's, not
+([#69](https://github.com/Khaledhassan12/JOE/issues)): not the restart's, not
 Wi-Fi's, not the USB debugging watch, not the cable's fallback. The cable's
 own revive, the heartbeat and an open of the app were left. Before each
 one-time run WorkManager builds, by reflection, the small object that merges
@@ -1046,14 +1046,14 @@ after Wi-Fi, and the recorder answered at 9 s.
 
 ## Wireless debugging, only to start
 
-**Since 1.5, Wireless debugging is on only while JemRec starts its recorder.**
+**Since 1.5, Wireless debugging is on only while Joseph starts its recorder.**
 A start switches it on where it is off, gives `adbd` four seconds to
 advertise, connects, starts the recorder and closes the session; then the
 recorder switches Wireless debugging off again (`Revive.askWirelessOff`). Until
 1.5 it stayed on from setup on, though nothing needed it between starts - and
 while it is on, on that Wi-Fi, any computer ever paired with the phone can open
 a shell on it with no question on the phone (a paired key is let in without
-asking, AOSP `AdbDebuggingManager`; with *Keep JemRec paired* no pairing ever
+asking, AOSP `AdbDebuggingManager`; with *Keep Joseph paired* no pairing ever
 expires), the phone announces itself over mDNS as `_adb-tls-connect._tcp`,
 named after its serial number (`adb-<serial>-<six random characters>`, adbd's
 `daemon/mdns.cpp`, read 2026-11-21), and `adbd`'s TLS port is open to the
@@ -1088,14 +1088,14 @@ found: off, off already, USB debugging off (nothing written), or refused (an
 OPPO, OnePlus or realme phone with *Disable system optimization* off refuses
 the shell's writes). The app asks once the recorder is up and current and the
 session that started it is closed - a session left open, by a missed ping, is
-closed first; only for a Wireless debugging JemRec switched on; not during a
+closed first; only for a Wireless debugging Joseph switched on; not during a
 call - it is not switched off mid-call, as the port is not changed mid-call,
 and the call's end has the keep-alive look again; and only in a process that
 can switch it on again for the next start. Setup's own process cannot: the
 app's `WRITE_SECURE_SETTINGS` is live only from the next one, so a start
 there - the recorder dying, *Start without Wi-Fi* flipped right after setup -
 would find nothing to connect to, where 1.4 found it on. So setup's end notes
-it as JemRec's, and the first look in a later process switches it off; the
+it as Joseph's, and the first look in a later process switches it off; the
 same keeps it on where the permission was taken back.
 
 **A guard after the off.** A phone where the off stops `adbd` though USB
@@ -1142,42 +1142,42 @@ survived. An unlock did it by itself that afternoon, with *File transfer* as
 the default: the off held back by a call came after it, the unlock's USB change
 0.2 s after the off, and the loss was not counted either. The recorder killed
 0.04 s after an off, `adbd` running, and killed before it answered one, were
-not counted too. With the screen off, or JemRec held back by the phone, the
+not counted too. With the screen off, or Joseph held back by the phone, the
 note's time was not measured.
 
-**Whose it is.** The app notes that JemRec switched Wireless debugging on
+**Whose it is.** The app notes that Joseph switched Wireless debugging on
 (`NetworkRevive.noteJemRecs`): a start's switch-on from off, a switch off and
 on from off (after a cable, or Allow this Wi-Fi's), and setup's end, where the user switched it on to
 pair. One found on is the user's - for a computer, or another app - and stays
 on, a start's off and on included. The note goes when the recorder answers
 off or off already, and at Start fresh. Where it did not go off - USB
 debugging read off, a refusal, no answer, a call - the next look that finds
-the recorder up asks again: the heartbeat, opening JemRec, Wi-Fi coming back,
+the recorder up asks again: the heartbeat, opening Joseph, Wi-Fi coming back,
 a call's end. One note, not one per Wi-Fi connection or boot: Android 17
 keeps the switch on across Wi-Fi changes and restarts - its
 `AdbDebuggingManager` writes it off on a Wi-Fi change only without the
 `allow_adb_wifi_reconnect` flag (android17-release), whose
 `AdbWifiNetworkMonitor` the S23 logged ("Received the same Wi-Fi SSID.
 Ignoring."), and the 17 emulator kept it on across a restart - and a note per
-connection, as first built, went void while JemRec's switch stayed on. What
+connection, as first built, went void while Joseph's switch stayed on. What
 one note leaves: an off by someone else - Android's, at a Wi-Fi change before
-17 - and the user switching it on before JemRec's next look, after an off of
-JemRec's was missed; that switch then goes off once. Found on or off is the
+17 - and the user switching it on before Joseph's next look, after an off of
+Joseph's was missed; that switch then goes off once. Found on or off is the
 app's own reading of the switch at the start, the only one there is with the
 recorder down; where Android hides the switch from apps - Android 17 QPR3, by
 Shizuku-Next #224, not seen on a phone here - a user's would read off, be
-switched on as JemRec's, and go off after the start. The off itself is decided
+switched on as Joseph's, and go off after the start. The off itself is decided
 by the recorder's reading, which Android does not hide. Installs from before
 1.5 had it on with no note: the first start after the update takes it over,
-once (the user's choice, 2026-11-21), and with it any When JemRec is off
+once (the user's choice, 2026-11-21), and with it any When Joseph is off
 record of it, which On would otherwise put back as the user's for good; an
-open of JemRec before that start does not use the once up. With JemRec off and Developer options
-hidden, a Wireless debugging JemRec switched on is not written down for On to
+open of Joseph before that start does not use the once up. With Joseph off and Developer options
+hidden, a Wireless debugging Joseph switched on is not written down for On to
 put back ([Off, and debugging with it](#off-and-debugging-with-it)).
 
 **What it costs: four seconds a start.** From a revive's start to the
 recorder up, measured 2026-11-21 (the AVDs on the shrunk build; the Honor on
-the debug build, with a computer's cable in and JemRec brought to the front):
+the debug build, with a computer's cable in and Joseph brought to the front):
 with Wireless debugging on, 5.94-6.03 s on the Android 16 emulator, 5.88-5.99
 s on 17, 6.27-6.31 s on the Honor; switched on by the
 revive, 9.95-10.03, 9.92-10.01 and 10.28-10.33 s. The four seconds a revive
@@ -1210,7 +1210,7 @@ found nothing, and the header
 said *Tap to allow this Wi-Fi* for a Wi-Fi allowed long before; the emulator
 checks never saw it, their revives falling back on port 5555. Every start
 from off now switches it on afresh; one that finds it on - the user's, or
-JemRec's whose off was missed - and nothing advertised switches it off and on
+Joseph's whose off was missed - and nothing advertised switches it off and on
 once per Wi-Fi connection, which announces it afresh, as a revive does where
 `adbd` cannot be read (`cycleAfterNotFound`). And on 12 and 13 the app holds
 an mDNS request of its own open from before the switch-on to the connect
@@ -1241,22 +1241,22 @@ that looks at Wireless debugging alone now opens.
 
 The same App launch setting decides more than a reboot. Some phones stop apps
 in the background to save power. The recorder runs on as the shell user, but a
-stopped JemRec cannot start it again once it goes — after an unplug or a
+stopped Joseph cannot start it again once it goes — after an unplug or a
 restart — so calls go unrecorded until the app is opened.
 
 **Measured on an Honor (MagicOS 11, Android 17, 2026-10-25).** With App launch
 on *Manage automatically*, turning the screen off had the system **kill**
-JemRec eight seconds later — mid-service, `reason=13 (OTHER KILLS BY SYSTEM)`,
+Joseph eight seconds later — mid-service, `reason=13 (OTHER KILLS BY SYSTEM)`,
 `iAwareR[SmartClean]` — and then mark it *stopped*, which cancels its keep-alive
 job, so nothing brought the recorder back. On *Manage manually* the same test
 left it running and the recorder returned on its own in **fifteen seconds**.
 
-JemRec cannot read or change that setting, so it does three things around it,
+Joseph cannot read or change that setting, so it does three things around it,
 each only on a phone that has such a screen (none on a Pixel):
 
 - **Asks during setup.** A step offers to open the phone's own screen for it,
   before the first call rather than after the first lost one. It is asked once
-  — JemRec has no way to check the setting — and blocks nothing. The card and
+  — Joseph has no way to check the setting — and blocks nothing. The card and
   the warnings name that screen and say what to do on it in its maker's words
   ([`AutoStart.instructionFor`](../app/src/main/java/com/khaledhassan/joseph/system/AutoStart.kt)):
   *Manage manually* in an Honor's or Huawei's App launch, a switch in a
@@ -1267,17 +1267,17 @@ each only on a phone that has such a screen (none on a Pixel):
   session, which the power manager does not freeze, so it is left watching when
   the app is killed. It reads `dumpsys activity exit-info`
   ([`Checks.backgroundKillStamp`](../shellserver/src/com/jemcik/jemrec/shell/Checks.java)):
-  a newest exit that was a system kill while JemRec was working, or one that
+  a newest exit that was a system kill while Joseph was working, or one that
   left it *stopped*, wakes the app to post a notification. Not every system
   kill: reason 13 is also how Android reclaims an idle app, and on the same
   Honor 2,015 of its 2,062 such records were idle apps cleaned up
   (importance 400, "iAwareK", "too many empty"), none left stopped. That costs
-  JemRec nothing — the recorder runs on and wakes it for the next call — so
+  Joseph nothing — the recorder runs on and wakes it for the next call — so
   it is not told. A stopped app loses its scheduled jobs and the boot
   broadcast. The daemon reads that flag directly; an app running again is no
   longer stopped, so the app trusts its wake. The user's own Force stop never
   counts.
-- **Warns when JemRec next starts.** At every start of its process, and
+- **Warns when Joseph next starts.** At every start of its process, and
   again at every open, the app reads its *own* exit records
   (`getHistoricalProcessExitReasons`, the same decision in
   [`BackgroundKill`](../app/src/main/java/com/khaledhassan/joseph/recorder/BackgroundKill.kt)),
@@ -1286,25 +1286,25 @@ each only on a phone that has such a screen (none on a Pixel):
   the process's own start says whether it began stopped
   (`ApplicationStartInfo.wasForceStopped`). Measured on the same Honor: the
   open at about 14:00, eight minutes after the 13:52 kill and with no exit
-  between, was marked so. And after a Force stop, Android started JemRec
+  between, was marked so. And after a Force stop, Android started Joseph
   again for its notification listener within a second, with no activity and
   the flag already clear before the daemon could look — which is why the
   check runs when the process starts, not only when the app is opened. Before
-  Android 15 there is no such record, so an idle JemRec stopped while the
+  Android 15 there is no such record, so an idle Joseph stopped while the
   recorder was down is not told. The two share one "last warned" time, so a
   stop is reported once.
-- **Warns when it is held back.** More often the phone does not kill JemRec
+- **Warns when it is held back.** More often the phone does not kill Joseph
   but freezes it, which leaves no exit record. Tried twice on the same Honor
-  (2026-10-25), it froze JemRec both times and killed it in neither; after an
+  (2026-10-25), it froze Joseph both times and killed it in neither; after an
   unplug with the screen off, the recorder stayed down **8.5 minutes**, until
   the screen was touched. The cable watch times its own restart, and one that
   took longer than a restart can by itself — the 90 seconds its wake lock is
   sized for, against 12–16 s measured on *Manage manually* —
   ([`CableWatch.heldBack`](../app/src/main/java/com/khaledhassan/joseph/recorder/CableWatch.kt))
   posts the same warning. It does not wait for the restart to finish: on the
-  Honor the phone froze JemRec again mid-restart, so the recorder came back
+  Honor the phone froze Joseph again mid-restart, so the recorder came back
   only when the app was opened, seven minutes on. Instead the warning goes up
-  the moment JemRec runs at all - two of its looks, half a second apart in
+  the moment Joseph runs at all - two of its looks, half a second apart in
   intent, found minutes apart - and the finished restart then updates it with
   the whole time. Measured on the Honor after that change (2026-10-25): frozen
   three seconds after the unplug, the warning went up 3.5 minutes in, on the
@@ -1314,17 +1314,17 @@ each only on a phone that has such a screen (none on a Pixel):
   A restart that fails quickly, off Wi-Fi, leaves no gap and no warning, so a
   missing network is never taken for this.
 
-The notification points at App launch; it does not claim JemRec can fix the
+The notification points at App launch; it does not claim Joseph can fix the
 setting, because it cannot.
 
-**Stock Android's own rules hold any phone's app back too**, and JemRec says
+**Stock Android's own rules hold any phone's app back too**, and Joseph says
 so. Measured on the Android 12 and 17 emulators (2026-11-18), on battery and
-with JemRec's uid made idle - an app counts as active for a minute after it
+with Joseph's uid made idle - an app counts as active for a minute after it
 leaves the screen (ActivityManagerConstants' background settle time), and
 Android holds it back only once it is not. (Not the charger: the user's
 setting and the restricted bucket both hold while charging - the Javadoc
 below, and Android's App Standby Buckets page. A first measurement,
-2026-11-17, seconds after JemRec left the screen, found nothing: review,
+2026-11-17, seconds after Joseph left the screen, found nothing: review,
 2026-11-18.)
 
 - **The restricted standby bucket**, which an app left unused for days
@@ -1340,7 +1340,7 @@ below, and Android's App Standby Buckets page. A first measurement,
   Wi-Fi on, its runs ask for no network - its port needs none - and there
   they time out as before. A restart in that bucket brought the
   recorder back 51 and 164 s after the boot on the Android 12 and 17
-  emulators - but Android had JemRec in the active bucket again by then, so
+  emulators - but Android had Joseph in the active bucket again by then, so
   what the bucket does at a real restart is not measured. An app falls into
   it after days unused (8 from Android 13, Android's App Standby Buckets
   page).
@@ -1351,7 +1351,7 @@ below, and Android's App Standby Buckets page. A first measurement,
   broadcast waits until the app is started for another reason (Background
   optimization). Measured: every one of the keep-alive's jobs waiting on
   `BACKGROUND_NOT_RESTRICTED` in JobScheduler's own dump (Android 17), so a
-  recorder that stops may stay down until something starts JemRec. At a
+  recorder that stops may stay down until something starts Joseph. At a
   restart it is not measured: the shell's Restricted does not outlive one on
   the AVDs - the app op written out (`cmd appops write-settings`) or the
   restriction level set (`am set-bg-restriction-level`), it read "allow"
@@ -1368,18 +1368,18 @@ below, and Android's App Standby Buckets page. A first measurement,
   the Wi-Fi watch is armed only by a run off Wi-Fi, which a few seconds off
   it never had. Not evidence, and not said.) With exact call tracking off, Android refused both of a
   call's wakes ("Error: Not found; no service started"): the call recorded by
-  the recorder, but saved, and told of, only once JemRec was opened. With
-  tracking on, a phone call was saved at once: Telecom binds JemRec's call
+  the recorder, but saved, and told of, only once Joseph was opened. With
+  tracking on, a phone call was saved at once: Telecom binds Joseph's call
   service for the call first, which brings it out of the background; a
   messenger call has no such bind (inferred, not measured). In Ask first, a
   call whose question cannot be put is not recorded: with tracking off that
   is every call, and the header says *Cannot record*, as it does for Ask
   first's notifications off; with it on, a messenger call most likely
   (inferred), and the header says Ready, which a phone call is.
-  So JemRec says so: on home while it is set, and once in a notification at
+  So Joseph says so: on home while it is set, and once in a notification at
   a start of its process, with the way to App info, where it is lifted
   ([`BatteryHealth`](../app/src/main/java/com/khaledhassan/joseph/system/BatteryHealth.kt);
-  *Not now* puts the card away, but not in Ask first). JemRec does not go
+  *Not now* puts the card away, but not in Ask first). Joseph does not go
   round the setting - the shell could let each wake past it - as it is the
   user's.
 
@@ -1400,17 +1400,17 @@ take, the recorder down, leaves it there too, to be tapped again. From Android
 14 the user can swipe the call's own notification away as well, on an unlocked
 phone ("Changes to how users experience non-dismissible notifications",
 Android 14's behaviour changes), and Record with it; it is not put back against
-them. JemRec switched off mid-call takes the question and its ticket down
+them. Joseph switched off mid-call takes the question and its ticket down
 (`CallMonitorService.stop`): no end of that call comes to do it. Any app can
 end the service of a call being asked about (`stopService`, the service being
 exported): the button goes with it, and after *Not now* that Record - no
 recording, and no call recorded unasked.
 
-The question vibrates, with no sound. That is JemRec's own vibration, since 1.8
+The question vibrates, with no sound. That is Joseph's own vibration, since 1.8
 (`RecordPrompt.vibrateInACall`): Android drops every notification's while
 telephony is not idle (`NotificationAttentionHelper.disableNotificationEffects`,
 "callState"). On the Honor (MagicOS 11, Android 17) a question posted 0.3 s
-after an answer left nothing of JemRec's in the vibrator's log, which lists
+after an answer left nothing of Joseph's in the vibrator's log, which lists
 other apps' notifications outside a call (2026-11-24). It is as the question's
 channel has it, and a notification's vibration to Android, so silent mode, the
 notifications' vibration strength and Do Not Disturb hold. A messenger's call
@@ -1427,7 +1427,7 @@ You can point the app somewhere else.
 
 **Two channels.** Every recording is stereo. A messenger call, and a phone call
 that plays through the mixer (both below), have you on the left channel and the
-other person on the right: JemRec takes the two sides from two sources and puts
+other person on the right: Joseph takes the two sides from two sources and puts
 them there itself. An ordinary phone call has what the phone's own audio driver
 gives the call capture (`VOICE_CALL`, asked for in stereo). On the Honor
 (MagicOS 11, Android 17) that is the two sides apart, you on the left: the left
@@ -1439,16 +1439,16 @@ the phone's two speakers, its owner's voice came from one and the other
 person's from the other (2026-10-27). One call of ten checked on 2026-10-20
 had nearly all its sound on one channel, both voices in it; why is not known.
 On a Pixel with Android 17 both channels carry the same mix (reported in
-[issue #20](https://github.com/jemcik/JemRec/issues/20), 2026-10-27, not
+[issue #20](https://github.com/Khaledhassan12/JOE/issues), 2026-10-27, not
 measured here). Splitting such a call would take two captures at once, the
 call's uplink and downlink, which other recorders report working only on some
-phones; it is not built. Played in JemRec, the two sides are heard in both
+phones; it is not built. Played in Joseph, the two sides are heard in both
 ears unless you choose otherwise, and the file keeps them apart either way:
 [both sides in both ears](#both-sides-in-both-ears).
 
 A Quick Settings tile turns recording on and off without opening the app. It
 is the same switch as the one in the app's header. A long press on it opens
-JemRec, not App info: the main activity takes `ACTION_QS_TILE_PREFERENCES`, as
+Joseph, not App info: the main activity takes `ACTION_QS_TILE_PREFERENCES`, as
 Android's Quick Settings tiles guide says (asked for in issue #37).
 
 ## The button over calls
@@ -1464,7 +1464,7 @@ ShizuCallRecorder met the same on a Xiaomi (its issue #68, July 2026), and
 answered it as Cube ACR does, with a button over the call.
 
 *Record button over calls* (`CallButton`), off until switched on, shown in
-Settings only in Ask first, is that: a window of JemRec's own,
+Settings only in Ask first, is that: a window of Joseph's own,
 `TYPE_APPLICATION_OVERLAY`, as small as what it draws (`CallButtonWindow`). It
 takes no focus, so the call's screen keeps its keys and Back, and every touch
 outside it reaches what is under it. `FLAG_SHOW_WHEN_LOCKED` puts it over a
@@ -1484,7 +1484,7 @@ other apps", at its lowest importance while it is up.
   own - until its restricted settings are allowed as well (AOSP
   `EnhancedConfirmationService.isPackageEcmGuarded`). Where the recorder does not - none
   up, an older one, a phone that refuses the shell - that page opens. Off takes
-  it back; with no recorder to, it stays allowed and unused, and JemRec says so.
+  it back; with no recorder to, it stays allowed and unused, and Joseph says so.
   Taken back on Android's page, it is never allowed again but by the switch,
   which stays on and says the button is not shown, until it is switched off -
   and which stays in Settings while it is on in Record every call too, its
@@ -1611,11 +1611,11 @@ the rate once, as a call's recording starts. Asked for in discussion #84.
   (`OggPages.mend`), each page its own length, and the file synced before
   the recorder's copy may go.
   **Recordings from before 1.2** get the same where they lie: each
-  keep-alive run, every quarter hour or so, goes on through JemRec's own a
+  keep-alive run, every quarter hour or so, goes on through Joseph's own a
   minute at a time until it has been through every one once - once for each
   folder chosen in turn, and only with that folder there - passing over
   any already marked after a look at its last
-  page (`OldRecordingPages`). Only Opus streams, only names JemRec gives,
+  page (`OldRecordingPages`). Only Opus streams, only names Joseph gives,
   only files this install may write - after a reinstall, Android counts the
   old install's as nobody's, and those play as they did. Stopped part way, a
   file's positions still only go on.
@@ -1645,7 +1645,7 @@ dialled - so its recording began with the ringing, and a call nobody answered
 was saved as a recording of ringing. Android knows exactly when each call is
 answered, but tells only the dialer and apps holding `MANAGE_ONGOING_CALLS`, a
 permission no app can ask the user for. The shell can allow it, so the daemon
-does, for JemRec alone, and Android then tells JemRec, as it happens, which
+does, for Joseph alone, and Android then tells Joseph, as it happens, which
 way each phone call went, when it was answered, and when it ended. With that:
 
 - **A recording starts at the answer.** An outgoing call's ringing is cut, and
@@ -1657,7 +1657,7 @@ way each phone call went, when it was answered, and when it ended. With that:
   recording beside the daemon's own.
 
 Call tracking reads. The permission would let an app answer, hold and end
-calls; JemRec's service answers and holds none, shows no screen, and ends one
+calls; Joseph's service answers and holds none, shows no screen, and ends one
 call only: the answering machine's, when its recorder is lost mid-message
 (1.2, `MessageHangUp`, below). (The
 [answering machine](#the-answering-machine), when you switch it on, is the
@@ -1665,13 +1665,13 @@ recorder's doing, under the shell's own permissions: it answers, mutes and hangs
 up the calls it takes messages on, and nothing else - but for that one hang-up,
 its recorder gone.) It is on unless you
 turn it off in Settings (*Exact call tracking*). Off, the daemon takes the
-permission back and JemRec works exactly as it did before 0.14. The answering
+permission back and Joseph works exactly as it did before 0.14. The answering
 machine answers on tracking's word, so it goes off with it: with the machine
 on, the switch first asks *Turn off the answering machine too?* - until 0.19
 it turned the machine off without a word (the user found it, 2026-10-24), and
 until 0.30 it still did in the moment after the app opened, before the screen
 had read the machine's setting - and the machine's row in Settings then says
-it is off for want of tracking. JemRec keeps what Android said about the last 40 calls - when each began, was answered and
+it is off for want of tracking. Joseph keeps what Android said about the last 40 calls - when each began, was answered and
 ended, which way it went, how far apart the phone's two clocks were during it
 (below), and the number only with the call-log permission.
 
@@ -1692,7 +1692,7 @@ first. Over Wi-Fi Calling on a Pixel 11 Pro XL (Android 17) the capture gave
 nothing while an outgoing call rang, so counting from the dialling put the
 answer past the last packet: a call that rang for 32 seconds and lasted 20.5
 was deleted as having no audio
-([issue #40](https://github.com/jemcik/JemRec/issues/40)), and a call longer
+([issue #40](https://github.com/Khaledhassan12/JOE/issues)), and a call longer
 than its ringing would have lost its start without a word. Each packet now
 goes where its own time - which the recorder writes beside it - says it was
 captured, wherever the capture lost more than half a second; Android's times
@@ -1711,15 +1711,15 @@ Settings can narrow down which calls are kept: your contacts - all, all but
 some, only some, or none - and, separately, other numbers: ones not in your
 contacts, and hidden ones. Nothing is narrowed until you choose.
 
-With exact call tracking, JemRec knows who a call is with while it still rings
+With exact call tracking, Joseph knows who a call is with while it still rings
 or is being dialled, and a call your choice leaves out is not recorded at all.
 With a second call already up, the shared recording is split instead, and only
 the calls your choice keeps are saved.
 
 Without it, who a call is with is known only once it has ended: the call-state
 callback carries no number, by design. So every call is recorded, and as it
-ends JemRec reads the call log: a call your choice leaves out is deleted from
-the recorder there and then, before it is ever saved. Either way, if JemRec
+ends Joseph reads the call log: a call your choice leaves out is deleted from
+the recorder there and then, before it is ever saved. Either way, if Joseph
 cannot tell who it was, the recording is kept - it can be deleted later, and a
 lost one cannot be made again. In ask-first mode a call
 you tap Record on is always kept. This needs the call-log and contacts
@@ -1742,7 +1742,7 @@ capped review, reproduced in RecordingSaverTest).
 - **With the caller** - `20261020_165705_out_Priya Raman.ogg`.
 - **With the phone number** - `20261020_165705_out_+447700900123.ogg`: the
   number even for a contact, for a program that sorts the files by who the
-  call was with ([#71](https://github.com/jemcik/JemRec/issues/71)). That
+  call was with ([#71](https://github.com/Khaledhassan12/JOE/issues)). That
   place in the name holds a number or nothing, never a name. It is written
   with its country code, read in the country the call log gives each call
   (`UA` on all 178 calls on the Honor, 2026-11-01) - else the one the phone's
@@ -1768,13 +1768,13 @@ capped review, reproduced in RecordingSaverTest).
   the cause read in the Phone app's code, HnContacts 19.0.8.606). Now a
   name loses what a pattern gives a meaning to, and a caller with no name
   gets the number alone (`FileNames.honorWho`, `HonorNames`); a test reads
-  every name JemRec makes the way the Phone app's code does. Recordings
+  every name Joseph makes the way the Phone app's code does. Recordings
   already in `Sounds/CallRecord` under a name the Phone app reads no number
   in - by that same reading of its code (`HonorPhoneApp`) - are renamed to
   the one 1.2 gives the same call, as the folder is read and while it is the
   folder recordings go to (`HonorRenames`); one it reads keeps its name,
   odd characters and all - in review, "Dr. Who" and "Mom (work)" were found
-  renamed for nothing (2026-11-18). What JemRec remembers of each by name -
+  renamed for nothing (2026-11-18). What Joseph remembers of each by name -
   kept, a message, which way the call went - goes with it, a name already
   taken is left as it is, and one restored from Recently deleted is put
   right at the next read.
@@ -1790,7 +1790,7 @@ capped review, reproduced in RecordingSaverTest).
   rates, so the same sound would take about twice the size (the codecs'
   known behaviour, not measured here); everything that reads a recording -
   its tags, pages, waveform, the check of its two sides - reads Ogg Opus;
-  and the Recorder deletes and renames what it lists, which JemRec would see
+  and the Recorder deletes and renames what it lists, which Joseph would see
   only as recordings gone or renamed.
 
 The caller and the number come from what Android gave exact call tracking,
@@ -1799,8 +1799,8 @@ call-log permission. Without it, or for a call neither knows, a recording is
 named by date and time. A name is given once and never changed. If a file of
 that name is already there, Android makes another, ` (1)` before the extension,
 in the Recordings folder and in a folder you chose alike (the Android 12 and 17
-emulators, 2026-11-06), and JemRec does the same in app storage. That is the
-recording's name from then on: JemRec reads it back as it saves, and goes by it
+emulators, 2026-11-06), and Joseph does the same in app storage. That is the
+recording's name from then on: Joseph reads it back as it saves, and goes by it
 for everything a name is kept for. Up to 0.28 it went on with the name it asked
 for, so the marks landed on the other file. Such a name reads as the one asked
 for: the same time and direction, and any caller in it; after a caller the
@@ -1821,9 +1821,9 @@ Messenger are drawn with the marks supplied with the app in 2026-11-27, which
 stay the same in every look and theme.
 
 Each build of an app is an app of its own to Android, and has to be named in
-the manifest's `<queries>` or Android 11 and later hide it from JemRec.
+the manifest's `<queries>` or Android 11 and later hide it from Joseph.
 Telegram from telegram.org is `org.telegram.messenger.web`, and Settings called
-it not installed until 1.0 ([#93](https://github.com/jemcik/JemRec/issues/93));
+it not installed until 1.0 ([#93](https://github.com/Khaledhassan12/JOE/issues));
 Telegram's source builds a beta as `org.telegram.messenger.beta` too
 (`applicationIdSuffix` ".web" in `TMessagesProj_AppStandalone`, ".beta" in
 `TMessagesProj_AppHockeyApp`, read 2026-11-14). Settings lists them as
@@ -1831,7 +1831,7 @@ Telegram's source builds a beta as `org.telegram.messenger.beta` too
 *Telegram*; everywhere else each is Telegram - the ask-first prompt, the
 file's `_telegram` tag, and the reading of a caller's name, which drops a
 notification text naming the app. A test (`PackageQueriesTest`) holds every
-package JemRec looks for to the manifest's list. The recorder takes any
+package Joseph looks for to the manifest's list. The recorder takes any
 package it is sent.
 
 **Android 14 or newer.** Copying another app's call audio takes
@@ -1839,7 +1839,7 @@ package it is sent.
 permission only from Android 14 (AOSP `packages/Shell/AndroidManifest.xml`: not
 in 12, 12L or 13). Without it, Android's audio service refuses the copy
 (`AudioService`), and its audio engine leaves call audio out of any copy made
-without it (`AudioPolicyMix`). JemRec asks Android whether the shell holds the
+without it (`AudioPolicyMix`). Joseph asks Android whether the shell holds the
 permission rather than going by the version, so a build that grants it earlier
 gets messenger calls; anywhere else, Settings says why there are none. 0.13
 offered the switches on Android 12 and 13, where they recorded nothing.
@@ -1852,8 +1852,8 @@ The daemon asks Android for a copy of every app's voice-call audio - an audio
 policy, under the `CAPTURE_VOICE_COMMUNICATION_OUTPUT` permission the shell
 already holds - while the call still plays in your ear. Your side comes from
 the microphone, opened so that it never takes the microphone from the call app;
-if Android ever reports the call app's own capture silenced while JemRec
-records, JemRec drops its microphone at once. A call is the phone's audio in
+if Android ever reports the call app's own capture silenced while Joseph
+records, Joseph drops its microphone at once. A call is the phone's audio in
 "communication" mode with a switched-on app both playing call audio and
 capturing - so a voice message played at the ear is not one. You are on the
 left channel and the other person on the right, where a phone call's recording
@@ -1866,15 +1866,15 @@ voice from the same speaker as the phone calls, and one recorded by 0.24 from
 the other.
 
 - **An app can refuse.** Android lets an app mark its audio as not capturable,
-  and honours that whatever the recorder holds. JemRec does not try to get
+  and honours that whatever the recorder holds. Joseph does not try to get
   round it.
 - **Not phone calls.** Android's call log has no messenger calls - Google
-  Meet's are in it, and JemRec leaves them out (below) - so their recordings
+  Meet's are in it, and Joseph leaves them out (below) - so their recordings
   are in Recordings, marked with the app's icon, and not in the Calls tab.
   *Whose calls to keep* does not apply to them: the app's switch is the rule.
 - **Who called.** Only the app's own call notification says. *Show who
   called* reads it, with notification access, which Android grants to all
-  notifications. JemRec keeps the caller's name, the time and whether the call
+  notifications. Joseph keeps the caller's name, the time and whether the call
   rang first - from the call notifications of the apps switched on, for the
   last 60 call notifications (a repeat within two minutes not noted again),
   each with which app it came from - deleted when Show who called is turned
@@ -1889,7 +1889,7 @@ heard the call throughout; and with Google Meet, calls both ways and a meeting
 (below). Signal, Instagram and Messenger take the same path and have not been
 measured here. A similar recorder reported Messenger calls working on a Galaxy
 M14 (ShizuCallRecorder #150, 2026-11-07); an app can still mark its audio not to
-be captured, in which case only your side is recorded (JemRec #145, 2026-11-27).
+be captured, in which case only your side is recorded (Joseph #145, 2026-11-27).
 
 ## Phone calls that play through the mixer
 
@@ -1940,7 +1940,7 @@ read that once, and a call whose mode changed afterwards stayed where the first
 answer put it: one that turned "communication" only after the off-hook, or was
 handed over between mobile and Wi-Fi, lost the other person from then on. A
 Galaxy M34 (Exynos, Android 16) recorded a Wi-Fi call with its owner's voice
-alone ([issue #37](https://github.com/jemcik/JemRec/issues/37), 2026-10-26) -
+alone ([issue #37](https://github.com/Khaledhassan12/JOE/issues), 2026-10-26) -
 not measured there, but it is what this would do on that phone: Samsung's
 Exynos audio code turns a call capture outside the in-call mode into an
 ordinary microphone capture (the open SLSI `audio_hw.c`, read 2026-10-27). Now
@@ -2006,7 +2006,7 @@ off-hook while Telecom holds no phone call is another app's call, and the
 recorder leaves it to the messenger watch (above), which records it only if
 that app is switched on - Google Meet is on the list, off until you turn it
 on; Gmail and Slack are not. The answering machine never counts such a ring
-either - nor could it act on one: JemRec's call tracker is not bound for
+either - nor could it act on one: Joseph's call tracker is not bound for
 self-managed calls (`dumpsys telecom`, the same day), so no go-ahead comes.
 
 - **A phone call during an app's call** is a phone call: it rings with
@@ -2062,7 +2062,7 @@ their message as a recording marked as one. Phone calls only: messenger calls
 are not in Telecom, where the recorder answers from. Whether they could be is
 [a spike of its own](VOIP-ANSWER-SPIKE.md).
 
-**The app decides who; the recorder decides when.** While a call rings, JemRec's
+**The app decides who; the recorder decides when.** While a call rings, Joseph's
 call tracker knows who it is and applies *Whose calls to keep*. Anything it
 cannot be sure of means no answer: a caller it cannot identify, another call
 already up, roaming, recording switched off. So does a messenger or meeting
@@ -2337,7 +2337,7 @@ asked to start once the recorder has started it (a stop sent first is lost
 to the start), and does not keep it: it went on unseen. A notification's
 Play plays once the recorder has answered that stop, waited for up to five
 seconds (in 0.29 it played into the take, which was kept). While a take may
-have the microphone, as far as the app knows, nothing JemRec plays starts -
+have the microphone, as far as the app knows, nothing Joseph plays starts -
 from any of its screens or the media notification - and no other screen
 starts a take, previews the greeting or deletes it - Record, Delete and the
 preview are greyed there too - and a preview already playing in another
@@ -2406,15 +2406,15 @@ VoLTE.
 answering machine has to answer first. The recorder can ask the carrier for that
 timer (`getCallForwarding`, 6 to 18 seconds on the Honor), and, on your tap,
 make it wait the longest it allows, 30 seconds, keeping your carrier voicemail
-for calls JemRec does not take. That timer is the carrier's, on its network:
-it outlasts JemRec, which does not keep what it was before.
+for calls Joseph does not take. That timer is the carrier's, on its network:
+it outlasts Joseph, which does not keep what it was before.
 
 ## The Calls tab
 
 Beside Recordings, a Calls tab shows the phone's call log, under the same
 Today, Yesterday and Earlier headings as the recordings. A recorded call has
 the play mark and plays on a tap, like the Recordings tab. A call without a
-recording says why, where JemRec knows:
+recording says why, where Joseph knows:
 
 - **In Recently deleted**, or **Recording deleted** - recorded, then deleted.
   The second is known for a week.
@@ -2425,7 +2425,7 @@ recording says why, where JemRec knows:
   be: after a restart, the next Wi-Fi; after a hang-up whose hand-over did not
   land, the next pass.
 - **Recording was off**, or **Ask first, not recorded** - from a record of the
-  switch and the mode that JemRec keeps from 0.12 on.
+  switch and the mode that Joseph keeps from 0.12 on.
 - **Hung up during the greeting**, or **Answering machine test** - a call the
   answering machine answered that left nothing to keep: the caller said
   nothing before hanging up, or it was a test, whose recording is not the
@@ -2566,7 +2566,7 @@ holds all of this below on each release AVD.
   Android refuses it the audio - and the app says so; nor while a greeting
   is being recorded, as over the loudspeaker it would go into the greeting:
   the app's Play says why, and the notification's Play does nothing.
-- **Who may use it.** Android lets any app ask to connect to a session. JemRec
+- **Who may use it.** Android lets any app ask to connect to a session. Joseph
   alone chooses what plays; the system's controls, and apps the user lets read
   notifications - which see the media notification anyway - may play, pause
   and seek; any other app is turned away. Playback resumption, the system's
@@ -2576,7 +2576,7 @@ holds all of this below on each release AVD.
   the app went out of sight, and on another tab or in Settings: the row's
   player was its only control, and one left playing in a pocket could not
   have been stopped. With the system's controls it plays on. The end still
-  rewinds to the start, paused; swiping JemRec away in Recents leaves a
+  rewinds to the start, paused; swiping Joseph away in Recents leaves a
   playing recording playing, as music apps do; the notification's pause, or
   the row's chevron, stops it. Reopened while it plays, the app shows it
   where it is, waveform and all.
@@ -2622,7 +2622,7 @@ voice notes with (`VoiceNoteProximityWakeLockManager` and
   the ear they moved the call volume, on the Honor's 1.1 build (Media3 hands
   the session's attributes to Android's media session).
 - **The screen goes dark** by Android's `PROXIMITY_SCREEN_OFF_WAKE_LOCK`, the
-  lock a phone app holds in a call. On the Honor: dark at the ear with JemRec
+  lock a phone app holds in a call. On the Honor: dark at the ear with Joseph
   still in front - not paused or stopped by it - a cheek pressed on it
   changing nothing, and the power key at the ear lit the screen rather than
   locking the phone. It is let go only once the phone is away from the ear
@@ -2630,23 +2630,23 @@ voice notes with (`VoiceNoteProximityWakeLockManager` and
   does not light the screen against the cheek. Not every phone darkens it,
   though: the Honor on its side ignores the sensor ("Not response proximity
   sensor for rotation" in its log, 2026-11-15), and the screen stayed on at
-  the ear while a cheek pressed the player's buttons. So JemRec covers its own
+  the ear while a cheek pressed the player's buttons. So Joseph covers its own
   screen as well while a recording plays at the earpiece at the ear - black,
   at the window's lowest brightness, taking every touch, nothing under it for
   TalkBack (`EarCover`) - and the sensor is watched for that at a chosen
   earpiece too. The cover stays until the phone leaves the ear: a recording
   that ends or is paused there does not take it off at the cheek, nor is a
   turn of the phone, which remakes the screen, counted as leaving it. On the
-  Honor, 2026-11-16, turned to landscape at the ear, JemRec's screen was made
+  Honor, 2026-11-16, turned to landscape at the ear, Joseph's screen was made
   again in 37 ms while the recording played on in the earpiece and the
   screen stayed dark, until the phone came down. The system's bars are hidden
   under it, shown again by a swipe from their edge: a cheek's swipe up had
   gone home through it, twice, on the Honor.
-- **The proximity sensor** is read while a recording plays with JemRec in
+- **The proximity sensor** is read while a recording plays with Joseph in
   front and, once the phone is at the ear, until it comes down - the
-  recording ended or JemRec's screen gone meanwhile included - and while a
+  recording ended or Joseph's screen gone meanwhile included - and while a
   call the user is on holds a recording back to play on after it (below).
-  Otherwise nothing starts away from JemRec's screen: in a pocket, under a
+  Otherwise nothing starts away from Joseph's screen: in a pocket, under a
   call that only rings or that the answering machine takes, or with
   headphones or Bluetooth in, no raise begins;
   at an earpiece already chosen the sensor only covers the screen. A reading is near as Signal reads one: closer than 5 cm and not
@@ -2663,7 +2663,7 @@ started on the loudspeaker, and a hand passing over the sensor paused it: on
 the Honor, a hand held there 0.64 s on purpose. Now nothing the sensor reads
 pauses a recording; a hand only dips the sound for a moment. Left at the ear
 by a cheek's swipe home, it stays at the earpiece until the phone comes down,
-whatever screen is up. If JemRec's screen is closed for good at the ear,
+whatever screen is up. If Joseph's screen is closed for good at the ear,
 nothing is left to see the phone come down: the recording is paused and put
 back on the loudspeaker.
 
@@ -2672,14 +2672,14 @@ after the call - where the phone is then. The sensor follows the phone while a
 call the user is on holds the recording back: a phone call made or answered -
 not one only ringing, which has an audio mode of its own - or a messenger call
 in its call mode, as Android's audio mode tells (the session says only that it
-is held back, which a phone call's ringing does too). Not a call JemRec's
+is held back, which a phone call's ringing does too). Not a call Joseph's
 answering machine takes (call screening), nor one whose audio goes to another
 device (the redirect modes): the phone may be in a pocket then. Lowered to answer and raised for the call, the
 recording is moved to the earpiece while it waits, plays on there, and goes to
 the loudspeaker once the phone comes down. Before, nothing watched under the
 call's screen: on the Honor, 2026-11-16, lowered to answer and raised for the
 call, it played on 1.8 s from the loudspeaker at the ear when the other side
-hung up - heard so, on the second run - until JemRec's screen came back and
+hung up - heard so, on the second run - until Joseph's screen came back and
 moved it. Android had given it the audio back 0.26 s after the call's mode
 ended, with the call's screen still up for 1.3 s more. With the watch, the
 same test on the Honor the same day: lowered to answer, it waited on the
@@ -2689,9 +2689,9 @@ played on at the earpiece 0.29 s after the mode was normal again - its
 loudspeaker player never started, and it was heard at the earpiece. A call only ringing
 moves nothing: a phone left ringing in a pocket would have moved it to the
 earpiece there. On the Honor, a call ringing unanswered at the ear held it
-back, with JemRec still in front and the phone still at the ear, and it
+back, with Joseph still in front and the phone still at the ear, and it
 played on in the earpiece once the ringing stopped. The watch is the
-screen's (`EarWatch`, in the view model): with JemRec's screen closed for good -
+screen's (`EarWatch`, in the view model): with Joseph's screen closed for good -
 from Recents, the recording playing on under the system's controls - nothing
 follows the phone through a call, and it plays on where it was, as before 1.1.
 A test runs 2,000 random runs of
@@ -2726,7 +2726,7 @@ tapped for Play on the Honor, and in a call recorder can read as "call back".
 In the player's bar beside the time it cut Multitrack's timecode off at
 360 dp, so it sits beside the name. It is the screen's alone: the system's
 controls - a lock screen, a car - may play, pause and seek, never move it
-(`SessionPlayer.TRANSPORT`). JemRec reopened while one plays at an earpiece
+(`SessionPlayer.TRANSPORT`). Joseph reopened while one plays at an earpiece
 the button chose finds it there.
 
 Where it lives: `AtTheEar` decides, in plain Kotlin; `EarWatch` reads the
@@ -2916,7 +2916,7 @@ only from medium height up in their example; the width is where the room is.
 
 ## A tap while the app is checking
 
-Each time JemRec comes to the front it checks where setup stands and reads
+Each time Joseph comes to the front it checks where setup stands and reads
 again everything it shows - the recordings, the recorder, every setting.
 What a tap does meanwhile is one table, an action a row with its reason (`Action`, in
 `ui/Actions.kt`):
@@ -2960,7 +2960,7 @@ What a tap does meanwhile is one table, an action a row with its reason (`Action
 
 ## One window
 
-JemRec's own ways in to its screen - the Quick Settings tile, the media
+Joseph's own ways in to its screen - the Quick Settings tile, the media
 notification, every notification that opens it - start it with
 `MainActivity.open`'s flags: NEW_TASK, CLEAR_TOP and SINGLE_TOP, as deep links
 did already. A plain tap - a notification without a button, the tile, the
@@ -2978,15 +2978,15 @@ row is let go, not kept to jump to later. Any link lets a question
 left open go - "Start fresh?", "Delete all for good?": left, it came back
 unasked on the next visit. The window there is comes forward, its intent
 through `onNewIntent`, and what is on top of it in its task, such as a picker
-opened from JemRec, is finished - Android's permission question too, which
+opened from Joseph, is finished - Android's permission question too, which
 is then no answer: the call-log offer stays, where it went for good. For an
 opening - a plain tap, or the
-launcher with JemRec on top - what a new window did, the keep-alive armed,
+launcher with Joseph on top - what a new window did, the keep-alive armed,
 the notification listener rebound, a background kill looked for, the window
 brought forward does too; a button's link never opened a window, and does
 not. The activity is `singleTop`, so the tile's long press, which Android
-starts, reaches it when it is on top. The launcher brings JemRec's task
-forward with a picker left open still there. Over a task JemRec began
+starts, reaches it when it is on top. The launcher brings Joseph's task
+forward with a picker left open still there. Over a task Joseph began
 another way - by a notification, the tile - the launcher makes a new window
 over the picker (measured with `am start` on the Android 12 and 17 AVDs,
 2026-11-08), which
@@ -3006,10 +3006,10 @@ screen is in front, and over a locked call where no heads-up can show or the
 power key is pressed under one: *Notifications off*, in
 [after the call](#after-the-call-and-when-something-is-wrong), has the
 measurement) has a task of its own: in
-JemRec's, its NEW_TASK and CLEAR_TASK cleared that task, and the window in
+Joseph's, its NEW_TASK and CLEAR_TASK cleared that task, and the window in
 it (read from the code; 0.29 did the same).
 
-The window comes back where it was left after Android ends JemRec's process
+The window comes back where it was left after Android ends Joseph's process
 in the background, as Android does whenever it needs the memory: the screen,
 the home tab, each list's search and chips, the recordings picked. A
 ViewModel does not outlive its process, so it keeps them in its
@@ -3033,7 +3033,7 @@ the window again from its saved state with a view model made new
   then, and is then removed for good. In the standard Recordings folder that
   is Android's own trash, so other apps stop seeing the file at once. In a
   folder you chose, the file is renamed the way Android's trash names it
-  (`.trashed-<expiry>-<name>`, hidden from most file managers), and JemRec
+  (`.trashed-<expiry>-<name>`, hidden from most file managers), and Joseph
   removes it when the 30 days are up. In a name Honor's Phone app could match
   (`HonorNames`) the `@` is written `%40` and the `_` `%5F`, as it plays any file in its folder that
   holds the number and the time: with the `@` gone alone, a deleted recording kept
@@ -3041,14 +3041,14 @@ the window again from its saved state with a view model made new
   2026-11-06). Recently deleted restores one at a time, or
   all at once (*Restore all*), and *Delete all for good* empties it now,
   after a question saying it cannot be undone - wherever each waits, with
-  Android's own dialog for a file it does not count as JemRec's. Until 0.19
+  Android's own dialog for a file it does not count as Joseph's. Until 0.19
   only time emptied it, by choice; the user asked for both (2026-10-23). An
   emulator check taps both in the real screen and finds the file gone from
   Android's trash and the disk; Robolectric has no MediaStore to try it on.
   Android 17 added a trash to folders, and its folder provider reads the
   renamed file as trashed: it reports `.trashed-<expiry>-<name>` as `<name>`,
   marked restorable (the Android 17 emulator and the Honor, 2026-10-26), where
-  the Android 12 and 13 emulators report the name as given. Up to 0.21, JemRec
+  the Android 12 and 13 emulators report the name as given. Up to 0.21, Joseph
   read only that name, so on Android 17 a recording deleted in a chosen folder
   stayed in the list, never reached Recently deleted and was never removed
   (issue #51). It now reads the name from the end of the document's ID, which
@@ -3056,7 +3056,7 @@ the window again from its saved state with a view model made new
   the ID does not say. Android 17's own folder trash was tried and set aside:
   `trashDocument` moves the file out of the folder, to
   `/sdcard/.trash-storage`, and restoring it from there was refused to
-  JemRec's grant on the folder. A second emulator check repeats the first in a
+  Joseph's grant on the folder. A second emulator check repeats the first in a
   folder picked through Android's picker, and backdates one there for the
   daily pass to remove; on the code before the fix it fails on Android 17.
 - **Every copy is a row.** In Recently deleted a file is a file with a time
@@ -3081,7 +3081,7 @@ the window again from its saved state with a view model made new
   once a day at most in a keep-alive run, so they wait with it: for a
   network, which its runs ask for ([Coming back without
   you](#coming-back-without-you)), and under the Battery setting
-  *Restricted* for JemRec to be opened - a day or more late then, and
+  *Restricted* for Joseph to be opened - a day or more late then, and
   nothing lost (review, 2026-11-18).
 - **Share's `.m4a` is a copy of the call** - made in the app's own folder on
   the phone (`Android/data/…/files/shares`), handed out by the FileProvider
@@ -3103,8 +3103,8 @@ the window again from its saved state with a view model made new
   be 0 bytes is looked at first: unknown is not empty. A file left empty by a
   save that was killed stays in the folder, unlisted, as nothing can tell it from
   somebody else's.
-- **Recordings Android does not count as JemRec's** - typically ones made
-  before a reinstall. Android asks before JemRec may move them, in its own
+- **Recordings Android does not count as Joseph's** - typically ones made
+  before a reinstall. Android asks before Joseph may move them, in its own
   dialog. Deleting them from the list, or changing an auto-delete rule, shows
   that dialog. The daily auto-delete pass has nobody to ask, so it leaves them
   alone.
@@ -3133,7 +3133,7 @@ recording now carries its own marks.
   told to write any (read from a recording's first bytes on the Honor). So
   the muxer writes each recording into a work file in the app's private
   storage (not its cache, which Android empties when storage runs low), and
-  the file is copied into place with that one page swapped for JemRec's:
+  the file is copied into place with that one page swapped for Joseph's:
   `JEMREC=1`, and `JEMREC_MESSAGE`, `JEMREC_DIRECTION`, `JEMREC_CALLER`,
   `JEMREC_KEEP`, and from 1.2 `JEMREC_START` (when it began, in UTC),
   `JEMREC_PART` (one of a call's parts) and `JEMREC_CALL` (a part joined
@@ -3150,7 +3150,7 @@ recording now carries its own marks.
   media scanner read a copy tagged this way as 20 s, as it did the untagged
   one; with a standard `ARTIST` field added it showed that artist, so it
   reads the page, zeros and all; the `JEMREC_*` fields show in no music app.
-  A message JemRec saved and tagged on an emulator, put in
+  A message Joseph saved and tagged on an emulator, put in
   `Sounds/CallRecord` under the Honor name of a real call, got that call its
   Play button in Honor's Phone app, which played it to the end in Honor's
   Recorder. And the 0.19.2 debug build, installed fresh beside 50 older
@@ -3162,7 +3162,7 @@ recording now carries its own marks.
   kept, or not, rewrites that one page in place at the same length - a few
   hundred bytes, not the file. A recording from before this has no room,
   and after a reinstall Android counts the old install's files as nobody's
-  and will not let JemRec write them without asking (a
+  and will not let Joseph write them without asking (a
   `RecoverableSecurityException`, on the Android 17 emulator, 2026-10-24);
   for those the mark is kept in the app only, as every mark was before - so
   a mark changed on such a file goes back to what the file says at the next
@@ -3178,7 +3178,7 @@ recording now carries its own marks.
   deleted, for a query that failed, for a permission taken back or another
   folder chosen, and comes back the same file. Up to 0.28 its name was forgotten
   as it left, so the file was read again on its return, and a keep mark taken
-  off a file JemRec may not write came back from the file. A name that is not
+  off a file Joseph may not write came back from the file. A name that is not
   listed now stays read, the newest 2000 of them, so the record does not grow
   with every recording ever deleted; past that a name goes, and its file is read
   again if it ever returns.
@@ -3193,13 +3193,13 @@ recording now carries its own marks.
   date (by 4 s on the Android 17 emulator), and a row with no caller showed
   that date: it would have jumped to the moment of the tap. It now shows the
   call's start, from the name - as the day it is listed under, and a named
-  row's time, already did. Only a file whose name is not JemRec's still
+  row's time, already did. Only a file whose name is not Joseph's still
   shows its own date.
 - **Seeing them at all.** After a reinstall Android counts the old
   install's files as nobody's, and an app sees those only with a permission:
   `READ_MEDIA_AUDIO` from Android 13. Android 12 has only
   `READ_EXTERNAL_STORAGE`, which reads every photo, video and audio file;
-  JemRec did not ask for it, and on 12 listed no recording from before a
+  Joseph did not ask for it, and on 12 listed no recording from before a
   reinstall, tags or none (the emulator check, 2026-10-24). The user chose to
   ask for it there too, on the same card, capped at 12 in the manifest.
 - **What it does not cover.** A phone call's caller is still the
@@ -3212,7 +3212,7 @@ recording now carries its own marks.
 ## After the call, and when something is wrong
 
 A recorder that stops recording without saying so is worse than none: you find
-out on the day you need the call. So JemRec says so, in notifications - and
+out on the day you need the call. So Joseph says so, in notifications - and
 on its home screen, where a notification cannot.
 
 - **After each call** - who it was with and how long, with Play, Share and
@@ -3486,7 +3486,7 @@ on its home screen, where a notification cannot.
   in the zone the phone is in now, and after travel every older recording
   was matched hours off its call (round 13, read in the code); a recording
   saved before 1.2 has only its name. And
-  "JemRec is not recording calls", due two minutes into a recorder down, is
+  "Joseph is not recording calls", due two minutes into a recorder down, is
   posted silently while the audio mode is anything but normal: Android mutes
   every notification while telephony is not idle, a ring included (AOSP
   NotificationAttentionHelper.disableNotificationEffects), and in an app's
@@ -3495,7 +3495,7 @@ on its home screen, where a notification cannot.
   when no service saw the call (review rounds 10, 11). It is posted again
   with its sound once the mode is normal - at the call's end by its service,
   else at the next revive (rounds 12, 13: marked said, it was never heard) -
-  unless the user swiped it away or opened JemRec (round 14). The reconcile and the call's watch with no
+  unless the user swiped it away or opened Joseph (round 14). The reconcile and the call's watch with no
   recorder count a call up only in a call's mode - a phone call's or an
   app's - not a ringtone's, which another app can leave set: they waited on
   it for ever (read from AOSP, not produced) - but a messenger call's watch
@@ -3532,7 +3532,7 @@ on its home screen, where a notification cannot.
   redialled the instant
   the phone reads idle with exact call tracking on (Telecom's list), a
   second after the mode went normal with it off (the mode; the check reads
-  `dumpsys telecom` to see Telecom bound no call service of JemRec's then,
+  `dumpsys telecom` to see Telecom bound no call service of Joseph's then,
   and did with tracking on), and after a recorder started between the calls
   (a recorder started since, which marks the part; in the other two a
   joined start and a recorder started since both held, so the joined rule
@@ -3580,36 +3580,36 @@ on its home screen, where a notification cannot.
   recorded, but silent* at once (the Honor, 2026-11-19). A message cut short
   says so in the message's own notice, and the early one goes.
 - **Recording saved elsewhere** (1.2) - once, at the first call saved away from
-  the folder chosen in Settings because JemRec can no longer reach it: moved,
+  the folder chosen in Settings because Joseph can no longer reach it: moved,
   deleted, its drive taken out, or its access taken back (Android lets a folder's grant go when the
   folder moves). Home says the same while it lasts, with *Choose again*, and
   Settings' *Saving to* with *Change* - the causes in one wording
-  (`FolderAccess.WHY_LOST`), as two of the three had lost the drive. Choosing a folder Android would not let JemRec keep is
+  (`FolderAccess.WHY_LOST`), as two of the three had lost the drive. Choosing a folder Android would not let Joseph keep is
   refused, and said, rather than taken and fallen back from at every call; a
   folder chosen before lets its grant go. Saved in the folder again - a drive
   put back - what was said goes, so its next loss is said again.
-- **Battery use is Restricted** (1.2) - once, at a start of JemRec's process
-  while the user's Battery setting for it is *Restricted* and JemRec is on
+- **Battery use is Restricted** (1.2) - once, at a start of Joseph's process
+  while the user's Battery setting for it is *Restricted* and Joseph is on
   and set up, and on home while it lasts, with *Open App info*
   (`BatteryHealth`). Lifted, it goes at the next reading of the window or the
   keep-alive's next run, which reads it. What it costs is under
   [Stopped in the background](#stopped-in-the-background).
 - **Locking your phone stops the recorder** (1.7) - once, at a start of
-  JemRec's process, as JemRec is switched on, or at a keep-alive run, while
+  Joseph's process, as Joseph is switched on, or at a keep-alive run, while
   the Default USB configuration is a data mode, the lock is a PIN, pattern or
-  password, and JemRec is on and set up; and on home while it lasts, the card
+  password, and Joseph is on and set up; and on home while it lasts, the card
   and the notification with *Set to No data transfer* (`UsbDefault`). Set,
   set by hand, or the lock no longer secure, it goes at the tap or the next
   reading; *Not now* on home takes it away too. See [A screen lock and the
   USB default](#a-screen-lock-and-the-usb-default).
 
-**A tap, and a button.** A problem's tap opens JemRec where the problem is
+**A tap, and a button.** A problem's tap opens Joseph where the problem is
 shown - home's card or header, the Calls tab narrowed to the calls not
 recorded, Settings with its row for the phone's background settings brought
-into view for a phone stopping JemRec in the background - and its one button does the
+into view for a phone stopping Joseph in the background - and its one button does the
 fix: *Open App info*, *Set to No data transfer*, *Choose again* (Android's folder picker at once),
 *Self-test*, the phone maker's screen, *Allow this Wi-Fi* or *Pair again*.
-Each tap and button names JemRec's own activity - a deep link, which then
+Each tap and button names Joseph's own activity - a deep link, which then
 opens Android's screen - never an implicit intent: one in a notification's
 PendingIntent can be answered by another app's activity claiming the same
 action. *Open App info* was the one that did not, until CodeQL's
@@ -3621,7 +3621,7 @@ directly to that notification" (developer.android.com, Notifications). Until
 by `ProblemNotificationTest` and, for its callers, `ProblemButtonsTest`).
 
 **Notifications off.** Home says what is off and what it costs: all of
-JemRec's, *Record this call?* in Ask first - then no call is recorded, and the
+Joseph's, *Record this call?* in Ask first - then no call is recorded, and the
 header says *Cannot record* with *Tap to turn on notifications*, unless
 [the button over calls](#the-button-over-calls) asks in its place - or
 *Recording problems*. And in Ask first, its question turned down - below *Urgent*, the
@@ -3653,7 +3653,7 @@ away; and a change of the mode or tracking re-words that notification only
 while it is up - re-posted after the user put it away, it came back with its
 sound (`setOnlyAlertOnce` holds only for one "already showing"). Until
 1.2 notifications refused after setup - in Android's settings, or taken back
-from an app left unused - put JemRec back on setup's first screen, recordings
+from an app left unused - put Joseph back on setup's first screen, recordings
 and Off out of reach, while the recorder went on recording. The channels for
 after each call, recording problems, messages and *Record this call?* are
 made at the app's start, so each can be found in Android's settings before
@@ -3666,7 +3666,7 @@ None of it needs a permission the app did not already have.
 
 A call that comes out wrong on a phone nobody here has held can only be
 understood from that phone. A Galaxy M34's Wi-Fi call came out with one side
-([issue #37](https://github.com/jemcik/JemRec/issues/37)), and nothing on the
+([issue #37](https://github.com/Khaledhassan12/JOE/issues)), and nothing on the
 phone could say why: the recorder's log says which way each call was recorded,
 but it is out of reach without a computer, and replaced at the recorder's next
 start.
@@ -3695,10 +3695,10 @@ themselves; on 12 the app says *Report copied*, as Android's guidance asks
 
 ## A notification's last words
 
-Three of JemRec's notifications are a foreground service's own: the call's, the
+Three of Joseph's notifications are a foreground service's own: the call's, the
 pairing card, and playback's, which is Media3's to post. Android shows such a
 notification from a queue, not in the call that hands it over, and until 1.8.1
-what JemRec said last in the first two could be lost there.
+what Joseph said last in the first two could be lost there.
 
 **The queue** (`ServiceRecord.postNotification`, read in AOSP on Android 12,
 13, 14, 15, 16 and 17, 2026-11-25: the same in all). `startForeground` keeps
@@ -3719,7 +3719,7 @@ staying over a call being recorded again; such wakes one after another,
 is followed by one more, alone, half a second after the last of them, saying
 what is so by then (`CallMonitorService.again`); the recorder's end of the call
 drops one still to come, or "Call in progress" would be up while the call is
-saved. It puts right a loss of JemRec's own too: the posts come from the main
+saved. It puts right a loss of Joseph's own too: the posts come from the main
 thread and the jobs', each reading the state and then posting, so an older
 reading could be posted last (read in the code, not produced).
 
@@ -3769,23 +3769,23 @@ permission a call recorder does not explain is one its user has to guess at:
 | --- | --- |
 | `INTERNET` | Not about the internet: Android requires it for any TCP socket, including one to `127.0.0.1`. |
 | `ACCESS_NETWORK_STATE` | To tell whether there is Wi-Fi to rebuild the recorder over, instead of trying and failing - and for the background checks to ask Android for a network to run with (from Android 14 a job that asks for one needs it). |
-| `WRITE_SECURE_SETTINGS` | Granted by the app to itself over its own ADB session. Nothing but a shell can grant it, so no user can be talked into it. It lets JemRec switch Wireless debugging on for each start of the recorder, USB debugging back on when the phone turns it off, and debugging off with JemRec when you ask it to. |
+| `WRITE_SECURE_SETTINGS` | Granted by the app to itself over its own ADB session. Nothing but a shell can grant it, so no user can be talked into it. It lets Joseph switch Wireless debugging on for each start of the recorder, USB debugging back on when the phone turns it off, and debugging off with Joseph when you ask it to. |
 | `POST_NOTIFICATIONS` | The recording notice, the ask-first prompt, the pairing code box. |
-| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | To stay alive while a call is being recorded and while the finished file is collected; while the recorder is restarted after a computer's cable comes out; and for the seconds it takes to warn that the phone stopped JemRec in the background. `SPECIAL_USE` is the honest type: the microphone type would need a microphone permission this app does not hold. |
+| `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | To stay alive while a call is being recorded and while the finished file is collected; while the recorder is restarted after a computer's cable comes out; and for the seconds it takes to warn that the phone stopped Joseph in the background. `SPECIAL_USE` is the honest type: the microphone type would need a microphone permission this app does not hold. |
 | `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | To play a recording on with the screen off, in `PlaybackService` ([playing in the background](#playing-in-the-background)). It plays; it never records. |
 | `RECEIVE_BOOT_COMPLETED` | A reboot kills the recorder; this is what arms the job that rebuilds it. |
 | `READ_MEDIA_AUDIO` | To list recordings made before a reinstall. Refusing it only hides those. |
-| `READ_EXTERNAL_STORAGE` | Android 12 only, which has no `READ_MEDIA_AUDIO`: the same, to list recordings made before a reinstall. It covers photos and videos too; JemRec reads only its own folder. Refusing it only hides those. |
+| `READ_EXTERNAL_STORAGE` | Android 12 only, which has no `READ_MEDIA_AUDIO`: the same, to list recordings made before a reinstall. It covers photos and videos too; Joseph reads only its own folder. Refusing it only hides those. |
 | `READ_CALL_LOG`, `READ_CONTACTS` | Optional. The only way to know who a call was with: to label a recording, to name a file after the caller or their number, to keep or leave out a call by who it was with, and, for the call log, to notice a call that went unrecorded. |
-| `MANAGE_ONGOING_CALLS` | For exact call tracking. Not one an app can ask for: the daemon allows it, as the shell, while the switch is on. Android then tells JemRec when each call is answered and ends. Tracking acts on a call in one case only: it hangs up the answering machine's call if the recorder is lost mid-message. The machine's answering is the recorder's, as the shell. |
+| `MANAGE_ONGOING_CALLS` | For exact call tracking. Not one an app can ask for: the daemon allows it, as the shell, while the switch is on. Android then tells Joseph when each call is answered and ends. Tracking acts on a call in one case only: it hangs up the answering machine's call if the recorder is lost mid-message. The machine's answering is the recorder's, as the shell. |
 | `USE_FULL_SCREEN_INTENT` | Keeps Ask first's question on screen during a call until you answer it, on phones that show pop-ups as Android does; without it, a minute. Given at install; if you turn it off in Android's settings, the question still waits in the shade, and in Ask first home says what it costs. Not used while the button over calls asks. |
-| `SYSTEM_ALERT_WINDOW` | For Ask first's *Record button over calls*, and nothing else is drawn with it. Not held until you switch the button on: the recorder then allows it, as the shell, or Android's own page does (*Display over other apps*); switched off, the recorder takes it back, and where none is running JemRec says it is still allowed. |
+| `SYSTEM_ALERT_WINDOW` | For Ask first's *Record button over calls*, and nothing else is drawn with it. Not held until you switch the button on: the recorder then allows it, as the shell, or Android's own page does (*Display over other apps*); switched off, the recorder takes it back, and where none is running Joseph says it is still allowed. |
 | `VIBRATE` | So Ask first's question can be felt in a phone call, where Android drops every notification's own vibration - only if its notification vibrates in Android's settings. Given at install. |
 | `WAKE_LOCK` | So the keep-alive job can finish its few seconds of work, and so a phone with its screen off stays awake while it brings the recorder back after a USB cable, a minute and a half at most. WorkManager declares it too. And for the lock a phone app holds in a call, which darkens the screen at the ear ([playing at your ear](#playing-at-your-ear)); the proximity sensor it goes by needs no permission. |
 
 No request to any server either. *Newest version*, in Settings' About,
 hands GitHub's address for the newest release to the browser, which makes
-the request; JemRec has no updater, which would need both the internet and
+the request; Joseph has no updater, which would need both the internet and
 the right to install apps. The version shown beside it is the one a copied
 report gives (`appVersion`).
 
@@ -3798,7 +3798,7 @@ defines for this app alone when it registers a receiver as not-exported.
 
 ## When the phone refuses the grant
 
-Setup ends by granting JemRec `WRITE_SECURE_SETTINGS` over its own ADB session.
+Setup ends by granting Joseph `WRITE_SECURE_SETTINGS` over its own ADB session.
 OPPO, OnePlus and realme phones refuse it out of the box: their system takes a
 list of permissions away from the shell while `persist.sys.permission.enable`
 is `true`, which is how they ship, and `pm grant` answers *Neither user 2000 nor
@@ -3837,7 +3837,7 @@ So, since 0.25.2:
   and both switches off for *Turn all debugging off*, which the app then
   finishes itself once the recorder has gone (inferred: an emulator does not
   refuse the write). The one nothing can finish is
-  the recorder's off when JemRec is uninstalled: the app is gone. So the
+  the recorder's off when Joseph is uninstalled: the app is gone. So the
   cards and docs say to leave it that way.
 - The recorder logs what Android said when it could not allow exact call
   tracking, and on these phones the self-test names the switch.
@@ -3848,8 +3848,8 @@ build answers with #64's refusal and Try again then grants for real.
 
 ## What stays switched on
 
-**USB debugging stays on while JemRec is on; Wireless debugging only while it
-starts its recorder** - and while JemRec is off too, unless you choose
+**USB debugging stays on while Joseph is on; Wireless debugging only while it
+starts its recorder** - and while Joseph is off too, unless you choose
 otherwise (see [Off, and debugging with it](#off-and-debugging-with-it)). USB
 debugging is what keeps `adbd` alive when Wi-Fi drops or Wireless debugging
 goes off; with both off, `adbd` stops and the recorder with it. (Measured on
@@ -3866,7 +3866,7 @@ One you switch on yourself stays on.
 **One more of the phone's settings, only at your tap** (1.7): Developer
 options' *Default USB configuration*, set to *No data transfer* by *Set to No
 data transfer* on home's card or its notification ([A screen lock and the USB
-default](#a-screen-lock-and-the-usb-default)). JemRec never sets it back - not
+default](#a-screen-lock-and-the-usb-default)). Joseph never sets it back - not
 at Start fresh, nor when it is uninstalled; it is yours to change again in
 Developer options.
 
@@ -3887,7 +3887,7 @@ the cable in (off the cable not read), the first posted for each start and
 taken down as its session closed, nothing for Wireless debugging merely being
 on, as AOSP has it
 (`showAdbConnectedNotification`). Setup says all of the above before you
-switch anything on, then asks whether JemRec should hide that notification.
+switch anything on, then asks whether Joseph should hide that notification.
 Only on a yes does it get notification access, and it then snoozes nothing
 but Android's own debugging notifications, matched by their system ID, or by
 the word "debugging" on a ROM that numbers them differently. Settings can
@@ -3907,22 +3907,22 @@ after a revive's session has started the recorder, so on the OnePlus, on
 Wi-Fi, Show who called said "it needs Wi-Fi" and could not be turned on
 (2026-11-12; Hide the debugging notification goes the same way, read from
 the code). Where no recorder answers - none up, one from before 0.31, one
-slow to answer - a session was still the way until 1.5; since then JemRec
+slow to answer - a session was still the way until 1.5; since then Joseph
 starts the recorder, as *Tap to start again* does, and asks the one then up:
 the start replaces an older one and finds a slow one up. Where none can be
-started - no Wi-Fi and no port, JemRec off with all debugging - it is no
+started - no Wi-Fi and no port, Joseph off with all debugging - it is no
 answer, as no session could be had either.
 
 Either grant runs to its end once begun, and only then saves its switch on.
 Since 1.0 Settings follows both switches as saved, as it follows the record
-switch: JemRec closed from Recents during a grant and opened again showed the
+switch: Joseph closed from Recents during a grant and opened again showed the
 switch off until the screen was next read, though the grant then saved it on.
 
-To switch debugging off for good, uninstall JemRec first. If the recorder is
+To switch debugging off for good, uninstall Joseph first. If the recorder is
 running, it notices the uninstall within a few minutes, turns both switches off
 and exits - on an OPPO, OnePlus or realme phone only while its *Disable system
 optimization* switch is set as setup asked ([when the phone refuses the grant](#when-the-phone-refuses-the-grant));
-either way, once JemRec is gone nothing turns them back on. Its off-Wi-Fi
+either way, once Joseph is gone nothing turns them back on. Its off-Wi-Fi
 shield stands down first, as for debugging off: until 0.31 its ten-second
 check could put USB debugging back on in the moment before the recorder
 exited (read from the code).
@@ -3940,26 +3940,26 @@ at its daily check, or as debugging starts - the phone's start, or a switch-on
 with the other debugging switch off, which a revive's Wireless debugging off
 and on can be (`AdbDebuggingManager`, read in AOSP, android11-release and main,
 2026-11-15; `adbd_notify_framework_connected_key` in adbd's `adb.cpp`). With
-USB debugging on, as JemRec keeps it, switching Wireless debugging on or off -
+USB debugging on, as Joseph keeps it, switching Wireless debugging on or off -
 each start's, since 1.5 - writes nothing: the thread that keeps the list
 counts its users, and writes the list only as the first starts
 (`startAdbDebuggingThread`, read 2026-11-21). USB debugging switched back on
 with Wireless debugging off - after the Honor's Developer options, say - is
 debugging starting, which does; the daily check would within the day anyway.
-JemRec connects over Wireless debugging - to port 5555 only with Start
+Joseph connects over Wireless debugging - to port 5555 only with Start
 without Wi-Fi, whose revives would renew it (read, not measured) - so its
 pairing ends a week after setup, however often it connects. The recorder runs
 on - once up it needs no ADB - but the next time it has to be started, after a
-restart or a cable out on the Honor, the phone turns JemRec away, and home goes
+restart or a cable out on the Honor, the phone turns Joseph away, and home goes
 to the pairing step.
 
 Measured on the Honor, 2026-11-15: at 19:44:46 the cable to a computer came
 out, `adbd` stopped as it does there ([Unplugged from a
 computer](#unplugged-from-a-computer)), Wireless debugging was switched off and
 on, and each of five connections in the next two minutes was refused; `dumpsys
-adb` then listed the computer's key and not JemRec's. The same unplug at 01:13
+adb` then listed the computer's key and not Joseph's. The same unplug at 01:13
 that day had brought the recorder back in 16.6 s. On the Android 17 emulator
-the same day, with the time set to two minutes: JemRec paired at 20:47:49,
+the same day, with the time set to two minutes: Joseph paired at 20:47:49,
 connected anew at 20:51:01, and its key was gone at 20:51:05, three seconds
 after the change - the connection already open kept working. Set to 0, the key
 stayed past the same two minutes, through a new connection and the same check.
@@ -3969,19 +3969,19 @@ stayed past the same two minutes, through a new connection and the same check.
 phones that show it - the Honor's Settings has no such switch, only *Revoke USB
 debugging authorizations* (its resources, read 2026-11-15) - and it keeps every
 pairing - a computer allowed over a cable too - so
-setup asks first: *Keep JemRec paired*, right after the debugging question,
-and once of installs set up before 1.1. Settings → Keep JemRec paired changes
+setup asks first: *Keep Joseph paired*, right after the debugging question,
+and once of installs set up before 1.1. Settings → Keep Joseph paired changes
 the answer. The switch shows Android's setting as it is: turned back on by hand,
 it shows off, and nothing turns it off again.
 
 The recorder writes it, as the shell, and first keeps what it was in a file of
 its own in `/data/local/tmp`. Turned off in Settings, at Start fresh, and when
-JemRec is uninstalled (the recorder notices within five minutes, as for the
+Joseph is uninstalled (the recorder notices within five minutes, as for the
 debugging switches above), it puts that back - while the setting still reads
 off: a value changed since is left as it is. Only a running recorder can: at
 Start fresh with none up, the put back waits for the one the next setup
-starts, and JemRec uninstalled while it is off with all debugging off leaves
-the timeout off. A timeout off before JemRec asked
+starts, and Joseph uninstalled while it is off with all debugging off leaves
+the timeout off. A timeout off before Joseph asked
 is the user's: nothing is kept, nothing put back. A choice made with no
 recorder up - setup asks before pairing - waits, and goes to the next recorder
 the app finds up, with the settings it sends each.
@@ -3989,7 +3989,7 @@ the app finds up, with the settings it sends each.
 ## Off, and debugging with it
 
 **Some banking apps will not open while Developer options or debugging is on**
-(issue #37). Settings → *When JemRec is off* chooses what goes off with JemRec,
+(issue #37). Settings → *When Joseph is off* chooses what goes off with Joseph,
 by the record button or the Quick Settings tile (`DebugSwitchesOff`):
 
 | Choice | Switches off | Back on |
@@ -3998,7 +3998,7 @@ by the record button or the Quick Settings tile (`DebugSwitchesOff`):
 | Hide Developer options | Developer options | instantly, anywhere |
 | Turn all debugging off | Developer options, USB debugging | needs Wi-Fi - or *Start without Wi-Fi* - about 15 s; no answering machine until then |
 
-Wireless debugging is in neither since 1.5: it is off already while JemRec
+Wireless debugging is in neither since 1.5: it is off already while Joseph
 runs ([Wireless debugging, only to start](#wireless-debugging-only-to-start)),
 and the screen says so under the choices. One you switched on yourself goes
 off with the last two, and On puts it back.
@@ -4015,7 +4015,7 @@ The three are what each switch costs, measured on the Honor (Android 17),
   USB debugging on and no cable, the recorder kept its process from 20:51 to
   21:01 through Wi-Fi off and on, almost six minutes locked and a real call,
   recorded both sides (-32 and -30 dB). Nothing switched it back on, not
-  Android when Wi-Fi returned and not JemRec. With the cable in, two heartbeats
+  Android when Wi-Fi returned and not Joseph. With the cable in, two heartbeats
   2.5 minutes apart said the same.
 - **USB debugging** is what keeps `adbd` up, and the recorder lives in `adbd`'s
   cgroup. Off, both go - on the Honor even with Wireless debugging on - and
@@ -4041,14 +4041,14 @@ writes Wireless and then USB debugging off, after a new command
 (`COMMAND_DEBUGGING_OFF`): the recorder is never frozen, so it is the one that
 waits out a call or a fetch in progress, gives the microphone back if a message
 left it muted, and stops its own shield from putting USB debugging back. The
-second write stops `adbd`, and the recorder goes with it. JemRec writes down
+second write stops `adbd`, and the recorder goes with it. Joseph writes down
 what it switched off - only what was on, so Wireless debugging already off away
-from Wi-Fi is not switched on for nothing later, and not one JemRec switched
+from Wi-Fi is not switched on for nothing later, and not one Joseph switched
 on itself, still on in a start's seconds or after an off that could not be
 made: the next start switches that on, and off again - and On puts back
 exactly that, USB debugging before Wireless debugging, then starts the
 recorder. A new
-choice made while JemRec is off applies from the next off.
+choice made while Joseph is off applies from the next off.
 
 **Nothing brings debugging back behind the user's back.** Every way the
 recorder is revived - the keep-alive job, the Wi-Fi and cable watches, boot,
@@ -4060,18 +4060,18 @@ stands down. Off and On ask the switch again once they have the lock, and a
 keep-alive or watch about to stand down asks again too: an Off taken back
 while it waited writes nothing. Until 0.28 a revive asked before the lock and not again, and one
 queued as Off came had USB debugging back on - reproduced in the unit tests,
-two revives queued and an Off between them. While JemRec is off with
+two revives queued and an Off between them. While Joseph is off with
 Developer options hidden, a revive (after a reboot, or a cable from a computer)
 turns Wireless debugging on to start the recorder and off again once it is up
 - since 1.5 by the recorder, as after any start, and no longer written down:
-until then On switched it on again for nothing. One found on that JemRec did
+until then On switched it on again for nothing. One found on that Joseph did
 not switch on goes off and is written down, as before.
 A recorder that dies while it waits out a call - a computer's cable pulled -
 leaves its off unfinished; the next revive or keep-alive run that finds no
 recorder finishes it, once; one still up whose Off was cut short before it
 answered - the app killed while it asked - is asked again by the next look,
-and goes. USB debugging the user switches on themselves while JemRec is off
-stays on. Switched off, JemRec takes down the recorder-down alert at once,
+and goes. USB debugging the user switches on themselves while Joseph is off
+stays on. Switched off, Joseph takes down the recorder-down alert at once,
 and again whenever it stands down: a recorder down is no problem then. Start fresh puts Developer options back,
 since setup sends the user there.
 
@@ -4140,7 +4140,7 @@ there to take its answer:
   (`Actions`, `Playback`, `Sharing`, `WaveformFill`, `Reading`,
   `RecordingsList`, `RecorderAndSetup`, `AnswerController`), and the view
   model's own watch of which screen shows, ended with it. They end when the
-  view model is cleared - JemRec closed from Recents; Back only moves it to
+  view model is cleared - Joseph closed from Recents; Back only moves it to
   the background since Android 12 - and with them anything only the screen
   would have shown.
 - **A component's own.** `CallMonitorService`, `PairingService` and the
@@ -4161,7 +4161,7 @@ there to take its answer:
   (`AfterCallReceiver`), and the debug build's receiver.
 
 Plain threads are left for three things: the check of the phone's own
-records of JemRec stopped in the background, at the process's start
+records of Joseph stopped in the background, at the process's start
 (`JemRecApp`) and at each open (`MainActivity`) - binder calls the first
 frame should not wait for; the waveform's decoder's workers; and the debug
 build's messenger-answering spike (`VoipAnswerSpike`).
