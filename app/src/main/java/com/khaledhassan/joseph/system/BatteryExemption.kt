@@ -1,5 +1,6 @@
 package com.khaledhassan.joseph.system
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -33,7 +34,14 @@ object BatteryExemption {
     fun notice(granted: Boolean?, on: Boolean): Boolean = granted == false && on
 
     /** The system's dialog for Joseph alone; where a phone has none, the
-     *  list of apps it opens onto. */
+     *  list of apps it opens onto.
+     *
+     *  Lint's BatteryLife check holds this request to Google Play's content
+     *  policy. Joseph is not on Play: it comes from this project's GitHub
+     *  Releases and F-Droid (README, docs/DEVELOPMENT.md), neither of which has
+     *  that policy, and without the allowlist its keep-alive is held back
+     *  while the phone is idle, so a recording can be left uncollected. */
+    @SuppressLint("BatteryLife")
     fun ask(context: Context) {
         val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.fromParts("package", context.packageName, null))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
