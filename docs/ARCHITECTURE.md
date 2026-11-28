@@ -1422,7 +1422,7 @@ the other (read, not measured). A tap on the question opens its
 window (`RecordPromptActivity`), and leaves the question in the shade.
 
 Recordings are Opus in an Ogg container, in the phone's standard
-`Recordings/JemRec` folder, where any file manager or music app can open them.
+`Recordings/JOE` folder, where any file manager or music app can open them.
 You can point the app somewhere else.
 
 **Two channels.** Every recording is stereo. A messenger call, and a phone call
@@ -3065,7 +3065,7 @@ the window again from its saved state with a view model made new
   per name: the other could be neither restored nor deleted, *Delete all for
   good* left it there, and it went unseen when its time was up. The list keeps
   one row per name, as a row there stands for a call. One file is one row, even
-  with `Recordings/JemRec` itself chosen as the folder, where it is seen through
+  with `Recordings/JOE` itself chosen as the folder, where it is seen through
   both Android's trash and the folder, by one name and one expiry. In app
   storage a restore, the rename into the trash and a save each take a free name
   if that one is taken: a rename replaces the file that has it, and until 0.29 a
