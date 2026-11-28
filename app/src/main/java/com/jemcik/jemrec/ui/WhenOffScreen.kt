@@ -83,23 +83,23 @@ fun WhenOffScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifi
 internal fun whenOffFooter(state: UiState): List<String> = listOfNotNull(
     "Some banking apps won't open while Developer options or debugging is on. Try " +
         "Hide Developer options first; if your bank still refuses, Turn all " +
-        "debugging off. Turning JOE back on switches back on what it switched off.",
-    "Wireless debugging is off while JOE runs: JOE switches it on only for " +
+        "debugging off. Turning JemRec back on switches back on what it switched off.",
+    "Wireless debugging is off while JemRec runs: JemRec switches it on only for " +
         "the few seconds it takes to start its recorder. If you switch it on " +
         "yourself, the last two choices switch it off too.",
     when {
         state.startWithoutWifi ->
             "With Start without Wi-Fi on, debugging port 5555 stays open while " +
-                "JOE is off, unless Turn all debugging off goes with it."
+                "JemRec is off, unless Turn all debugging off goes with it."
         // Not "is open": with all debugging off adbd is stopped, and nothing
         // listens until On (as the Settings summary says).
         state.portSet ->
-            "Debugging port 5555 stays open until the phone restarts - while JOE " +
+            "Debugging port 5555 stays open until the phone restarts - while JemRec " +
                 "is off too, unless Turn all debugging off goes with it."
         else ->
             "To turn back on away from Wi-Fi after Turn all debugging off, switch on " +
                 "Start without Wi-Fi in Settings, under Debugging."
     },
-    "JOE is off now, so a new choice applies the next time you turn it off."
+    "JemRec is off now, so a new choice applies the next time you turn it off."
         .takeIf { !state.enabled },
 )
