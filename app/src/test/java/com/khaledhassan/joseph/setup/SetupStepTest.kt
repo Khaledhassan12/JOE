@@ -26,6 +26,7 @@ class SetupStepTest {
         var permissionsMissing: Boolean = false,
         var debuggingChoice: Boolean = true,
         var keepPairedChoice: Boolean = false,
+        var batteryChoice: Boolean = false,
         var backgroundChoice: Boolean = false,
         var recorderOn: Boolean = true,
         var complete: Boolean = false,
@@ -44,6 +45,7 @@ class SetupStepTest {
         override fun missingPermissions() = permissionsMissing
         override fun debuggingChoiceMade() = debuggingChoice
         override fun keepPairedChoiceNeeded() = keepPairedChoice
+        override fun needsBatteryAllowlist() = batteryChoice
         override fun needsBackgroundChoice() = backgroundChoice
         override fun recorderOn() = recorderOn
         override fun isComplete() = complete
@@ -106,6 +108,24 @@ class SetupStepTest {
         assertEquals(SetupStep.NEEDS_KEEP_PAIRED_CHOICE, stepOf(upgraded))
         assertEquals(SetupStep.NEEDS_KEEP_PAIRED_CHOICE, stepOf(World(keepPairedChoice = true, recorderOn = false, complete = true)))
         assertEquals(0, upgraded.retired)
+    }
+
+    @Test fun theBatteryQuestionComesAfterThePairingQuestionsAndBeforeTheVendorOne() {
+        val world = World(batteryChoice = true, backgroundChoice = true, wirelessDebugging = true)
+        assertEquals(SetupStep.NEEDS_BATTERY_ALLOWLIST, stepOf(world))
+        assertEquals(0, world.connectAttempts)
+        // The earlier questions lead it.
+        assertEquals(SetupStep.NEEDS_DEBUGGING_CHOICE, stepOf(World(debuggingChoice = false, batteryChoice = true)))
+        assertEquals(SetupStep.NEEDS_KEEP_PAIRED_CHOICE, stepOf(World(keepPairedChoice = true, batteryChoice = true)))
+        // Answered (or already allowed): the vendor step is next.
+        assertEquals(SetupStep.NEEDS_BACKGROUND_CHOICE, stepOf(World(backgroundChoice = true)))
+    }
+
+    @Test fun anInstallSetUpBeforeTheBatteryQuestionExistedIsAskedToo() {
+        val upgraded = World(batteryChoice = true, daemon = true, identity = true, complete = true)
+        assertEquals(SetupStep.NEEDS_BATTERY_ALLOWLIST, stepOf(upgraded))
+        assertEquals(0, upgraded.retired)
+        assertEquals(SetupStep.NEEDS_BATTERY_ALLOWLIST, stepOf(World(batteryChoice = true, recorderOn = false, complete = true)))
     }
 
     @Test fun theBackgroundQuestionComesRightAfterTheDebuggingOne() {

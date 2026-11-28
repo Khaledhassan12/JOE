@@ -86,6 +86,25 @@ enum class SetupStep {
     NEEDS_KEEP_PAIRED_CHOICE,
 
     /**
+     * JemRec is not on Android's battery-optimisation allowlist, and the user
+     * has not yet been asked. Any phone, not only those with a vendor screen:
+     * the allowlist is stock Android's (PowerManager), and an app on it is left
+     * out of Doze and App Standby - the two things that hold the keep-alive
+     * jobs and their network back while the phone is locked and idle
+     * (docs/ARCHITECTURE.md, Stopped in the background).
+     *
+     * Sits after the pairing questions and BEFORE the vendor "App launch"
+     * step: Android's own switch first, then the maker's. One tap on the
+     * system's dialog is the answer, whichever way it goes - JemRec reads the
+     * result as it is worked out again on return, so granted skips the step
+     * for good and refused does not ask twice. "Not now" skips as well. It
+     * blocks nothing, and a skipped or refused answer leaves a card on home
+     * (BatteryExemption) until it is allowed. Placed before the READY branches
+     * so an install set up before the question existed is asked too.
+     */
+    NEEDS_BATTERY_ALLOWLIST,
+
+    /**
      * This phone has a vendor "App launch" / auto-start screen (Honor, Huawei,
      * Xiaomi and the like), and the user has not yet been asked to let JemRec
      * run in the background there.
@@ -153,6 +172,7 @@ object Setup {
     private const val KEY_PAIRED = "setup_paired"
     private const val KEY_DEV_OPTIONS_CONFIRMED = "setup_dev_options_confirmed"
     private const val KEY_BACKGROUND_ASKED = "setup_background_asked"
+    private const val KEY_BATTERY_ASKED = "setup_battery_asked"
     private const val PERMISSION = android.Manifest.permission.WRITE_SECURE_SETTINGS
 
     fun hasSecureSettings(context: Context): Boolean =
@@ -244,6 +264,15 @@ object Setup {
      */
     fun backgroundChoiceMade(context: Context): Boolean =
         Prefs.of(context).getBoolean(KEY_BACKGROUND_ASKED, false)
+
+    /** Whether the battery-optimisation question (NEEDS_BATTERY_ALLOWLIST)
+     *  has been put to the user: the system's dialog opened, or Not now. */
+    fun batteryChoiceMade(context: Context): Boolean =
+        Prefs.of(context).getBoolean(KEY_BATTERY_ASKED, false)
+
+    fun markBatteryChoice(context: Context) {
+        Prefs.of(context).edit { putBoolean(KEY_BATTERY_ASKED, true) }
+    }
 
     fun markBackgroundChoice(context: Context) {
         Prefs.of(context).edit { putBoolean(KEY_BACKGROUND_ASKED, true) }
@@ -446,6 +475,7 @@ object Setup {
         fun missingPermissions(): Boolean
         fun debuggingChoiceMade(): Boolean
         fun keepPairedChoiceNeeded(): Boolean
+        fun needsBatteryAllowlist(): Boolean
         fun needsBackgroundChoice(): Boolean
         fun recorderOn(): Boolean
         fun isComplete(): Boolean
@@ -464,6 +494,10 @@ object Setup {
         override fun missingPermissions() = missingRuntimePermissions(context).isNotEmpty()
         override fun debuggingChoiceMade() = DebugNotificationCleaner.asked(context)
         override fun keepPairedChoiceNeeded() = KeepPaired.needsChoice(context)
+        // Asked once, and only while Android says it is not allowed.
+        override fun needsBatteryAllowlist() =
+            !batteryChoiceMade(context) &&
+                com.khaledhassan.joseph.system.BatteryExemption.granted(context) == false
         // The preference first: once answered, no walk of the vendor screens
         // (a package-manager call each) at every return to the app.
         override fun needsBackgroundChoice() =
@@ -519,6 +553,12 @@ object Setup {
         // The same, for keeping the pairing. See NEEDS_KEEP_PAIRED_CHOICE.
         if (world.keepPairedChoiceNeeded()) {
             return SetupStep.NEEDS_KEEP_PAIRED_CHOICE
+        }
+
+        // Android's own battery switch, any phone, before the maker's. See
+        // NEEDS_BATTERY_ALLOWLIST.
+        if (world.needsBatteryAllowlist()) {
+            return SetupStep.NEEDS_BATTERY_ALLOWLIST
         }
 
         // Also before the READY branches, and for the same migration reason,
@@ -882,6 +922,7 @@ object Setup {
             remove(KEY_PAIRED)
             remove(KEY_DEV_OPTIONS_CONFIRMED)
             remove(KEY_BACKGROUND_ASKED)
+            remove(KEY_BATTERY_ASKED)
         }
 
         if (hasSecureSettings(context) &&

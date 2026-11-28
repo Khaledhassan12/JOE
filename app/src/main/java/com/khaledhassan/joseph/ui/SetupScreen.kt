@@ -79,7 +79,8 @@ fun SetupScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
         // for that one question, and is not setting anything up - so it is
         // not greeted as if it were.
         val askingAfterSetup = (state.step == SetupStep.NEEDS_DEBUGGING_CHOICE ||
-            state.step == SetupStep.NEEDS_KEEP_PAIRED_CHOICE) &&
+            state.step == SetupStep.NEEDS_KEEP_PAIRED_CHOICE ||
+            state.step == SetupStep.NEEDS_BATTERY_ALLOWLIST) &&
             remember(state.step) { Setup.isComplete(context) }
 
         // titleLarge, the same style the app bar gives every other screen's
@@ -113,6 +114,10 @@ fun SetupScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifier
             // Keeping the pairing, which turns Android's own timeout off: the
             // user's to decide, the same way. See NEEDS_KEEP_PAIRED_CHOICE.
             SetupStep.NEEDS_KEEP_PAIRED_CHOICE -> KeepPairedCard(state, vm)
+
+            // Android's own battery-optimisation switch, on any phone, before
+            // the maker's screen. See SetupStep.NEEDS_BATTERY_ALLOWLIST.
+            SetupStep.NEEDS_BATTERY_ALLOWLIST -> BatteryAllowlistCard(state, vm)
 
             // Only reached on a phone with a vendor auto-start screen (the gate
             // folds in AutoStart.available), whose name and instruction the
@@ -298,6 +303,43 @@ private fun KeepPairedCard(state: UiState, vm: MainViewModel) {
                     enabled = !state.busy,
                     modifier = modifier,
                 ) { ButtonLabel(if (i == 0) Strings.get(R.string.setup_leave_it) else Strings.get(R.string.setup_keep_it_paired)) }
+            }
+        }
+    }
+}
+
+/** Android's battery-optimisation switch: what it is for, one tap to Android's
+ *  own dialog, or Not now. Two equal buttons, as the cards before it. */
+@Composable
+private fun BatteryAllowlistCard(state: UiState, vm: MainViewModel) {
+    val haptics = LocalHapticFeedback.current
+    Card(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.setup_battery_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.setup_battery_why), style = MaterialTheme.typography.bodyMedium)
+            Steps(
+                Strings.get(R.string.setup_battery_step_tap),
+                Strings.get(R.string.setup_battery_step_allow),
+                Strings.get(R.string.setup_come_back_to_joseph_it),
+            )
+            Text(
+                stringResource(R.string.setup_battery_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            val labels = listOf(Strings.get(R.string.recordthiscalldialog_not_now), Strings.get(R.string.setup_battery_allow))
+            ButtonPair(labels) { i, modifier ->
+                FilledTonalButton(
+                    onClick = {
+                        haptics.tap()
+                        if (i == 1) vm.askBatteryAllowlist() else vm.confirmBatteryChoice()
+                    },
+                    enabled = !state.busy,
+                    modifier = modifier,
+                ) { ButtonLabel(labels[i]) }
             }
         }
     }

@@ -155,6 +155,30 @@ class SetupScreenshots : ScreenTest() {
         snap("setup-keep-paired")
     }
 
+    @Test fun batteryAllowlistStep() {
+        step(Fixtures.ready().copy(step = SetupStep.NEEDS_BATTERY_ALLOWLIST))
+        compose.onNodeWithText("Let Joseph stay ready").assertIsDisplayed()
+        compose.onNodeWithText("Not now").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Allow").performScrollTo().assertIsDisplayed()
+        snap("setup-battery")
+    }
+
+    @Config(qualifiers = "+night")
+    @Test fun batteryAllowlistStepDark() {
+        step(Fixtures.ready().copy(step = SetupStep.NEEDS_BATTERY_ALLOWLIST))
+        compose.onNodeWithText("Allow").performScrollTo().assertIsDisplayed()
+        snap("setup-battery-dark")
+    }
+
+    @Test fun batteryAllowlistStepAtTwiceTheTextSize() {
+        show(fontScale = 2f) {
+            val state = Fixtures.ready().copy(step = SetupStep.NEEDS_BATTERY_ALLOWLIST)
+            AppScaffold(state, viewModel(state))
+        }
+        compose.onNodeWithText("Allow").performScrollTo().assertIsDisplayed()
+        snap("setup-battery-2x")
+    }
+
     /** The two answers side by side at twice the text size, as the
      *  debugging question's. */
     @Test fun keepPairedChoiceStepAtTwiceTheTextSize() {

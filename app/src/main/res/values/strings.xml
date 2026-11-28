@@ -858,6 +858,12 @@
     <string name="setup_joseph_s_notifications_are_turned_off">Joseph\'s notifications are turned off, so the code box cannot appear. Turn them on first.</string>
     <string name="setup_keep_it">Keep it</string>
     <string name="setup_keep_it_paired">Keep it paired</string>
+    <string name="setup_battery_title">Let Joseph stay ready</string>
+    <string name="setup_battery_why">When the phone is locked and idle, Android can pause apps to save battery. A call recorder has to be ready all the time, even with the screen off.</string>
+    <string name="setup_battery_step_tap">Tap Allow below.</string>
+    <string name="setup_battery_step_allow">Android asks once. Tap Allow.</string>
+    <string name="setup_battery_note">This only stops Android from pausing Joseph. It does not stop your battery from lasting the day, and you can change it later in Android settings.</string>
+    <string name="setup_battery_allow">Allow</string>
     <string name="setup_leave_it">Leave it</string>
     <string name="setup_let_joseph_keep_running">Let Joseph keep running</string>
     <string name="setup_not_there_turn_them_on">" Not there? Turn them on first: About phone, then tap Build number seven times."</string>

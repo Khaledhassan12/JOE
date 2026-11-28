@@ -859,6 +859,12 @@
     <string name="setup_joseph_s_notifications_are_turned_off">إشعارات Joseph مقفولة، فخانة الكود مش هتظهر. شغّلها الأول.</string>
     <string name="setup_keep_it">إبقاؤه</string>
     <string name="setup_keep_it_paired">إبقاؤه مقرون</string>
+    <string name="setup_battery_title">خلّي Joseph دايمًا جاهز</string>
+    <string name="setup_battery_why">لما الموبايل يتقفل ويفضل ساكن، أندرويد ممكن يوقّف التطبيقات عشان يوفّر البطارية. مسجّل المكالمات لازم يكون جاهز طول الوقت، حتى والشاشة مقفولة.</string>
+    <string name="setup_battery_step_tap">اضغط سماح تحت.</string>
+    <string name="setup_battery_step_allow">أندرويد هيسألك مرة واحدة. اضغط سماح.</string>
+    <string name="setup_battery_note">ده بس بيمنع أندرويد من إيقاف Joseph. مش هيخلّي البطارية تخلص بسرعة، وتقدر تغيّره بعدين من إعدادات أندرويد.</string>
+    <string name="setup_battery_allow">سماح</string>
     <string name="setup_leave_it">تركه</string>
     <string name="setup_let_joseph_keep_running">خلّي Joseph يفضل شغّال</string>
     <string name="setup_not_there_turn_them_on">" مش موجودين؟ شغّلهم الأول: حول الهاتف، وبعدين اضغط «رقم الإصدار» سبع مرات."</string>

@@ -197,6 +197,19 @@ internal class RecorderAndSetup(
      * recorded is that it was offered (see [openBackgroundSettings] for the
      * other button).
      */
+    /** The battery card's Not now: asked, moved on. The card on home stays. */
+    fun confirmBatteryChoice() = actions.run(Action.BATTERY_NOT_NOW) {
+        Setup.markBatteryChoice(app)
+        recheckSetup()
+    }
+
+    /** The card's other button: Android's own dialog, which is the answer
+     *  either way; setup moves on when the user comes back. */
+    fun askBatteryAllowlist() {
+        Setup.markBatteryChoice(app)
+        com.khaledhassan.joseph.system.BatteryExemption.ask(app)
+    }
+
     fun confirmBackgroundChoice() = actions.run(Action.BACKGROUND_NOT_NOW) {
         Setup.markBackgroundChoice(app)
         recheckSetup()

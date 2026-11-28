@@ -54,6 +54,9 @@ internal enum class Action(val label: String, val whenBusy: WhenBusy, val outliv
     /** "They are on already", on the Developer options card; greyed. */
     DEVELOPER_OPTIONS_ON(Strings.get(R.string.actions_check_setup), WhenBusy.DROPPED),
 
+    /** The battery card's Not now; greyed. */
+    BATTERY_NOT_NOW(Strings.get(R.string.actions_check_setup), WhenBusy.DROPPED),
+
     /** The background card's Not now; greyed. */
     BACKGROUND_NOT_NOW(Strings.get(R.string.actions_check_setup), WhenBusy.DROPPED),
 

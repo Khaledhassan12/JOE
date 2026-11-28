@@ -607,6 +607,8 @@ class MainViewModel @JvmOverloads constructor(
 
     fun confirmDeveloperOptions() = recorder.confirmDeveloperOptions()
 
+    fun confirmBatteryChoice() = recorder.confirmBatteryChoice()
+    fun askBatteryAllowlist() = recorder.askBatteryAllowlist()
     fun confirmBackgroundChoice() = recorder.confirmBackgroundChoice()
 
     fun openBackgroundSettings() = recorder.openBackgroundSettings()
