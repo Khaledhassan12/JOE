@@ -41,7 +41,7 @@ No root, no computer, no second app. The phone sets itself up.
 
 - **Both sides of every call.** Phone calls, plus WhatsApp, Telegram, Viber, Google Meet, Instagram and Messenger calls on Android 14 or newer.
 - **No root, no computer, no second app.** The phone pairs with its own Wireless debugging and sets itself up in a few minutes.
-- **Nothing leaves your phone.** No account, no cloud, no analytics.
+- **Your recordings never leave your phone.** No account, no cloud, no analytics. The one network use is *Check Updates*, which asks this project's GitHub Releases for a newer version.
 - **It tells you when something is wrong.** A silent recording, a recorder that is down or a call that went unrecorded each get a notification.
 - **Your rules.** Record every call or be asked first, keep only some people's calls, and let old or very short recordings clear away.
 - **Free and open.** Apache-2.0.
@@ -219,11 +219,13 @@ Honor - so the answering machine's settings hold its own checks and a test call.
 
 - **No microphone permission.** The app never records; the recorder does the
   capturing - calls, and your answering-machine greeting.
-- **Nothing leaves the phone**, and nothing is collected about you. *Copy a
+- **No recording leaves the phone**, and nothing is collected about you. *Copy a
   report* in Diagnostics puts how the last call was recorded on the clipboard,
-  with no number, name or sound in it, only when you tap it. *Newest version*
-  in Settings opens GitHub in your browser when you tap it; Joseph itself asks
-  no server anything.
+  with no number, name or sound in it, only when you tap it. *Check Updates*
+  in Settings asks this project's GitHub Releases page whether a newer version
+  exists (by hand, or in the background every six hours while the phone is
+  online, unless you switch it off). It sends no recordings, settings or
+  identifiers, and downloads an update only when you tap *Install Joe's*.
 - **Calls and contacts only if you allow them** - to name callers, keep calls
   by who they were with, and notice a call that went unrecorded. Everything
   works without them.
@@ -260,7 +262,8 @@ recorder does not explain is one its user has to guess at:
 
 | Permission | Why |
 | --- | --- |
-| `INTERNET` | Not about the internet: Android requires it for any TCP socket, including one to `127.0.0.1`. |
+| `INTERNET` | For Check Updates to reach GitHub Releases. Android also requires it for any TCP socket, including the recorder's to `127.0.0.1`. |
+| `REQUEST_INSTALL_PACKAGES` | To hand a downloaded update to Android's installer after you tap *Install Joe's*. |
 | `ACCESS_NETWORK_STATE` | To tell whether there is Wi-Fi to rebuild the recorder over, instead of trying and failing - and for the background checks to ask Android for a network to run with (from Android 14 a job that asks for one needs it). |
 | `WRITE_SECURE_SETTINGS` | Granted by the app to itself over its own ADB session. Nothing but a shell can grant it, so no user can be talked into it. It lets Joseph switch Wireless debugging on for each start of the recorder, USB debugging back on when the phone turns it off, and debugging off with Joseph when you ask it to. |
 | `POST_NOTIFICATIONS` | The recording notice, the ask-first prompt, the pairing code box. |
