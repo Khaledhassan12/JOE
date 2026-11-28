@@ -182,9 +182,9 @@ internal class FakeMediaStore : ContentProvider() {
         queries += Query(selection, args, match)
         listing?.let { throw it }
         // SQL's LIKE, for the one selection asked: % is anything.
-        val like = args.firstOrNull()
-            ?.takeIf { selection == "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" }
-            ?.let { pattern -> Regex(pattern.split('%').joinToString(".*") { Regex.escape(it) }) }
+        val likes = args
+            .takeIf { selection != null && selection.split(" OR ").size == args.size && selection.split(" OR ").all { it == "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?" } }
+            .orEmpty().map { pattern -> Regex(pattern.split('%').joinToString(".*") { Regex.escape(it) }) }
         val columns = projection ?: arrayOf(MediaStore.MediaColumns._ID)
         val cursor = MatrixCursor(columns)
         // One row, by its own uri: as Android answers it, whatever else matches.
@@ -195,7 +195,7 @@ internal class FakeMediaStore : ContentProvider() {
                 MediaStore.MATCH_INCLUDE -> true
                 else -> !row.trashed
             }
-            (one == null || one == row.id) && trashedOk && !row.pending && (like == null || like.matches(row.relativePath))
+            (one == null || one == row.id) && trashedOk && !row.pending && (likes.isEmpty() || likes.any { it.matches(row.relativePath) })
         }.forEach { row ->
             cursor.addRow(
                 columns.map { column ->
