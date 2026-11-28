@@ -20,7 +20,7 @@ import java.util.Locale
  * Where recordings go, in order of preference.
  *
  *   1. A folder the user picked, if they picked one.
- *   2. THE PHONE'S STANDARD RECORDINGS FOLDER - Recordings/JOE.
+ *   2. THE PHONE'S STANDARD RECORDINGS FOLDER - Recordings/JemRec.
  *   3. App-private storage, only if both of those fail.
  *
  * The middle one is the default and matters more than it looks. Recordings used
@@ -45,12 +45,8 @@ object RecordingStore {
     const val MIME = "audio/ogg"
     const val EXTENSION = "ogg"
 
-    /** Subfolder of the system Recordings directory: where new recordings go. */
-    const val FOLDER = "JOE"
-
-    /** The folder earlier versions saved to. Never written any more, but still
-     *  listed, so recordings made before the rename stay in the app. */
-    const val LEGACY_FOLDER = "JemRec"
+    /** Subfolder of the system Recordings directory. */
+    const val FOLDER = "JemRec"
 
     /** Which way a call went, from the "_in." / "_out." tag of a saved
      *  name or a recorder's file alike (DaemonFile.isIncoming). */
@@ -272,7 +268,7 @@ object RecordingStore {
         // loss is said again: only an open of the app took it back, and a
         // drive out, back and out again was said once (review, 2026-11-18).
         if (inFolder == null && treeUri(context) != null) {
-            FolderAccess.savedElsewhere(context, if (target.uri.authority == MediaStore.AUTHORITY) relativePath() else "JOE's own storage")
+            FolderAccess.savedElsewhere(context, if (target.uri.authority == MediaStore.AUTHORITY) relativePath() else "JemRec's own storage")
         } else if (inFolder != null) {
             FolderAccess.reached(context)
         }
