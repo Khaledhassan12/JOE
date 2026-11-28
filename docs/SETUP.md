@@ -1,4 +1,4 @@
-# Setting up JOE
+# Setting up JemRec
 
 Everything happens on the phone. You will not need a computer, a cable, or a
 second app. It takes about three minutes, and you do it once.
@@ -13,12 +13,12 @@ YouTube](https://www.youtube.com/watch?v=rt25pZd8R9M), filmed on an Honor Magic
 
 Every step below was walked through on an Honor Magic 8 Pro running MagicOS 10,
 and the screen names are the ones that actually appear there. Other phones
-differ in wording; the shape of the process does not, and JOE names the right
-path for your phone as you go.
+differ in wording; the shape of the process does not, and JemRec names the
+right path for your phone as you go.
 
 ## Installing
 
-**The easy way is F-Droid**: install the F-Droid client, search for JOE, and
+**The easy way is F-Droid**: install the F-Droid client, search for JemRec, and
 updates arrive like any other app's. The listing is at
 `f-droid.org/packages/com.jemcik.jemrec`. None of the rest of this section
 applies — F-Droid is an installer the phone already trusts once you have
@@ -37,7 +37,7 @@ uninstall and no pairing again.
 
 **Play Protect may object, and what it takes differs by phone.** It warns about
 apps it has not seen before, which is every app that is not on Google Play, so
-this is not a judgement about JOE. Three phones, three outcomes:
+this is not a judgement about JemRec. Three phones, three outcomes:
 
 | Phone | What happened |
 |---|---|
@@ -55,9 +55,9 @@ before it. If you would rather check what you downloaded than trust it,
 `50aeab3630f0198ea3845db51413b1ad29582f78240fa2df6fe55ba8537afdf8`, the same
 digest the release workflow prints in its log on every run.
 
-## Step 1 — Open JOE and allow notifications
+## Step 1 — Open JemRec and allow notifications
 
-1. Open **JOE**.
+1. Open **JemRec**.
 2. It asks for **notifications**. Allow them.
 3. It also offers to read audio files, which lets it list recordings made
    before a reinstall. Refusing that is fine; only the old ones are hidden. (On
@@ -68,21 +68,22 @@ Notifications are not decoration here. They are how the app tells you a call is
 being recorded, how it asks whether to record one, and where you will type the
 pairing code in step 4.
 
-JOE does **not** ask for microphone access and does not have it. The recording
-is done by a separate, more privileged helper that the app starts later; the
-app itself only collects the finished file.
+JemRec does **not** ask for microphone access and does not have it. The
+recording is done by a separate, more privileged helper that the app starts
+later; the app itself only collects the finished file.
 
-**Then two questions.** Before you switch anything on, JOE says what stays on:
-USB debugging, for as long as it is installed, turned back on if it goes off -
-and Wireless debugging only for the few seconds JOE takes to start its
+**Then two questions.** Before you switch anything on, JemRec says what stays
+on: USB debugging, for as long as it is installed, turned back on if it goes
+off - and Wireless debugging only for the few seconds JemRec takes to start its
 recorder; one you switch on yourself stays on. Android shows a notification
-each time JOE connects to start its recorder, and while a computer's cable is
-in, and JOE asks whether to hide it. Either answer works. Hidden, nothing on
-screen reminds you that debugging is on; you can change it later in Settings.
+each time JemRec connects to start its recorder, and while a computer's cable
+is in, and JemRec asks whether to hide it. Either answer works. Hidden, nothing
+on screen reminds you that debugging is on; you can change it later in
+Settings.
 
-Then whether to **keep JOE paired**. Android forgets a debugging pairing 7 days
-after it is made; calls are still recorded, but the next time the recorder has
-to start — after a restart, say — you would pair again. **Keep it paired**
+Then whether to **keep JemRec paired**. Android forgets a debugging pairing 7
+days after it is made; calls are still recorded, but the next time the recorder
+has to start — after a restart, say — you would pair again. **Keep it paired**
 turns Android's pairing timeout off — *Disable adb authorization timeout*, in
 Developer options on phones that show it (an Honor does not) — which keeps a
 computer you allowed over a cable too; **Leave it** leaves Android's 7 days.
@@ -100,17 +101,17 @@ Skip this if Developer options are already on.
 
 You should see *You are now a developer*.
 
-JOE moves on by itself once it sees them on. Some phones on Android 17, Pixels
-from the September 2026 update among them, no longer tell apps whether
-Developer options are on, so JOE cannot see it. There the card has a **They are
-on already** button: tap it once they are.
+JemRec moves on by itself once it sees them on. Some phones on Android 17,
+Pixels from the September 2026 update among them, no longer tell apps whether
+Developer options are on, so JemRec cannot see it. There the card has a **They
+are on already** button: tap it once they are.
 
 ## Step 3 — Turn on both debugging switches
 
 **Be on Wi-Fi before you start this.** Wireless debugging only stays on while
 the phone has a Wi-Fi connection.
 
-1. In JOE, tap **Open settings**, then search Settings for **Developer
+1. In JemRec, tap **Open settings**, then search Settings for **Developer
    options**. The app also names the menu it usually lives in on your phone —
    though on a custom ROM such as LineageOS it is under **System**, whoever
    made the handset.
@@ -120,28 +121,28 @@ the phone has a Wi-Fi connection.
    **Always allow** and tap **Allow**.
 4. Look at both switches once more. Some phones switch USB debugging off each
    time Developer options opens, so if it is off again when you come back to
-   that screen, turn it on again. Once JOE is set up, it turns it back on by
+   that screen, turn it on again. Once JemRec is set up, it turns it back on by
    itself.
 
-**Why both.** Wireless debugging is the channel JOE uses to start its recorder.
-USB debugging — the setting, with no cable involved — is what keeps Android's
-debugging service alive, and without it Wireless debugging switches itself off
-again before the app can connect. After setup - from the next time Android
-starts JOE afresh, as the permission setup gives it only works from then - JOE
-keeps Wireless debugging off, and on only for the few seconds each start of its
-recorder takes; USB debugging stays on.
+**Why both.** Wireless debugging is the channel JemRec uses to start its
+recorder. USB debugging — the setting, with no cable involved — is what keeps
+Android's debugging service alive, and without it Wireless debugging switches
+itself off again before the app can connect. After setup - from the next time
+Android starts JemRec afresh, as the permission setup gives it only works from
+then - JemRec keeps Wireless debugging off, and on only for the few seconds
+each start of its recorder takes; USB debugging stays on.
 
 > **On an OPPO, OnePlus or realme phone, one more switch:** **Disable system
 > optimization**, the last one in Developer options' **Apps** section
 > (**Disable permission monitoring** on older ones). Turn it on, and leave it
 > on - or, where it says just **Permission monitoring**, turn that off and
-> leave it off. Without it the phone refuses the setting JOE grants itself in
-> step 5, and the recorder could not turn debugging off when JOE is
+> leave it off. Without it the phone refuses the setting JemRec grants itself
+> in step 5, and the recorder could not turn debugging off when JemRec is
 > uninstalled. Some phones show it only in English: if it is not there, set the
 > phone's language to English, turn it on, and set the language back.
 
-> If you see an old **JOE** under *Paired devices*, tap the gear beside it and
-> forget it. It is left over from a previous install and cannot be used: a
+> If you see an old **JemRec** under *Paired devices*, tap the gear beside it
+> and forget it. It is left over from a previous install and cannot be used: a
 > reinstalled app has a new key and must pair again.
 
 ## Step 4 — Pair, from your notifications
@@ -150,22 +151,22 @@ recorder takes; USB debugging stays on.
 knowing why saves repeating it.
 
 The pairing dialog exists only while Settings is on screen. Leave Settings — by
-switching to JOE, or by pressing Back — and Android tears the dialog down
+switching to JemRec, or by pressing Back — and Android tears the dialog down
 instantly, taking the code with it.
 
 The notification shade is different. It belongs to the system rather than to
 another app, so pulling it down leaves Settings running and the dialog intact.
-That is where you type the code, and JOE posts the field before you go anywhere
-so it is already waiting.
+That is where you type the code, and JemRec posts the field before you go
+anywhere so it is already waiting.
 
-1. In JOE, tap **Open settings**.
+1. In JemRec, tap **Open settings**.
 2. Open **Wireless debugging**, then tap **Pair device with pairing code**. Six
    digits appear.
 3. **Swipe down** from the top of the screen, over that dialog.
-4. Find **JOE — pairing** and tap **Enter code**.
+4. Find **JemRec — pairing** and tap **Enter code**.
 5. Type the six digits and send them.
 
-You do not need the port number. JOE finds that itself.
+You do not need the port number. JemRec finds that itself.
 
 Then watch that same notification. It says what is happening, and if a
 debugging switch turned itself off it says which one — turn it back on and the
@@ -173,19 +174,19 @@ app connects by itself. There is no need to pair again or to fetch a new code.
 
 > The code changes every time the dialog is reopened, so always use the one on
 > screen. If you swiped the notification away, tap **Show the code field
-> again** in JOE to bring it back.
+> again** in JemRec to bring it back.
 
 ## Step 5 — Wait a few seconds
 
-JOE does the rest by itself: it grants itself the one privileged setting it
+JemRec does the rest by itself: it grants itself the one privileged setting it
 needs, starts the recorder, and begins watching for calls. When it is done the
 header says **Ready to record**.
 
-**If it stops at *Android would not let JOE change debugging settings***, the
-phone refuses that setting until a switch of its own is set, and the card names
-it: on OPPO, OnePlus and realme **Disable system optimization**, set as step 3
-says; on Xiaomi **USB debugging (Security settings)**, on. Then tap **Try
-again**; **Open settings** beside it opens Settings.
+**If it stops at *Android would not let JemRec change debugging settings***,
+the phone refuses that setting until a switch of its own is set, and the card
+names it: on OPPO, OnePlus and realme **Disable system optimization**, set as
+step 3 says; on Xiaomi **USB debugging (Security settings)**, on. Then tap
+**Try again**; **Open settings** beside it opens Settings.
 
 There is no permanent notification. The app is dormant between calls — the
 recorder is a separate process that does the watching — so a notification
@@ -199,7 +200,7 @@ Call someone and talk for twenty seconds, with both of you speaking.
 - During the call a notification says **Recording call**.
 - When you hang up, a notification shows who the call was with and how long it
   was, with **Play**, **Share** and **Delete**. The recording is also at the
-  top of JOE's list.
+  top of JemRec's list.
 
 Files are named like `20260907_150909_out.ogg` — date, time, and `in` or `out`
 for the direction. They are ordinary Ogg Opus files that any player can open.
@@ -211,13 +212,13 @@ without ringing anybody.
 
 ## Where recordings go
 
-The phone's standard **Recordings/JOE** folder, which any file manager or music
-app can open, and which survives uninstalling the app. To use a different
+The phone's standard **Recordings/JemRec** folder, which any file manager or
+music app can open, and which survives uninstalling the app. To use a different
 folder, open Settings and tap **Change** under *Saving to*.
 
 ## Quality and size
 
-An hour of calls takes about 12 MB at JOE's **Standard** quality, 32 kbps,
+An hour of calls takes about 12 MB at JemRec's **Standard** quality, 32 kbps,
 since 1.2. **Settings → Saving → Quality** has four:
 
 - **Smallest** — 24 kbps, about 9 MB an hour. The two sides of a call may blend
@@ -244,12 +245,12 @@ recorded from then on; recordings already made keep theirs.
   cost of being asked, and it is why the switch is on by default.
 
 Android keeps the prompt on screen until you answer it, rather than the five
-seconds an ordinary notification gets - a minute, if JOE's full-screen
+seconds an ordinary notification gets - a minute, if JemRec's full-screen
 notifications are turned off in Android's settings - and if you miss it, it
 waits in the shade for the rest of the call; a tap on it opens it as a small
 window over the call. Some phones show pop-ups in a way of their own: One UI's
 *Brief* pop-up style may take it away in seconds. **Not now** answers the
-prompt, not the call: until the call ends, JOE's own notification, **Not
+prompt, not the call: until the call ends, JemRec's own notification, **Not
 recording this call**, has **Record** - open it out in the shade, if it is
 folded. From Android 14 you can swipe that one away too, on an unlocked phone,
 and Record with it.
@@ -261,20 +262,20 @@ to where it is not in the way; it is there at the next call. Tapped, it says
 **Starting**, then **Recording** once the recorder has answered, and goes. The
 prompt does not pop up then, and waits in the shade - but on a phone asleep as
 it asks, where it still opens. Off until you switch it on: it needs Android's
-*Display over other apps*, which the recorder allows for JOE - or Android's own
-page opens, for you to choose JOE in its list and allow it (greyed out there,
-from Android 15: allow restricted settings first, in JOE's App info, the
-three-dot menu). Switched off, the recorder takes it back; with none running,
-JOE says it is still allowed. Android may show a small note of its own, that
-JOE is displaying over other apps, while the button is up. A Xiaomi has
-permissions of its own for this, under Other permissions in JOE's App info -
-*Display pop-up windows while running in the background* and *Show on Lock
-screen* - which may hold the button back; not tried on one.
+*Display over other apps*, which the recorder allows for JemRec - or Android's
+own page opens, for you to choose JemRec in its list and allow it (greyed out
+there, from Android 15: allow restricted settings first, in JemRec's App info,
+the three-dot menu). Switched off, the recorder takes it back; with none
+running, JemRec says it is still allowed. Android may show a small note of its
+own, that JemRec is displaying over other apps, while the button is up. A
+Xiaomi has permissions of its own for this, under Other permissions in JemRec's
+App info - *Display pop-up windows while running in the background* and *Show
+on Lock screen* - which may hold the button back; not tried on one.
 
 ## Exact call tracking
 
 **Exact call tracking**, in Settings, is on unless you turn it off. With it,
-Android tells JOE when each phone call is answered and when it ends, and so:
+Android tells JemRec when each phone call is answered and when it ends, and so:
 
 - A recording starts when the call is answered. An outgoing call's ringing is
   not in it, and a call nobody answered is not saved at all.
@@ -284,9 +285,9 @@ Android tells JOE when each phone call is answered and when it ends, and so:
 Tracking reads this: it never answers or holds a call, and shows no screen of
 its own during one, and ends one only for the answering machine - its call, if
 the recorder is lost while it takes a message. The one thing that ever answers
-a call is the answering machine, below, when you switch it on. Turned off, JOE
-records from the moment the phone goes off-hook, as it did before 0.14, and the
-answering machine, which needs it, answers nothing.
+a call is the answering machine, below, when you switch it on. Turned off,
+JemRec records from the moment the phone goes off-hook, as it did before 0.14,
+and the answering machine, which needs it, answers nothing.
 
 ## Whose calls to keep
 
@@ -295,13 +296,13 @@ contacts**: all of them, all but some, only some, or none — for the last three
 you pick the contacts. **Other numbers**, a switch of its own: numbers not in
 your contacts, and hidden ones. Until you change either, every call is kept.
 
-With exact call tracking, JOE knows who a call is with while it still rings,
+With exact call tracking, JemRec knows who a call is with while it still rings,
 and a call your choice leaves out is not recorded at all. Without it, who a
 call was with is only known once it has ended, from the call log: every call is
 recorded, and one your choice leaves out is deleted the moment it ends, before
-it is saved anywhere. Either way, if JOE cannot tell who it was, the recording
-is kept. In ask-first mode, a call you tap Record on is always kept. The Calls
-tab marks a call that was left out.
+it is saved anywhere. Either way, if JemRec cannot tell who it was, the
+recording is kept. In ask-first mode, a call you tap Record on is always kept.
+The Calls tab marks a call that was left out.
 
 It needs permission to read the call log and your contacts, to tell who a call
 was with; its screen asks for it if you have not given it.
@@ -326,7 +327,7 @@ you already have keep their names.
   dialog has a button that opens the folder picker right there; tap **Use this
   folder** and **Allow** — Honor's Phone app then shows a play button on the
   call in its history. Honor's own Recorder app plays them from there but
-  doesn't list them: it lists only `.m4a`, `.amr` and `.wav` files, and JOE
+  doesn't list them: it lists only `.m4a`, `.amr` and `.wav` files, and JemRec
   saves `.ogg`.
 
 The caller and the number come from exact call tracking or the call log, with
@@ -338,7 +339,7 @@ to itself, and no other app can add one to its call history.
 
 **Messenger calls**, in Settings, records WhatsApp, Telegram, Signal, Viber,
 Instagram and Messenger calls too, and Google Meet calls and meetings — both
-sides, you on the left channel and the other person on the right (up to JOE
+sides, you on the left channel and the other person on the right (up to JemRec
 0.24, the other way round). Each app has its own switch, and all are off until
 you turn one on. The ones installed on your phone are listed. Telegram from
 telegram.org and Telegram Beta are apps of their own, each with its own switch:
@@ -348,18 +349,18 @@ It needs **Android 14 or newer**. Before it, Android does not let the recorder
 copy another app's call audio, and Settings says so instead of offering
 switches that would record nothing.
 
-An app can refuse to let its calls be recorded, and Android honours that; JOE
-does not try to get round it. Your side comes from the microphone without the
-call app's echo cancellation, so on speakerphone the other person is heard on
-your side as well. JOE never takes the microphone from the call: if Android
-ever silences the app's own, JOE lets go of its own at once.
+An app can refuse to let its calls be recorded, and Android honours that;
+JemRec does not try to get round it. Your side comes from the microphone
+without the call app's echo cancellation, so on speakerphone the other person
+is heard on your side as well. JemRec never takes the microphone from the call:
+if Android ever silences the app's own, JemRec lets go of its own at once.
 
 These are not phone calls, so their recordings are in Recordings, marked with
 the app's icon, and not in the Calls tab. Whose calls to keep does not apply to
 them — the app's switch is the rule.
 
 **Google Meet** puts its calls in the phone's call log, through Android's own
-call service, and up to JOE 0.21 they were taken for phone calls: every Meet
+call service, and up to JemRec 0.21 they were taken for phone calls: every Meet
 call and meeting was recorded, with no switch for it. Now Meet is recorded only
 if you switch it on here, and its calls stay out of the Calls tab. A phone call
 during a Meet call is a phone call of its own, recorded on its own - from when
@@ -368,10 +369,11 @@ that service — Gmail's, Slack's — are not recorded.
 
 **Show who called** reads the caller's name, and whether the call rang first,
 from the app's own call notification — the only place it is said. That needs
-notification access, which Android grants to all notifications; JOE keeps only
-which app, the name, the time and whether it rang, from the call notifications
-of the apps you switched on - the last 60, deleted when you turn it off. JOE's
-recorder grants it, so turning it on needs JOE ready to record.
+notification access, which Android grants to all notifications; JemRec keeps
+only which app, the name, the time and whether it rang, from the call
+notifications of the apps you switched on - the last 60, deleted when you turn
+it off. JemRec's recorder grants it, so turning it on needs JemRec ready to
+record.
 
 Tested on an Honor with Viber, Telegram and WhatsApp, both directions, and with
 Google Meet: calls both ways and a meeting. Signal, Instagram and Messenger
@@ -386,9 +388,9 @@ Messenger calls. It is off until you turn it on, and it needs two things first:
 your greeting, and the checks under *Test on this phone*.
 
 **Your greeting.** Tap **Record**, say it, and tap **Stop** — 30 seconds at
-most. JOE trims the silence at both ends and evens the level, because the
+most. JemRec trims the silence at both ends and evens the level, because the
 caller hears it at full volume. Tap the row to hear it; **Record again**
-replaces it. While you record, JOE plays nothing. Leave the screen with Back
+replaces it. While you record, JemRec plays nothing. Leave the screen with Back
 before **Stop** and the take is not kept; switch to another app and it records
 on to its 30 seconds, and is kept. Callers hear what you said and then a beep,
 nothing else.
@@ -403,17 +405,17 @@ nothing else.
   Not Disturb would silence. Callers it lets through ring as usual.
 - **Answer on** — with two SIMs, which one: your default for calls, or both.
 - **Longest message** — how long a caller can speak after the beep: 30 seconds,
-  1 minute or 2 minutes. Then JOE hangs up, and the message is saved. Or **No
-  limit**, which asks first: the call then lasts until the caller hangs up or
-  has been silent for 30 seconds, and your phone is in it until then - a caller
-  somewhere noisy may never count as silent.
+  1 minute or 2 minutes. Then JemRec hangs up, and the message is saved. Or
+  **No limit**, which asks first: the call then lasts until the caller hangs up
+  or has been silent for 30 seconds, and your phone is in it until then - a
+  caller somewhere noisy may never count as silent.
 
-**Who it answers** is not a setting of its own: it answers only the callers JOE
-records, so **Whose calls to keep** applies to both. It never answers while you
-are on another call - a phone call, a messenger call or a meeting - while
-roaming, or while recording is off, and a caller JOE cannot identify is left to
-ring. It needs Exact call tracking: turning tracking off with the machine on
-asks first, then turns both off.
+**Who it answers** is not a setting of its own: it answers only the callers
+JemRec records, so **Whose calls to keep** applies to both. It never answers
+while you are on another call - a phone call, a messenger call or a meeting -
+while roaming, or while recording is off, and a caller JemRec cannot identify
+is left to ring. It needs Exact call tracking: turning tracking off with the
+machine on asks first, then turns both off.
 
 **After you call an emergency number** it stands down for a day, so an
 emergency service calling you back - from any number - rings until you can pick
@@ -453,16 +455,16 @@ audio hardware. These tell you:
 - **Test call** — best, someone calls you: the next call within three minutes
   is answered with a short tone and your greeting, whoever is calling, and then
   you are asked whether they heard it - not in the day after an emergency call,
-  when that caller may be them. Or JOE calls a number that answers by itself,
-  such as your carrier's information line, and measures what it can; never an
-  emergency number. 2G, VoLTE and Wi-Fi Calling are kept apart, because each
-  takes its own path. JOE 1.0 clears a VoLTE result kept from before, once, and
-  says so on this row until you test again: until 0.31 a test over Wi-Fi
-  Calling could be filed as VoLTE.
+  when that caller may be them. Or JemRec calls a number that answers by
+  itself, such as your carrier's information line, and measures what it can;
+  never an emergency number. 2G, VoLTE and Wi-Fi Calling are kept apart,
+  because each takes its own path. JemRec 1.0 clears a VoLTE result kept from
+  before, once, and says so on this row until you test again: until 0.31 a test
+  over Wi-Fi Calling could be filed as VoLTE.
 - **Carrier voicemail** — asks your carrier when its voicemail answers, and can
   make it wait the longest it allows, 30 seconds. Your carrier's voicemail then
-  still takes the calls JOE does not. It is your carrier's setting, so it stays
-  if JOE goes.
+  still takes the calls JemRec does not. It is your carrier's setting, so it
+  stays if JemRec goes.
 - **Copy a report** — this phone and what the tests found, with nothing about
   any call, to paste into a report on GitHub.
 
@@ -480,7 +482,7 @@ is saved, and an older recording's while the app is open; one played before
 then has a plain slider for a moment - about two and a half seconds for a
 30-minute call. The chevron beside it folds the player away. The share button
 offers the original file or a converted copy that plays anywhere - with both
-sides in both ears, as JOE plays it, while that is on.
+sides in both ears, as JemRec plays it, while that is on.
 
 **With the screen off.** A recording plays on when the screen goes off or you
 leave the app, under the phone's own media controls: in the notifications, in
@@ -488,13 +490,13 @@ Quick Settings, on the lock screen, and on an Honor in the pill at the top of
 the screen. They name the caller only once the phone is unlocked; locked, they
 say **Call recording**. A call ringing in pauses it, and it plays on after;
 headphones coming out pause it until you play it again. It does not start
-during a call. The notification's pause, or the chevron, stops it; swiping JOE
-away leaves it playing, as music apps do.
+during a call. The notification's pause, or the chevron, stops it; swiping
+JemRec away leaves it playing, as music apps do.
 
 **At your ear.** Hold the phone to your ear while a recording plays, and it
 moves to the earpiece and the screen goes dark, as in a call - on a phone that
-leaves its screen on, such as an Honor on its side, JOE blacks out its own and
-takes no touch until you lower it. Lower the phone and it goes back to the
+leaves its screen on, such as an Honor on its side, JemRec blacks out its own
+and takes no touch until you lower it. Lower the phone and it goes back to the
 loudspeaker, playing on. The button at the top right of the player shows where
 it plays - a loudspeaker or an ear - and a tap moves it to the other, for that
 recording, without raising the phone. With headphones in, the recording plays
@@ -526,32 +528,32 @@ kept recordings. To mark several, select them and use the bookmark in the
 toolbar.
 
 The notification after each call has the same three buttons. Play and Share
-open JOE at that recording; Delete asks first, in the notification itself -
+open JemRec at that recording; Delete asks first, in the notification itself -
 with the phone unlocked, so a locked phone asks for that first - and **Keep**
 puts it back. A call recorded in parts has one notification: Play opens its
 first part, Delete asks about every part, and there is no Share - one part is
 half the call.
 
-If a recording was made before JOE was reinstalled, Android asks before JOE may
-move it to the trash, in a dialog of its own. That is Android checking who owns
-the file, not JOE asking twice.
+If a recording was made before JemRec was reinstalled, Android asks before
+JemRec may move it to the trash, in a dialog of its own. That is Android
+checking who owns the file, not JemRec asking twice.
 
-Recordings are kept when JOE is uninstalled, because they are yours rather than
-the app's — so if you want them gone, delete them **before** you uninstall.
-Recently deleted ones in the standard folder are still emptied by Android on
-time. In a folder you chose, they stay behind as hidden files, because removing
-them is JOE's job.
+Recordings are kept when JemRec is uninstalled, because they are yours rather
+than the app's — so if you want them gone, delete them **before** you
+uninstall. Recently deleted ones in the standard folder are still emptied by
+Android on time. In a folder you chose, they stay behind as hidden files,
+because removing them is JemRec's job.
 
-Installed again, JOE shows your recordings as they were, once you allow it to
-read them: which are messages, which you kept, and who each messenger call was
-with are written inside each recording, not only in the app. A folder you chose
-has to be chosen again, and until then its recordings are not listed.
+Installed again, JemRec shows your recordings as they were, once you allow it
+to read them: which are messages, which you kept, and who each messenger call
+was with are written inside each recording, not only in the app. A folder you
+chose has to be chosen again, and until then its recordings are not listed.
 
 ## Both sides in both ears
 
-JOE plays both sides of a call in each ear, so one earbud hears the whole call,
-and an answering machine's message, recorded on one side, is not in one ear
-only. **Settings → Playing → Both sides in both ears**, switched off, plays
+JemRec plays both sides of a call in each ear, so one earbud hears the whole
+call, and an answering machine's message, recorded on one side, is not in one
+ear only. **Settings → Playing → Both sides in both ears**, switched off, plays
 each side in its own ear, as it was recorded; a recording playing goes on from
 where it was. The file keeps the sides apart either way, and Share's converted
 copy follows the switch.
@@ -561,16 +563,16 @@ copy follows the switch.
 The **Calls** tab, beside Recordings, is your phone's call log, under the same
 day headings. A call that was recorded has the ▶ beside its length and plays on
 a tap; one the answering machine took says **Message**. A call that was not
-says why, where JOE knows: **In Recently deleted**, **Recording deleted**,
+says why, where JemRec knows: **In Recently deleted**, **Recording deleted**,
 **Left out by your rules**, **Too short**, **Recorded, not saved yet** (still
 on the recorder, collected when it can be), **Recording was off**, **Ask first,
 not recorded**, **Hung up during the greeting**, **Answering machine test**.
 **Not recorded**, in red, means recording was on and automatic and nothing was
 saved — run the self-test. **Greeting could not play**, in red too, means the
 answering machine answered and hung up without taking a message - the greeting
-would not play, or your microphone would not mute — run its test call. JOE
+would not play, or your microphone would not mute — run its test call. JemRec
 remembers deleted and left-out calls for a week, so it says this only for the
-last week. **No recording** is an older call, or one from before JOE kept
+last week. **No recording** is an older call, or one from before JemRec kept
 track, with no guess at why. Missed, declined and blocked calls are marked as
 such. Calls Google Meet puts in the call log are not phone calls and are not
 listed: see Messenger calls.
@@ -584,25 +586,26 @@ puts names on recordings; the tab asks for it if you have not given it.
 
 ## Three looks
 
-**Settings → Theme** changes how JOE looks, never what it does. **Memo**, the
-default, is calm and simple, with one big record button; **Deck** is a pocket
-recorder, with a REC key and an LCD; **Multitrack** is a sound editor, each
-caller in a colour of their own. Under them, **Light**, **Dark** or **System**,
-as the phone is set. The preview at the top shows the look you pick, with
-invented calls, and the app changes at once. Notifications and the Quick
-Settings tile always follow the phone.
+**Settings → Theme** changes how JemRec looks, never what it does. **Memo**,
+the default, is calm and simple, with one big record button; **Deck** is a
+pocket recorder, with a REC key and an LCD; **Multitrack** is a sound editor,
+each caller in a colour of their own. Under them, **Light**, **Dark** or
+**System**, as the phone is set. The preview at the top shows the look you
+pick, with invented calls, and the app changes at once. Notifications and the
+Quick Settings tile always follow the phone.
 
 The header holds the same things in every look: the record button, which turns
-recording on and off; whether JOE can record right now, and if not, what to do;
-a line of what is on - in Memo in words and icons, on Deck's LCD as **AUTO** or
-**ASK**, **ANS**, **MSG** and **DEL** with the age, in Multitrack as a row of
-LEDs, lit for what is on; the gear for Settings; and the **Recordings** and
-**Calls** tabs, Recordings with how many there are. The settings the header
-marks wear the same mark in Settings. With the phone on its side, the header
-becomes a panel at the left - the chips and search in it, with their names, the
-tabs at its foot - and the list beside it takes the full height.
+recording on and off; whether JemRec can record right now, and if not, what to
+do; a line of what is on - in Memo in words and icons, on Deck's LCD as
+**AUTO** or **ASK**, **ANS**, **MSG** and **DEL** with the age, in Multitrack
+as a row of LEDs, lit for what is on; the gear for Settings; and the
+**Recordings** and **Calls** tabs, Recordings with how many there are. The
+settings the header marks wear the same mark in Settings. With the phone on its
+side, the header becomes a panel at the left - the chips and search in it, with
+their names, the tabs at its foot - and the list beside it takes the full
+height.
 
-## Turning JOE off
+## Turning JemRec off
 
 The record button in the header - Memo's round button, Deck's REC key,
 Multitrack's armed button - is the on/off control for the whole app. Off means
@@ -613,14 +616,14 @@ no network.
 
 The same switch is a **Quick Settings tile**, so you can flip it without
 opening the app. Settings has a row that adds it, on Android 13 and later; on
-12, edit the Quick Settings panel and drag JOE in. On a locked phone the tile
-asks for your unlock first. A long press on the tile opens JOE.
+12, edit the Quick Settings panel and drag JemRec in. On a locked phone the
+tile asks for your unlock first. A long press on the tile opens JemRec.
 
 ## Off, and debugging with it
 
 Some banking apps won't open while Developer options or debugging is on.
-**Settings → When JOE is off** chooses what else goes off when you turn JOE
-off, from the record button or the tile:
+**Settings → When JemRec is off** chooses what else goes off when you turn
+JemRec off, from the record button or the tile:
 
 | Choice | Switches off | Back on |
 |---|---|---|
@@ -628,41 +631,41 @@ off, from the record button or the tile:
 | **Hide Developer options** | Developer options | instantly, anywhere |
 | **Turn all debugging off** | Developer options, USB debugging | needs Wi-Fi - or Start without Wi-Fi - about 15 seconds; no answering machine until then |
 
-Wireless debugging is off already while JOE runs: JOE switches it on only for
-the few seconds it takes to start its recorder. If you switched it on yourself,
-either choice switches it off too.
+Wireless debugging is off already while JemRec runs: JemRec switches it on only
+for the few seconds it takes to start its recorder. If you switched it on
+yourself, either choice switches it off too.
 
 Try **Hide Developer options** first: USB debugging stays on, so the recorder
-keeps running and JOE is back the moment you turn it on. If your bank still
+keeps running and JemRec is back the moment you turn it on. If your bank still
 refuses, **Turn all debugging off** - which stops the recorder too, so away
-from Wi-Fi JOE asks before it does. With **Start without Wi-Fi** on, the first
-leaves debugging port 5555 open while JOE is off, which a bank may look for
-too; the second closes it. Turning JOE back on puts back what it switched off.
-A new choice applies the next time you turn JOE off.
+from Wi-Fi JemRec asks before it does. With **Start without Wi-Fi** on, the
+first leaves debugging port 5555 open while JemRec is off, which a bank may
+look for too; the second closes it. Turning JemRec back on puts back what it
+switched off. A new choice applies the next time you turn JemRec off.
 
 ## Start without Wi-Fi
 
 Starting the recorder takes Wireless debugging, and Android allows that only on
 a Wi-Fi network the phone has joined - not on its own hotspot, not on mobile
 data. **Settings → Start without Wi-Fi** opens a second way in: debugging port
-5555, which works with no network at all. With it on, turning JOE back on after
-**Turn all debugging off** works anywhere, and so does every restart of the
-recorder - after a cable from a computer, say - until the phone restarts.
+5555, which works with no network at all. With it on, turning JemRec back on
+after **Turn all debugging off** works anywhere, and so does every restart of
+the recorder - after a cable from a computer, say - until the phone restarts.
 
-JOE opens the port the next time it starts the recorder on Wi-Fi; switched on
-while on Wi-Fi, that is at once - after a call in progress, and, if When JOE is
-off has switched debugging off, once JOE is back on - and the recorder restarts
-for a few seconds. On a Wi-Fi Android has not allowed Wireless debugging on,
-Android first asks **Allow wireless debugging on this network?**: tap Allow, or
-the port waits for a Wi-Fi where it is allowed. A phone restart closes the
-port, and the first start after it needs Wi-Fi once, as before. Switching it
-off closes the port the same way, the next time it can.
+JemRec opens the port the next time it starts the recorder on Wi-Fi; switched
+on while on Wi-Fi, that is at once - after a call in progress, and, if When
+JemRec is off has switched debugging off, once JemRec is back on - and the
+recorder restarts for a few seconds. On a Wi-Fi Android has not allowed
+Wireless debugging on, Android first asks **Allow wireless debugging on this
+network?**: tap Allow, or the port waits for a Wi-Fi where it is allowed. A
+phone restart closes the port, and the first start after it needs Wi-Fi once,
+as before. Switching it off closes the port the same way, the next time it can.
 
 **What it costs:** port 5555 is open on every network the phone joins - a
-hotel's Wi-Fi too - whenever USB debugging is on: while JOE is on, and while it
-is off unless **Turn all debugging off** goes with it. **Hide Developer
-options** keeps USB debugging on, so with it the port stays open while JOE is
-off, and the phone announces it on each network by its serial number. A
+hotel's Wi-Fi too - whenever USB debugging is on: while JemRec is on, and while
+it is off unless **Turn all debugging off** goes with it. **Hide Developer
+options** keeps USB debugging on, so with it the port stays open while JemRec
+is off, and the phone announces it on each network by its serial number. A
 computer that reaches the port, or an app on the phone, cannot debug the phone
 without your yes, but it can put the question on screen; do not allow one you
 do not expect. With all debugging off, nothing listens. Measured on the Honor,
@@ -675,14 +678,15 @@ Wi-Fi. Until that has happened, calls are not recorded and the header says so �
 and if it lasts more than two minutes, a notification does too. Whether it
 happens without you comes down to one setting on your phone.
 
-### Allow JOE to start automatically
+### Allow JemRec to start automatically
 
-This is the fix, and it is worth doing once. JOE's own Settings has a **Survive
-a restart** row that opens the right screen on your phone, because the list is
-four levels deep and called something different on every make. On an Honor it
-is *Settings → Battery → App launch*; find JOE, switch it to **Manage
-manually** and leave **Auto-launch** on. Xiaomi calls it Autostart, OPPO and
-vivo have their own. The row only appears on a phone that has such a list.
+This is the fix, and it is worth doing once. JemRec's own Settings has a
+**Survive a restart** row that opens the right screen on your phone, because
+the list is four levels deep and called something different on every make. On
+an Honor it is *Settings → Battery → App launch*; find JemRec, switch it to
+**Manage manually** and leave **Auto-launch** on. Xiaomi calls it Autostart,
+OPPO and vivo have their own. The row only appears on a phone that has such a
+list.
 
 What it buys, measured on that Honor: the app was started by the boot broadcast
 at 21 seconds of uptime, armed its scheduled job and asked the system to wake
@@ -690,19 +694,19 @@ it when Wi-Fi appeared, and the recorder was back **ten seconds** after Wi-Fi
 came on — with the app never opened.
 
 On MagicOS 11 a restart can leave Wireless debugging switched on without
-starting it. Since 0.25.1 JOE sees that and switches it off and on itself:
+starting it. Since 0.25.1 JemRec sees that and switches it off and on itself:
 recording again **eleven seconds** after its first try, which came as the phone
 was unlocked, with the app never opened. Since 1.5 Wireless debugging is off
 before a restart, unless you had it on, and switching it on starts it: on the
-same phone, restarted with it off, the recorder was up 10.4 seconds after JOE's
-Wi-Fi try, about 13 after its first, nothing tapped.
+same phone, restarted with it off, the recorder was up 10.4 seconds after
+JemRec's Wi-Fi try, about 13 after its first, nothing tapped.
 
-Android decides when the boot reaches JOE, though: it hands the boot broadcast
-to one app after another, and the queue hardly moves while the phone sleeps. On
-a Galaxy S20 locked again straight after unlocking, the recorder was back five
-minutes after the unlock, the app never opened.
+Android decides when the boot reaches JemRec, though: it hands the boot
+broadcast to one app after another, and the queue hardly moves while the phone
+sleeps. On a Galaxy S20 locked again straight after unlocking, the recorder was
+back five minutes after the unlock, the app never opened.
 
-### Without it, open JOE once
+### Without it, open JemRec once
 
 The same phone with auto-launch off does nothing at all. The system declined to
 start the app for the boot broadcast — *don't meet cpuload*, in its own log —
@@ -710,7 +714,7 @@ so neither the job nor the Wi-Fi watcher was ever armed, and seven minutes
 after Wi-Fi returned nothing had come back. Opening the app had it recording
 sixteen seconds later.
 
-So if you would rather not touch battery settings, treat opening JOE once as
+So if you would rather not touch battery settings, treat opening JemRec once as
 part of restarting the phone. It always works.
 
 Either way: Wi-Fi is needed to rebuild the recorder, never to use it. Once it
@@ -721,18 +725,18 @@ is up, calls are recorded with Wi-Fi off, on mobile data, anywhere.
 On some phones, pulling the cable out of a computer stops the recorder:
 measured on an Honor, three seconds after the cable came out. A charger does
 not. On a Galaxy S20 it is the other way round: plugging into a computer stops
-it, pulling the cable out does not. JOE starts it again by itself - on Wi-Fi,
-within seconds; off Wi-Fi, at the next Wi-Fi, as after a restart. Nothing to
-open - but with the screen off, which is how a cable usually comes out, only if
-JOE may start automatically (the setting just above): measured on that Honor,
-13 seconds with it; without it, the phone's battery manager froze JOE until the
-phone was woken or charged, about four minutes.
+it, pulling the cable out does not. JemRec starts it again by itself - on
+Wi-Fi, within seconds; off Wi-Fi, at the next Wi-Fi, as after a restart.
+Nothing to open - but with the screen off, which is how a cable usually comes
+out, only if JemRec may start automatically (the setting just above): measured
+on that Honor, 13 seconds with it; without it, the phone's battery manager
+froze JemRec until the phone was woken or charged, about four minutes.
 
-Choosing a USB mode with the cable in can stop it the same way, after JOE's own
-watch on the cable has ended: file transfer did on a Galaxy S23, chosen 22
+Choosing a USB mode with the cable in can stop it the same way, after JemRec's
+own watch on the cable has ended: file transfer did on a Galaxy S23, chosen 22
 seconds after the plug-in, and charging only does on an Honor, which takes USB
-debugging off the cable. Android tells JOE of the change, and JOE starts the
-recorder again by itself, as after an unplug, without the *Checking the
+debugging off the cable. Android tells JemRec of the change, and JemRec starts
+the recorder again by itself, as after an unplug, without the *Checking the
 recorder* notification an unplug shows. And leave Developer options' **Default
 USB configuration** at *No data transfer*: set to anything else, Android
 switches to it by itself at every unlock - with a screen lock, the next
@@ -743,12 +747,12 @@ section.
 With a PIN, pattern or password, Android switches USB to charging at every lock
 and back to Developer options' **Default USB configuration** at every unlock.
 Where that is a data mode, such as *File transfer*, each switch stops the
-recorder, and on some phones it stays down until you open JOE, or for 15
+recorder, and on some phones it stays down until you open JemRec, or for 15
 minutes or more, until its next check: calls while the phone is locked go
 unrecorded, and locking it during a call cuts the recording. A swipe lock, or
 no lock, does not do it. Measured on the Android 12, 16 and 17 emulators and an
-Honor, where JOE had the recorder back 16 seconds after each lock and unlock;
-reported on a Redmi Note 9S.
+Honor, where JemRec had the recorder back 16 seconds after each lock and
+unlock; reported on a Redmi Note 9S.
 
 So while it is set that way, a card on the home screen says so - *Locking your
 phone stops the recorder* - and a notification once. **Set to No data
@@ -759,55 +763,56 @@ the recorder down and unable to start, it says why - such as no Wi-Fi, or
 Wireless debugging not allowed on this network. With *No data transfer*, a
 phone plugged into a computer only charges until you choose *File transfer* in
 its USB notification. **Not now** puts the card away until the setting or the
-lock changes. If JOE cannot set it, or it does not stay, the card says how to
-set it by hand: Developer options, *Default USB configuration*, *No data
+lock changes. If JemRec cannot set it, or it does not stay, the card says how
+to set it by hand: Developer options, *Default USB configuration*, *No data
 transfer*.
 
 ## Stopped in the background
 
 Some phones stop apps in the background to save power. The recorder runs on,
-but a stopped JOE cannot start it again once it goes - after an unplug or a
+but a stopped JemRec cannot start it again once it goes - after an unplug or a
 restart - so calls go unrecorded until the app is opened. The same **App
 launch** setting as above decides it. Measured on an Honor with App launch on
-*Manage automatically*: turning the screen off had the phone stop JOE eight
+*Manage automatically*: turning the screen off had the phone stop JemRec eight
 seconds later, and nothing brought the recorder back until the app was opened.
 On *Manage manually* the recorder came back on its own in fifteen seconds.
 
-JOE cannot read or change that setting, so it does what it can, only on a phone
-that restricts apps this way. **Setup asks you**, once, with a button that
-opens the phone's own screen for it and a line saying what to do there in that
-phone's words: *Manage manually* on an Honor or Huawei, a switch in Autostart
-on a Xiaomi, *Never sleeping apps* on a Samsung. And if the phone stops JOE
-anyway, **it tells you** — the moment it happens if it can, otherwise the next
-time JOE starts — with a notification that says the same and has the same
-button. It never claims to have changed the setting, because it cannot.
+JemRec cannot read or change that setting, so it does what it can, only on a
+phone that restricts apps this way. **Setup asks you**, once, with a button
+that opens the phone's own screen for it and a line saying what to do there in
+that phone's words: *Manage manually* on an Honor or Huawei, a switch in
+Autostart on a Xiaomi, *Never sleeping apps* on a Samsung. And if the phone
+stops JemRec anyway, **it tells you** — the moment it happens if it can,
+otherwise the next time JemRec starts — with a notification that says the same
+and has the same button. It never claims to have changed the setting, because
+it cannot.
 
-More often the phone does not stop JOE but **freezes** it. Tried twice on that
-Honor, it froze JOE both times: after an unplug with the screen off, the
-recorder stayed down 8.5 minutes, until the screen was touched. JOE times its
-own restart after a cable: the first moment it is allowed to run and finds
-minutes gone instead of seconds, it puts up the same notification, and says how
-long it was held back once the recorder is back.
+More often the phone does not stop JemRec but **freezes** it. Tried twice on
+that Honor, it froze JemRec both times: after an unplug with the screen off,
+the recorder stayed down 8.5 minutes, until the screen was touched. JemRec
+times its own restart after a cable: the first moment it is allowed to run and
+finds minutes gone instead of seconds, it puts up the same notification, and
+says how long it was held back once the recorder is back.
 
 ## Keeping the pairing
 
-Android forgets a debugging pairing 7 days after it is made, however often JOE
-connects over Wireless debugging, which never renews it. The recorder runs on,
-but the next time it has to start, after a restart or an unplug, the phone
-turns JOE away and JOE goes back to its pairing step. Measured on an Honor:
-after the cable came out of a computer every connection was refused, and
-Android no longer listed JOE's pairing — an unplug earlier that day had brought
-the recorder back in seconds; on the emulator, with Android's time cut to two
-minutes, JOE's pairing went three seconds later, a second after JOE had
-connected.
+Android forgets a debugging pairing 7 days after it is made, however often
+JemRec connects over Wireless debugging, which never renews it. The recorder
+runs on, but the next time it has to start, after a restart or an unplug, the
+phone turns JemRec away and JemRec goes back to its pairing step. Measured on
+an Honor: after the cable came out of a computer every connection was refused,
+and Android no longer listed JemRec's pairing — an unplug earlier that day had
+brought the recorder back in seconds; on the emulator, with Android's time cut
+to two minutes, JemRec's pairing went three seconds later, a second after
+JemRec had connected.
 
-**Keep JOE paired** — the question after the debugging one, and in Settings —
-turns that timeout off: on phones that show it, it is *Disable adb
+**Keep JemRec paired** — the question after the debugging one, and in Settings
+— turns that timeout off: on phones that show it, it is *Disable adb
 authorization timeout* in Developer options (an Honor does not), and it keeps a
-computer you allowed over a cable as well. JOE's recorder changes it and
+computer you allowed over a cable as well. JemRec's recorder changes it and
 remembers what it was; turned off in Settings, by Start fresh, or by
-uninstalling JOE, it goes back to that, while the recorder runs. If you set it
-yourself before, JOE leaves it as you set it.
+uninstalling JemRec, it goes back to that, while the recorder runs. If you set
+it yourself before, JemRec leaves it as you set it.
 
 ## What the app tells you
 
@@ -820,66 +825,66 @@ The header is the honest indicator:
 | **Cannot record** · Join any Wi-Fi to resume | Join any Wi-Fi and it resumes on its own. Usually a reboot, or a long stretch away from a network. |
 | **Cannot record** · Tap to start it again | On Wi-Fi, the recorder did not come back. Tap the line to try now. |
 | **Cannot record** · Tap to allow this Wi-Fi | You are on a Wi-Fi network Android has not allowed Wireless debugging on. Tap the line, tick **Always allow on this network** and tap **Allow**; the recorder starts a few seconds later. |
-| **Cannot record** · Tap to pair again | Wireless debugging turns JOE away, as it does once its pairing is deleted — Android deletes it 7 days after it is made, unless Keep JOE paired is on. JOE goes to the pairing step by itself as soon as the home screen shows; the line is there for the moment before. |
-| **Cannot record** · Battery Restricted · tap to allow | Ask first, with JOE's battery use set to Restricted and exact call tracking off: Android does not let JOE put its question up, so no call is recorded. Tap the line for App info, and allow its background use on its battery page. |
-| **Cannot record** · Tap to turn on notifications | Ask first asks in a notification, and JOE's notifications - or that one, Record this call? - are off in Android's settings, so no call is being recorded. Tap the line to turn them on - or switch on Record button over calls, which asks without them. |
+| **Cannot record** · Tap to pair again | Wireless debugging turns JemRec away, as it does once its pairing is deleted — Android deletes it 7 days after it is made, unless Keep JemRec paired is on. JemRec goes to the pairing step by itself as soon as the home screen shows; the line is there for the moment before. |
+| **Cannot record** · Battery Restricted · tap to allow | Ask first, with JemRec's battery use set to Restricted and exact call tracking off: Android does not let JemRec put its question up, so no call is recorded. Tap the line for App info, and allow its background use on its battery page. |
+| **Cannot record** · Tap to turn on notifications | Ask first asks in a notification, and JemRec's notifications - or that one, Record this call? - are off in Android's settings, so no call is being recorded. Tap the line to turn them on - or switch on Record button over calls, which asks without them. |
 | **Starting...** | Rebuilding the recorder. A few seconds. |
-| **Checking...** | JOE has just opened and is looking at the recorder and your recordings. No mark is lit until it knows: a moment, or a few seconds with the recorder down or a folder you chose. |
+| **Checking...** | JemRec has just opened and is looking at the recorder and your recordings. No mark is lit until it knows: a moment, or a few seconds with the recorder down or a folder you chose. |
 | **Off** · Tap the button to record calls | You turned the switch off. |
-| **Off** · Debugging off · turn on over Wi-Fi | You turned the switch off with When JOE is off set to Turn all debugging off. Turning it on needs Wi-Fi - unless Start without Wi-Fi has opened its port, and then the line is the plain one above. |
+| **Off** · Debugging off · turn on over Wi-Fi | You turned the switch off with When JemRec is off set to Turn all debugging off. Turning it on needs Wi-Fi - unless Start without Wi-Fi has opened its port, and then the line is the plain one above. |
 
 In Memo's words; Deck and Multitrack word the header their own way.
 
-Above the recordings, a card says so when JOE's notifications are off (and what
-that costs), when its battery use is set to Restricted - Android then lets
+Above the recordings, a card says so when JemRec's notifications are off (and
+what that costs), when its battery use is set to Restricted - Android then lets
 nothing of it run in the background, so a recorder that stops may stay stopped
-until you open JOE, and calls are saved only then - every call with exact call
-tracking off - or in Ask first not recorded - these two while JOE is on; in Ask
-first, when its question is set not to pop up, or its full-screen notifications
-are turned off so it stays on screen for a minute only - either way it waits in
-the notification shade, easy to miss mid-call - but not while Record button
-over calls asks in its place; or when the folder you chose for recordings can
-no longer be reached - moved, deleted, its drive taken out, or its access taken
-back; or when a screen lock would stop the recorder (*A screen lock and the USB
-default*) - with the way to put it right: **Turn on**, **Open App info**,
-**Choose again**, or **Set to No data transfer**. **Not now** puts the
-notifications, battery and USB cards away until what they say changes - never
-one where no call is recorded: Ask first's question off, or the battery card in
-Ask first.
+until you open JemRec, and calls are saved only then - every call with exact
+call tracking off - or in Ask first not recorded - these two while JemRec is
+on; in Ask first, when its question is set not to pop up, or its full-screen
+notifications are turned off so it stays on screen for a minute only - either
+way it waits in the notification shade, easy to miss mid-call - but not while
+Record button over calls asks in its place; or when the folder you chose for
+recordings can no longer be reached - moved, deleted, its drive taken out, or
+its access taken back; or when a screen lock would stop the recorder (*A screen
+lock and the USB default*) - with the way to put it right: **Turn on**, **Open
+App info**, **Choose again**, or **Set to No data transfer**. **Not now** puts
+the notifications, battery and USB cards away until what they say changes -
+never one where no call is recorded: Ask first's question off, or the battery
+card in Ask first.
 
 And when the app is closed, in notifications. Tapping one that reports a
-problem opens JOE where the problem is shown; its button does the fix:
+problem opens JemRec where the problem is shown; its button does the fix:
 
 | It says | Meaning |
 |---|---|
 | The caller's name, **Recorded** | After every recorded call, silently, with Play, Share and Delete. Can be switched off in Settings. A call the recorder was started again in says it was recorded in parts, and how long went unrecorded between them. |
 | **Last call recorded, but silent** | The file has the right length and no sound in it. Usually Wi-Fi calling, or a phone that does not hand calls over at all. Run the self-test, or copy a report for GitHub (Settings → Diagnostics). A recording under ten seconds is never called silent: its first seconds often hold no voice yet. |
-| **JOE is not recording calls** | The recorder has been down for two minutes. The notification says why: it needs a few seconds of Wi-Fi, or this Wi-Fi is not allowed for Wireless debugging (with **Allow this Wi-Fi**), or it cannot connect (with **Pair again**), or it could not start. During a call it comes silently, not as a sound in your ear, and once the call is over it comes again with its sound - unless you swiped it away or opened JOE. It goes away by itself when the recorder is back, and once JOE is switched off. |
+| **JemRec is not recording calls** | The recorder has been down for two minutes. The notification says why: it needs a few seconds of Wi-Fi, or this Wi-Fi is not allowed for Wireless debugging (with **Allow this Wi-Fi**), or it cannot connect (with **Pair again**), or it could not start. During a call it comes silently, not as a sound in your ear, and once the call is over it comes again with its sound - unless you swiped it away or opened JemRec. It goes away by itself when the recorder is back, and once JemRec is switched off. |
 | **A call was not recorded** | An answered call in your call log has no recording. Only in Record every call mode, and only with call log access. Tapped, the Calls tab shows the calls not recorded; **Self-test** checks the recorder. |
-| **Part of a call not saved** | The recorder was started again during a call, so the call was recorded in two parts, and one of them could not be saved; the notification says why. The other part is saved, and JOE keeps trying the one left for a week; the notification goes once it is saved. |
+| **Part of a call not saved** | The recorder was started again during a call, so the call was recorded in two parts, and one of them could not be saved; the notification says why. The other part is saved, and JemRec keeps trying the one left for a week; the notification goes once it is saved. |
 | **Call not recorded** | A call was recorded but could not be saved, or no call audio came through - or the answering machine answered and could not play your greeting, so it hung up. The notification says which; for the greeting, run the answering machine's test call. One that could not be saved is tried again, and the notification goes once it is. |
 | **Not recording this call**, during a call | Ask first: the call's own notification, until you tap **Record** on it, on the prompt or on the button over the call. It stays there after Not now. |
-| **Recording stopped**, during a call | The call's own notification, silently: the recording stopped. *Trying again* - its capture failed more often than the recorder may start it again at once, so it tries every ten seconds, or nothing reached the recording for five seconds - and it says **Recording call** again once it has recorded for five seconds; or *the rest of this call is not recorded* - its file could not be written. A message the answering machine is taking ends at either: it hangs up. And when the recorder itself ended, JOE starts it again during the call - over Wi-Fi, or Start without Wi-Fi's port - and it records the rest of the call as a recording of its own, so the call has two (in Ask first, a phone call goes on as you answered; a messenger call is asked about again, as JOE cannot tell it from the next call in that app); a message being taken then is hung up on too, where Android has told JOE which call it is - else the caller hears silence until they hang up - and kept as a message, its greeting at its start. |
+| **Recording stopped**, during a call | The call's own notification, silently: the recording stopped. *Trying again* - its capture failed more often than the recorder may start it again at once, so it tries every ten seconds, or nothing reached the recording for five seconds - and it says **Recording call** again once it has recorded for five seconds; or *the rest of this call is not recorded* - its file could not be written. A message the answering machine is taking ends at either: it hangs up. And when the recorder itself ended, JemRec starts it again during the call - over Wi-Fi, or Start without Wi-Fi's port - and it records the rest of the call as a recording of its own, so the call has two (in Ask first, a phone call goes on as you answered; a messenger call is asked about again, as JemRec cannot tell it from the next call in that app); a message being taken then is hung up on too, where Android has told JemRec which call it is - else the caller hears silence until they hang up - and kept as a message, its greeting at its start. |
 | **Recording stopped early** | The recording of your last call ended well before the call did: its capture failed, or nothing reached it, and it never came back, its file could not be written - the phone full - or the recorder itself was ended. Phone and messenger calls alike; a recorder ended during a messenger call, a call waiting, or with call tracking off, cannot be told. One saved long after its call says which call, by its time. It is that call's one notification: it takes the place of the one after the call, with the same buttons, and stays until you clear it. A message cut short says so in the message's own notification. |
-| **Recording saved elsewhere** | JOE can no longer reach the folder you chose, so a call was saved in the standard Recordings folder. Once; **Choose again** opens Android's folder picker. |
-| **Battery use is Restricted** | JOE's battery use is set to Restricted, so Android lets nothing of it run in the background; the notification says what that costs. Once, while it lasts and JOE is on, its words kept to what it costs now; gone once it is lifted or JOE is turned off. Tapped, JOE's card says the same; **Open App info** and allow its background use on its battery page. |
-| **Locking your phone stops the recorder** | Developer options' Default USB configuration is a data mode and your lock is a PIN, pattern or password, so each lock and unlock stops the recorder. Once, while it lasts and JOE is on; gone once it is set, or the lock is no longer one of those. **Set to No data transfer** sets it, as the card on the home screen does. |
-| **Checking the recorder** | A USB cable went in or came out, and the recorder went with it: JOE is starting it again. A few seconds; a cable that changed nothing shows nothing. Minutes on a phone that holds JOE back with the screen off - see *Unplugging from a computer*. |
+| **Recording saved elsewhere** | JemRec can no longer reach the folder you chose, so a call was saved in the standard Recordings folder. Once; **Choose again** opens Android's folder picker. |
+| **Battery use is Restricted** | JemRec's battery use is set to Restricted, so Android lets nothing of it run in the background; the notification says what that costs. Once, while it lasts and JemRec is on, its words kept to what it costs now; gone once it is lifted or JemRec is turned off. Tapped, JemRec's card says the same; **Open App info** and allow its background use on its battery page. |
+| **Locking your phone stops the recorder** | Developer options' Default USB configuration is a data mode and your lock is a PIN, pattern or password, so each lock and unlock stops the recorder. Once, while it lasts and JemRec is on; gone once it is set, or the lock is no longer one of those. **Set to No data transfer** sets it, as the card on the home screen does. |
+| **Checking the recorder** | A USB cable went in or came out, and the recorder went with it: JemRec is starting it again. A few seconds; a cable that changed nothing shows nothing. Minutes on a phone that holds JemRec back with the screen off - see *Unplugging from a computer*. |
 | **Taking a message** | The answering machine has a caller. **Talk to them** takes the call; **Hang up** ends it. |
 | **Message from** the caller | A message, with a sound, Play, Share and Delete. It stays until you dismiss it, whether or not each call is shown when it ends. |
 | The caller, with pause and a seek bar | A recording you played, going on with the screen off. On the lock screen it says only **Call recording**. It goes when the recording is stopped. |
-| **JOE was stopped in the background** | This phone stopped JOE in the background, so a call could go unrecorded. Its button opens the phone's own screen for it, and the notification says what to do there (on an Honor: **App launch**, **Manage manually**); tapped, JOE's Settings at **Survive a restart**, which opens the same screen. Only on phones that stop apps that way — see *Stopped in the background*. |
-| **JOE was held back in the background** | The phone froze JOE while it was restarting the recorder after a cable, for the minutes it says. The same button and the same fix. |
+| **JemRec was stopped in the background** | This phone stopped JemRec in the background, so a call could go unrecorded. Its button opens the phone's own screen for it, and the notification says what to do there (on an Honor: **App launch**, **Manage manually**); tapped, JemRec's Settings at **Survive a restart**, which opens the same screen. Only on phones that stop apps that way — see *Stopped in the background*. |
+| **JemRec was held back in the background** | The phone froze JemRec while it was restarting the recorder after a cable, for the minutes it says. The same button and the same fix. |
 
 ## Settings
 
 One screen, in five groups, each row showing what it is set to now, and the
 settings the header marks wearing the same mark. Until you allow it, a **Show
 who called** card sits at the top: it labels each recording with the contact's
-name and photo, or the number when they are not in your contacts, and lets JOE
-tell you if a call went by unrecorded. It needs your call log and contacts, and
-is asked for in the app rather than at install. Say no and everything still
-works, with the time as each recording's headline.
+name and photo, or the number when they are not in your contacts, and lets
+JemRec tell you if a call went by unrecorded. It needs your call log and
+contacts, and is asked for in the app rather than at install. Say no and
+everything still works, with the time as each recording's headline.
 
 **Recording**
 
@@ -938,29 +943,29 @@ works, with the time as each recording's headline.
 
 **Debugging**
 
-- **When JOE is off** — what else goes off when you turn JOE off: nothing,
-  Developer options, or all debugging; see Off, and debugging with it.
+- **When JemRec is off** — what else goes off when you turn JemRec off:
+  nothing, Developer options, or all debugging; see Off, and debugging with it.
 - **Start without Wi-Fi** — opens debugging port 5555, so that the recorder can
   start with no Wi-Fi until the phone restarts; it says whether the port is
   open, and that it is open to every network the phone joins. See Start without
   Wi-Fi.
 - **Hide the debugging notification** — the answer to the question in step 1,
-  changeable. USB debugging stays on either way while JOE is on, and Wireless
-  debugging is on only while JOE starts its recorder; this is only about
-  whether Android's notification saying so is shown. After setup JOE's recorder
-  grants what it needs, so turning it on needs JOE ready to record.
-- **Keep JOE paired** — the second question in step 1, changeable. On, Android
-  forgets no pairing, a computer's neither; off, it forgets JOE's 7 days after
-  it is made. JOE's recorder changes it, so a change made while the recorder is
-  down says it waits for it. Turned off — here, by Start fresh, or by
-  uninstalling — it goes back to what it was before JOE turned it on, by the
-  recorder, so while it runs. See Keeping the pairing.
+  changeable. USB debugging stays on either way while JemRec is on, and
+  Wireless debugging is on only while JemRec starts its recorder; this is only
+  about whether Android's notification saying so is shown. After setup JemRec's
+  recorder grants what it needs, so turning it on needs JemRec ready to record.
+- **Keep JemRec paired** — the second question in step 1, changeable. On,
+  Android forgets no pairing, a computer's neither; off, it forgets JemRec's 7
+  days after it is made. JemRec's recorder changes it, so a change made while
+  the recorder is down says it waits for it. Turned off — here, by Start fresh,
+  or by uninstalling — it goes back to what it was before JemRec turned it on,
+  by the recorder, so while it runs. See Keeping the pairing.
 
 **Troubleshooting**
 
 - **Survive a restart** — on phones that have one, opens the list of apps
   allowed to start by themselves after a reboot, and not stopped in the
-  background. The *JOE was stopped in the background* notification opens
+  background. The *JemRec was stopped in the background* notification opens
   Settings here.
 - **Diagnostics** — whether the recorder is running, a self-test that proves a
   call would be recorded, a way to start the recorder by hand, and **Copy a
@@ -975,10 +980,10 @@ works, with the time as each recording's headline.
 
 **About**
 
-- **JOE version** — the version you have, the one a copied report gives.
+- **JemRec version** — the version you have, the one a copied report gives.
 - **Newest version** — opens the newest release on GitHub in your browser; its
-  page has the APK, which installs over this one, F-Droid's too. JOE makes no
-  request itself.
+  page has the APK, which installs over this one, F-Droid's too. JemRec makes
+  no request itself.
 
 ## If something goes wrong
 
@@ -988,27 +993,28 @@ rather than switching back to the app. Reopen the dialog for a fresh code each
 attempt.
 
 **A debugging switch keeps turning itself off.** Wireless debugging is meant
-to: JOE needs it only to start its recorder, so it switches it on for the few
-seconds a start takes and off again after, and Android turns it off whenever
-Wi-Fi drops. One you switch on yourself stays on. Some phones also switch USB
-debugging off each time the Developer options screen opens without a cable — an
-Honor does, every time — and that stops the recorder. JOE turns the switch back
-on and starts the recorder again by itself, on Wi-Fi: at once if you open JOE,
-and within about half a minute once the phone is locked. Away from Wi-Fi it has
-to wait for Wi-Fi, so leave Developer options alone there.
+to: JemRec needs it only to start its recorder, so it switches it on for the
+few seconds a start takes and off again after, and Android turns it off
+whenever Wi-Fi drops. One you switch on yourself stays on. Some phones also
+switch USB debugging off each time the Developer options screen opens without a
+cable — an Honor does, every time — and that stops the recorder. JemRec turns
+the switch back on and starts the recorder again by itself, on Wi-Fi: at once
+if you open JemRec, and within about half a minute once the phone is locked.
+Away from Wi-Fi it has to wait for Wi-Fi, so leave Developer options alone
+there.
 
 **It says it cannot record.** Off Wi-Fi, join any Wi-Fi and leave it a few
 seconds; the app rebuilds its recorder without being asked. On Wi-Fi, the
 header's line says what to do: tap it to start the recorder again, or to allow
 this Wi-Fi.
 
-**Android asks to allow wireless debugging on this network.** That is JOE
+**Android asks to allow wireless debugging on this network.** That is JemRec
 starting the recorder - after a reboot, say - on a Wi-Fi network you have not
 used it on before, or one you allowed only once. Tick **Always allow on this
 network** and tap **Allow**: Android lets Wireless debugging work only on
-networks you allowed, and JOE needs it for a few seconds at each start; allowed
-without Always allow, Android asks again at the next one. If you tapped Cancel,
-the notification and the app's header offer to ask again.
+networks you allowed, and JemRec needs it for a few seconds at each start;
+allowed without Always allow, Android asks again at the next one. If you tapped
+Cancel, the notification and the app's header offer to ask again.
 
 **Recordings have only your voice.** Some phones' audio hardware does not hand
 the other side to apps at all, and the self-test says so plainly. If it passes
@@ -1017,14 +1023,14 @@ a report** in Diagnostics right after that call and paste it into an issue on
 GitHub. It says which way the call was recorded and what the phone was playing,
 which is what it takes to fix it for a phone the developer has never held.
 
-**JOE is back on its pairing step, or a notification says it cannot connect.**
-The phone has most likely forgotten its pairing — Wireless debugging → Paired
-devices no longer lists JOE, as 7 days after it was made unless **Keep JOE
-paired** is on, or after deleting it there. Once Wireless debugging has turned
-JOE away twice in a row, the home screen gives way to the pairing step, and the
-notification's **Pair again** opens it too: a fresh code puts everything back,
-recordings and settings included. If the pairing was fine after all, JOE
-reconnects without asking for a code.
+**JemRec is back on its pairing step, or a notification says it cannot
+connect.** The phone has most likely forgotten its pairing — Wireless debugging
+→ Paired devices no longer lists JemRec, as 7 days after it was made unless
+**Keep JemRec paired** is on, or after deleting it there. Once Wireless
+debugging has turned JemRec away twice in a row, the home screen gives way to
+the pairing step, and the notification's **Pair again** opens it too: a fresh
+code puts everything back, recordings and settings included. If the pairing was
+fine after all, JemRec reconnects without asking for a code.
 
 **A notification says a call was not recorded.** Tap its **Self-test**. It says
 whether the recorder is running and hearing calls; a recorder that was down at
@@ -1037,8 +1043,8 @@ is nothing special to do.
 
 The recorder is a separate system process rather than part of the app, so
 removing the package does not stop it immediately. It checks every few minutes
-whether JOE is still installed, and when it is not it puts Android's pairing
-timeout back if Keep JOE paired turned it off, turns both debugging switches
+whether JemRec is still installed, and when it is not it puts Android's pairing
+timeout back if Keep JemRec paired turned it off, turns both debugging switches
 off, deletes its own files and exits. A reinstall is never fooled by one that
 has not got there yet, either: the app only trusts a recorder it started
 itself, and retires any other on sight.
@@ -1049,12 +1055,12 @@ itself, and retires any other on sight.
 > beside it. Developer options stays on if you turned it on. And Start fresh
 > leaves what setup granted over debugging — changing settings, and
 > notification access, whose listener it switches off — until you uninstall:
-> handing back the first would kill the app halfway through the reset. JOE does
-> not use them until it is set up again. If you tapped **Wait 30 seconds**
+> handing back the first would kill the app halfway through the reset. JemRec
+> does not use them until it is set up again. If you tapped **Wait 30 seconds**
 > under *Carrier voicemail*, your carrier still waits 30 seconds before its
-> voicemail answers: that timer is your carrier's, not the phone's, and JOE did
-> not keep what it was before. Ask your carrier to set it back if you want the
-> shorter wait.
+> voicemail answers: that timer is your carrier's, not the phone's, and JemRec
+> did not keep what it was before. Ask your carrier to set it back if you want
+> the shorter wait.
 
 ## Two honest warnings
 
@@ -1064,12 +1070,12 @@ make, not the app's.
 
 **This uses debugging switches, and USB debugging stays on.** They are
 developer features that let software on your phone act with elevated
-privileges. JOE needs them to record calls at all, so it keeps USB debugging
+privileges. JemRec needs them to record calls at all, so it keeps USB debugging
 on, and turns it back on if it goes off; Wireless debugging it switches on only
 for the few seconds each start of its recorder takes. While USB debugging is
 on, a computer you have allowed before can connect over a cable; while Wireless
 debugging is on, one that has been paired with this phone can connect on the
 same Wi-Fi — so check *Wireless debugging → Paired devices* now and then and
-remove any you do not recognise. With **Keep JOE paired** on, Android forgets
-none of them by itself. If you stop using JOE, uninstall it first, then turn
-Wireless debugging, USB debugging and Developer options back off.
+remove any you do not recognise. With **Keep JemRec paired** on, Android
+forgets none of them by itself. If you stop using JemRec, uninstall it first,
+then turn Wireless debugging, USB debugging and Developer options back off.
