@@ -222,7 +222,7 @@ class MainViewModel @JvmOverloads constructor(
         val app = getApplication<Application>()
         actions.run(Action.COPY_REPORT) {
             val text = LastCallReport.text(app, appVersion(app), CaptureDaemon.callReport(app))
-            reportToClipboard(app, "JOE call report", text)
+            reportToClipboard(app, "JemRec call report", text)
         }
     }
 
@@ -230,7 +230,7 @@ class MainViewModel @JvmOverloads constructor(
      *  from memory and the screen's state: nothing to wait for. */
     fun copySetupReport() {
         val app = getApplication<Application>()
-        reportToClipboard(app, "JOE setup report", SetupReport.text(app, appVersion(app), _state.value))
+        reportToClipboard(app, "JemRec setup report", SetupReport.text(app, appVersion(app), _state.value))
     }
 
     /** Diagnostics scrolled to the self-test's result; not again on returning. */
