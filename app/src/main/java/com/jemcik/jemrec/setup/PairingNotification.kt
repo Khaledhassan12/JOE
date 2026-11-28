@@ -77,7 +77,7 @@ object PairingNotification {
         )
 
         val builder = Notification.Builder(context, CHANNEL_ID)
-            .setContentTitle("JOE — pairing")
+            .setContentTitle("JemRec — pairing")
             .setContentText(text ?: "Open the pairing dialog, then type the code here.")
             .setStyle(
                 Notification.BigTextStyle().bigText(
