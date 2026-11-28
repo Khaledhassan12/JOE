@@ -81,7 +81,7 @@ internal object OldRecordingPages {
             return
         }
         // And MediaStore not answering - busy, restarting after a module
-        // update: Recordings/JemRec read as empty was taken for gone
+        // update: Recordings/JOE read as empty was taken for gone
         // through, its old recordings never mended (review, 2026-11-18).
         if (!scan.standardListed) {
             Log.i(TAG, "pages: $mended given Ogg Opus positions; MediaStore did not answer, gone through again later")
