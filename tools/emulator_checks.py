@@ -122,7 +122,7 @@ through the real app and daemon, checking what each one leaves behind:
               in its folder (issue #51: Android 17 reports that file under
               its old name); and one there whose 30 days are up is removed
               by the daily pass
-  name-taken  a name already taken, in Recordings/JemRec and in a picked
+  name-taken  a name already taken, in Recordings/Joseph and in a picked
               folder: Android's provider makes another and the save says
               which; the same name trashed in both has a row each, Restore
               all brings back each, Delete all for good leaves neither
@@ -723,7 +723,7 @@ def tracked():
     return sorted(calls)
 
 
-RECORDINGS = "/sdcard/Recordings/JemRec"
+RECORDINGS = "/sdcard/Recordings/Joseph"
 
 
 def saved(folder=RECORDINGS):
@@ -2834,7 +2834,7 @@ def place_of(name):
 
 
 def name_taken():
-    """A name already taken, in Recordings/JemRec and in a folder picked in
+    """A name already taken, in Recordings/Joseph and in a folder picked in
     Settings: Android's provider makes another, and the save says which. And
     the same name in both, trashed: Recently deleted shows a row for each,
     Restore all brings back each, Delete all for good leaves neither."""
@@ -4617,7 +4617,7 @@ def opus_valid():
     rows = sh("content query --uri content://media/external/audio/media "
               "--projection _display_name:_size:owner_package_name:relative_path")
     found = [(m.group(1), int(m.group(2))) for m in re.finditer(
-        r"_display_name=(.+?\.ogg), _size=(\d+), owner_package_name=" + re.escape(PKG) + r", relative_path=Recordings/JemRec/", rows)]
+        r"_display_name=(.+?\.ogg), _size=(\d+), owner_package_name=" + re.escape(PKG) + r", relative_path=Recordings/Joseph/", rows)]
     ours = [f for f, size in found if size > 0]
     empty = len(found) - len(ours)
     bad = [(f, w) for f in ours if (w := ogg_problem(f"{RECORDINGS}/{f}"))]
