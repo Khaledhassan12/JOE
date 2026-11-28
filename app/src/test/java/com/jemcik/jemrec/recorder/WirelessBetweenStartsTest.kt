@@ -669,7 +669,7 @@ class WirelessBetweenStartsTest {
 
         assertEquals(listOf("probe", "wireless off", "still up?"), phone.did)
         assertEquals(1, phone.offLosses)
-        assertTrue("still JemRec's, asked again", phone.jemRecs)
+        assertTrue("still JOE's, asked again", phone.jemRecs)
     }
 
     /** One off in a revive, whatever it took: a phone that loses the recorder
