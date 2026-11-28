@@ -1,7 +1,7 @@
-# Developing JemRec
+# Developing JOE
 
 Building it, testing it, and releasing it. For what the app does and how it is
-put together, see the [README](../README.md) and [How JemRec works](ARCHITECTURE.md).
+put together, see the [README](../README.md) and [How JOE works](ARCHITECTURE.md).
 
 **Contents:** [Build](#build) · [Tests](#tests) · [Releases](#releases)
 
@@ -39,7 +39,7 @@ Until 0.25.3 they installed debug, so nothing ever ran what R8 makes, and a
 library rule that let R8 remove a constructor WorkManager finds by reflection
 failed every one-time work in every release from 0.5 to 0.25.2 - each kick of
 the keep-alive, every USB debugging watch - without a check seeing it
-([#69](https://github.com/jemcik/JemRec/issues/69). The constructor is missing
+([#69](https://github.com/Khaledhassan12/JOE/issues/69). The constructor is missing
 from the published 0.8 APK and from a local build of 0.25.2's code, measured
 here, and from the published 0.25.2 APK, as its reporter measured; 0.5 to 0.7
 were built with the same AGP, WorkManager and rules). Measured 2026-10-31 on
@@ -131,7 +131,7 @@ Two of the logic tests hold the parts where 0.14 went wrong:
   can be known two ways - from Telecom (exact call tracking) or from the call
   log - and the tests hold both to the same file name for the same call. In
   0.14 they disagreed, and a number in no contact lost its caller-ID name
-  ([#30](https://github.com/jemcik/JemRec/issues/30)).
+  ([#30](https://github.com/Khaledhassan12/JOE/issues/30)).
 - **The daemon's call states** (`CallStates`, in `shellserver/tests`): which
   way a call went and when it ended, from telephony's events. A call that
   rang within two seconds of the call before was recorded as outgoing.
@@ -149,7 +149,7 @@ and the ask-first prompt's ticket, the call-log queries against a fake call
 log (`FakeCallLog`), the recordings list, Recently deleted and auto-delete
 over fake MediaStore and folder providers (`FakeStorage`), the keep-alive's
 and the USB watch's runs and what each trigger arms (WorkManager's test
-driver), the record switch, a revive while JemRec stays off, and the main
+driver), the record switch, a revive while JOE stays off, and the main
 screen's reading and busy rules. Where one pins something that looks wrong,
 its comment says so ("Pins today's behaviour, which looks like a bug") and
 what: the fix, when it comes, turns the test round.
@@ -201,12 +201,12 @@ checksums again (Dependency verification, above).
 
 **Each of the three places** (from 0.29): Robolectric has no MediaStore and no
 folder provider, so `FakeMediaStore` and `FakeFolder` stand in for them, far
-enough to take what JemRec writes as well as what it reads. Over them, what a
+enough to take what JOE writes as well as what it reads. Over them, what a
 save asks of each place and how it falls back (`RecordingStoreTest`); what
 each is asked to trash, restore and delete for good, and what comes of each
 answer, Android's own yes included (`TrashPlacesTest`); and marks through the
 providers, and a place that cannot be asked (`PlacesTest`). These hold what
-JemRec asks for. What Android makes of it is the emulator checks' to show.
+JOE asks for. What Android makes of it is the emulator checks' to show.
 
 **The screens' view model** (from 0.30): its parts are tested through it, as
 the screens call them. Its busy table, action by action: each action whose
@@ -273,7 +273,7 @@ AVD. `--serial emulator-5554` checks an emulator that is already up instead.
 
 Cold, not `-no-snapshot-save` alone, which still loads the AVD's quick-boot
 snapshot at every start and throws away whatever happened since it was taken:
-the 17 AVD showed JemRec 0.9 for eight days that way, until 2026-10-28 (every
+the 17 AVD showed JOE 0.9 for eight days that way, until 2026-10-28 (every
 run installed the current build first, so the results were for it).
 
 Any crash of the app during a check fails that check, whatever else it found,
@@ -282,7 +282,7 @@ and so does an "isn't responding" of its own (Android's DropBox keeps both).
 A check that fails is run again, with the others that failed, on the same
 emulator shut down and booted cold again by the script itself; it fails only
 if it fails both times, and its first failure stays in the output - unless
-JemRec crashed or stopped responding during it, which fails the run whatever
+JOE crashed or stopped responding during it, which fails the run whatever
 the retry does, as a retry is for the emulator's bad moments, not the app's
 (the 12 AVD's "isn't responding" in `usb_debugging`, 2026-11-18, passed on its
 retry and was found only so); a setup
@@ -297,7 +297,7 @@ tests". A check that failed both times failed as it was, and counts as no
 flake. Three past "flakes" here were bugs (answer_during_voip on Android 12
 failed 4 runs of 5, 0.24). And for the whole run, every few
 seconds, an Android "isn't responding" dialog - System UI's, on a loaded
-emulator, or JemRec's own, which fails its check as above - is answered Wait, as it would otherwise hold the screen from the
+emulator, or JOE's own, which fails its check as above - is answered Wait, as it would otherwise hold the screen from the
 check under way. Android's own `hide_error_dialogs` is left off: with it on,
 Android kills the app that stopped answering instead of asking
 (`AppErrors.handleShowAnrUi`), and System UI would restart in the middle of a
@@ -331,21 +331,21 @@ thread (`dumpsys media.audio_flinger`). On the Android 13 AVD alone it was
 from ringing alone; it grows in jumps when the Mac's audio stalls under load
 (inferred - the stutter heard from the emulators). A player started behind
 it is heard that late, and `background_playback`, `both_ears` and
-`raise_to_listen` read that as JemRec's playhead running ahead: they failed
+`raise_to_listen` read that as JOE's playhead running ahead: they failed
 first and passed on their retry in two runs of three on 12 and 13 (2026-11-19,
 "chronic"). Restarted, the same checks passed on the same boot, so each of the
 three now starts the audio server afresh and says the backlog it cleared. A
 phone's audio hardware keeps its own clock: this is the emulator's.
 Two more "chronic" ones that day were the emulator's too. `succession` on 17:
 the contact's call answered, Telecom put the phone in call mode 2.5 s later
-and told the recorder its off-hook as late, and JemRec recorded the moment it
+and told the recorder its off-hook as late, and JOE recorded the moment it
 was told (on the Honor the same day, 24 ms after the answer); a call's late
 start is now counted from the call's audio, Telecom's own "Mode MODE_IN_CALL"
 (`dumpsys telecom`), and Android's part is said beside it. `wifi_back`: in
 1.2 it waited five minutes for a retry that did not come, and the job list read
 after that said "Ready: true". That was put down to JobScheduler's connectivity
 batching, whose flag (`batch_connectivity_jobs_per_network`) is off on these
-AVDs and the Honor - with JemRec in the ACTIVE bucket there (EXEMPTED on the
+AVDs and the Honor - with JOE in the ACTIVE bucket there (EXEMPTED on the
 Honor), which JobScheduler's other batching leaves alone. Measured again
 (1.3): a retry's delay ends with an alarm that is inexact (up to 75% of the
 wait late) and does not wake the device; one retry in six, nothing reading it
@@ -358,7 +358,7 @@ its retry the same way before it forced it. The check now reads the retry
 once, while its delay still runs, waits the delay out by the clock, and runs it
 with `cmd jobscheduler run -f`, Android's own tool for testing jobs.
 
-It installs the shrunk build (see above), sets JemRec up from nothing and
+It installs the shrunk build (see above), sets JOE up from nothing and
 places simulated calls: the ringing cut, the same cut with nothing captured
 until the answer (as over Wi-Fi Calling on a Pixel, issue #40: the recorder
 is stopped while the call rings), an unanswered call not kept, an incoming
@@ -419,7 +419,7 @@ the ear - the proximity sensor set through the emulator's console, the debug
 build acting as if the emulator had an earpiece - moving to the earpiece as
 voice-call audio with the screen's lock held and the audio mode left normal,
 back on the loudspeaker and playing on when lowered, moved to the earpiece
-while a call holds it back with JemRec off the screen and the phone raised,
+while a call holds it back with JOE off the screen and the phone raised,
 and playing on there after the call, the player's earpiece
 button moving it too, and with Earpiece in Settings a recording opening there
 - and each move opening the recording again where the sound was, raised,
@@ -439,12 +439,12 @@ reopen opens them, each one's sound matched against a straight decode from
 `OpusPreRoll` measured 48 to 82 ms after on the Android 12 and 17 AVDs,
 2026-11-20, Android's decoder dropping its 80 ms pre-roll from the place;
 `seek_preroll`);
-JemRec
+JOE
 as one window -
 begun by its own way in, as from a notification, the same way in again and
 the tile's long press leave one window, and a folder picker opened over it
 stays when the launcher's intent comes, with the flags of an icon's tap, and
-is finished by JemRec's own way in; a
+is finished by JOE's own way in; a
 deleted recording
 brought back by Restore all in Recently deleted, its notification gone with it
 as it went there, then deleted again and gone
@@ -467,15 +467,15 @@ app is woken by the change, switches it back on and has the recorder
 answering again. Then adbd stopped with Wireless debugging on, as an Honor
 on MagicOS 11 leaves it after a restart (stopped here as root, the recorder
 killed): the app's revive reads adbd stopped, switches Wireless debugging off
-and on, and has the recorder back, running as shell. Then When JemRec is
+and on, and has the recorder back, running as shell. Then When JOE is
 off: set to Hide Developer options, off
 takes Developer options and a Wireless debugging switched on by hand off and
 the recorder keeps its process, and on puts them back - and with Wireless
-debugging off, as JemRec leaves it, on does not switch it on; set to Turn all
+debugging off, as JOE leaves it, on does not switch it on; set to Turn all
 debugging off, the recorder switches Wireless and USB debugging off and goes,
 adbd with it, and on - sent by the debug build after a delay, since adb is
 gone - puts it all back and starts the recorder, switching Wireless debugging
-on for the start and the recorder off after it. Then an Off from the background, JemRec 20 s off the
+on for the start and the recorder off after it. Then an Off from the background, JOE 20 s off the
 screen: the app's process lives, where the call service asking for the
 foreground, which Android refuses there, took it on all four AVDs
 (2026-11-05). Then the header's *Tap to allow this Wi-Fi*: on a Wi-Fi
@@ -490,10 +490,10 @@ the revive switches it on, the recorder is back and switches it off within
 15 s, and keeps its process 10 s after; on Android 12 and 13 after 15 s with
 nobody browsing mDNS, past NsdService's stop of `mdnsd`. Then switched on
 from the shell, as a user's for a computer: a revive uses it and leaves it
-on. Then a USB mode changed (1.6): JemRec's process ended, `svc usb
+on. Then a USB mode changed (1.6): JOE's process ended, `svc usb
 setFunctions` to a function the last USB_STATE did not name - Android's own
 kill, adbd and the recorder with it - and the recorder back within 40 s by
-JemRec's run of the cable's watch, woken by the broadcast, and Wireless
+JOE's run of the cable's watch, woken by the broadcast, and Wireless
 debugging off again after: over Wireless debugging with port 5555 shut on
 Android 16 and 17, over port 5555 on 12 and 13, where the emulator's adbd
 leaves NsdService unable to find anything after its restart. Then a screen
@@ -526,12 +526,12 @@ session closed, as Settings' Show who called and Hide the debugging
 notification ask for it (the debug op grantlistener), and in Android's list;
 then again with the recorder killed first, the grant starting it and the new
 recorder granting it.
-Then Keep JemRec paired (the debug op keeppaired): Android's pairing timeout
+Then Keep JOE paired (the debug op keeppaired): Android's pairing timeout
 turned off by the recorder, with its old value in the recorder's own file,
 and put back from it; then a timeout off by hand, neither recorded nor put
 back. That the off keeps a pairing was measured by hand on the Android 17
-AVD (2026-11-15): with the timeout at two minutes JemRec's key left `dumpsys
-adb` a second after JemRec had connected, and at 0 it stayed. The AVDs let
+AVD (2026-11-15): with the timeout at two minutes JOE's key left `dumpsys
+adb` a second after JOE had connected, and at 0 it stayed. The AVDs let
 any key in, so there the loss shows only in that list.
 Then a pairing code that is not six digits, twenty times (`pairing_card`): the
 card ends on what was wrong each time, with the field for the next code, and
@@ -539,7 +539,7 @@ its service ends; the service started by root with no code, and no pairing
 tried.
 Then Telegram's other builds (issue #93): stand-ins named
 `org.telegram.messenger.web` and `.beta` - apps with no code, built by the
-script with the SDK's aapt2 and signed with the debug key - visible to JemRec
+script with the SDK's aapt2 and signed with the debug key - visible to JOE
 in Android's own list (`dumpsys package queries`) and, from Android 14,
 listed in Messenger calls as *Telegram (telegram.org)* and *Telegram Beta*;
 removed after. Then Settings' About: the installed version shown as the
@@ -562,23 +562,23 @@ the check allows that Wi-Fi for the rest. These checks, the USB-debugging one,
 the adbd one and `debugging_off` take a snapshot through the emulator's console
 first, and load it if adb never comes back - taken before any change of window,
 as saving one stops the emulator for seconds (`usb_debugging` pressed Home and
-then saved: JemRec's window took its focus event late, an "isn't responding" on
+then saved: JOE's window took its focus event late, an "isn't responding" on
 the Android 12 AVD, 2026-11-18).
 And, run before those Wi-Fi checks (they come late - stopped_early, wifi_back,
 start_without_wifi: they turn the emulator's Wi-Fi off and on, and only
 battery_restricted, audio_server_restart and stall_told, which start the
 recorder themselves, run after them), the daemon's watch for the phone
-stopping JemRec in the background:
+stopping JOE in the background:
 that it runs and reads the device's own exit records; and on Android 15 and
 later, that the app reads its own start record - a Force stop, then an open,
 read as "started stopped" and, being the user's own stop, not warned of. The
 phone's stop itself cannot be made on an emulator, which never kills apps the
 way a vendor power manager does. And, from 1.2, what Android itself can do to
-JemRec, made on the emulator rather than waited for: on battery and with
-JemRec's uid idle, a call recorded and saved at once with the Battery set to
+JOE, made on the emulator rather than waited for: on battery and with
+JOE's uid idle, a call recorded and saved at once with the Battery set to
 Restricted and in the restricted standby bucket, each with exact call tracking
 on and off - but for Restricted with tracking off, where Android refuses the
-recorder's wake, and the call is saved once JemRec opens, home and a
+recorder's wake, and the call is saved once JOE opens, home and a
 notification saying why; in Ask first there, no call asked about or recorded
 and the header saying so; under Restricted the keep-alive's jobs held, as
 JobScheduler says; and in the restricted bucket a kick bringing an ended
@@ -628,7 +628,7 @@ by a kick (`doze`); and the
 app's process ended in the background - `am kill`, which ends an app's
 process only once it is safe to, in the background, as Android does for the
 memory -
-and JemRec back on the screen and the home tab it was left on
+and JOE back on the screen and the home tab it was left on
 (`process_death`). And that
 a call's recording is a valid Ogg Opus stream by RFC 7845 - each page's position
 where its last packet ends, the last page marked - read from its bytes without
