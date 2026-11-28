@@ -1784,7 +1784,7 @@ SETUP = [
           "that in about a second, without ringing anybody."),
 
     ("h2", "Where recordings go"),
-    ("p", "The phone's standard **Recordings/JemRec** folder, which any file "
+    ("p", "The phone's standard **Recordings/JOE** folder, which any file "
           "manager or music app can open, and which survives uninstalling the "
           "app. To use a different folder, open Settings and tap **Change** under "
           "*Saving to*."),
@@ -3664,7 +3664,7 @@ FAQ = [
      "is your responsibility; JemRec records what you tell it to and warns "
      "nobody on your behalf."),
     ("Where are my recordings, and what happens to them if I uninstall?",
-     "In the phone&rsquo;s standard <code>Recordings/JemRec</code> folder (or "
+     "In the phone&rsquo;s standard <code>Recordings/JOE</code> folder (or "
      "the folder you chose), as Opus files any music app can play; Share can "
      "also convert one to <code>.m4a</code> for iPhones and Macs. An hour of "
      "calls takes about 12&nbsp;MB; Settings &rarr; Saving &rarr; "
@@ -3876,7 +3876,7 @@ INDEX_BODY = f"""
                 "video/features.jpg", "features video")}
   {_features()}
   <p class="tiles-note">Recordings are Opus files in the phone&rsquo;s standard
-     <code>Recordings/JemRec</code> folder, where any file manager or music app
+     <code>Recordings/JOE</code> folder, where any file manager or music app
      can open them &mdash; or in a folder you choose.</p>
 </section>
 
@@ -4250,9 +4250,9 @@ HOW_BODY = f"""
 # never add to them; where they differ, the words are the policy.
 # (data, where, how long, when, the words)
 PRIVACY_DATA = [
-    ("Call recordings", "Recordings/JemRec, or your folder; a shared copy in the app&rsquo;s folder; marks in the app&rsquo;s private storage",
+    ("Call recordings", "Recordings/JOE, or your folder; a shared copy in the app&rsquo;s folder; marks in the app&rsquo;s private storage",
      "until you delete them; a shared copy six hours; marks by name until uninstalled", "every recorded call",
-     "The phone&rsquo;s <code>Recordings/JemRec</code> folder, or a folder you "
+     "The phone&rsquo;s <code>Recordings/JOE</code> folder, or a folder you "
      "choose. Yours to play, share, move or delete like any other file. One "
      "deleted in JemRec waits 30 days in Recently deleted, then is removed: in "
      "the standard folder, Android&rsquo;s own trash does that; in a folder you "
