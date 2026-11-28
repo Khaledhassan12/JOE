@@ -9,11 +9,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /** What every look's header says - one set of facts, so the three cannot
  *  disagree about whether the next call is recorded. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class HeaderFactsTest {
 
     private val ready = UiState(enabled = true, daemonRunning = true, automatic = true)

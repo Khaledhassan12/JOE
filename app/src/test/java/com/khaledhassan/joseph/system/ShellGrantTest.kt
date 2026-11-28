@@ -8,6 +8,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /**
  * Whether setup's grant took, and what a phone that refused it is told.
@@ -19,6 +20,7 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class ShellGrantTest {
 
     private val pkg = "com.khaledhassan.joseph"

@@ -9,10 +9,12 @@ import java.util.TimeZone
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /** The answering machine's row in Settings, and why its switch may be off. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class AnswerSummaryTest {
 
     private val passed = AnswerDiagnostics.StageOne(permissions = true, inCallMusic = true, screening = false, describe = "")

@@ -6,6 +6,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /**
  * The log lines tools/emulator_checks.py waits for, still written by the code.
@@ -25,6 +26,7 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class LogLinesTest {
 
     @Test

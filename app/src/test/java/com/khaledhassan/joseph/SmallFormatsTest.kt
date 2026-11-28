@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /**
  * What the app's small formats print, each where it is printed: m:ss in four
@@ -21,6 +22,7 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class SmallFormatsTest {
 
     /** A call's length on its notification: seconds under a minute. */

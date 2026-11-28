@@ -14,6 +14,7 @@ import org.mockito.Mockito
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /**
  * The pure state transitions of the home screen: chips, search, selection,
@@ -27,6 +28,7 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class MainViewModelSelectionTest {
 
     private val uri: Uri = Mockito.mock(Uri::class.java)

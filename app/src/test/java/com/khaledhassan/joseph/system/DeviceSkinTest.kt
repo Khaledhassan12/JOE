@@ -5,6 +5,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /**
  * Which Settings menu the setup steps name, and how they say it.
@@ -16,6 +17,7 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class DeviceSkinTest {
 
     @Test fun honorAndHuaweiKeepDeveloperOptionsUnderSystemAndUpdates() {

@@ -22,6 +22,10 @@ on:
         description: Build and upload only the debug APK, to try a change at once (no tests, lint or release checks)
         type: boolean
         default: false
+      record_screens:
+        description: Run the tests with the screenshots written anew, and upload them, after a change to a screen that was meant
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -76,8 +80,20 @@ jobs:
       # Robolectric runs offline: its Android jars are Gradle dependencies,
       # pinned, and kept by setup-gradle with the rest (app/build.gradle.kts).
       - name: Tests
-        if: ${{ !inputs.apk_only }}
+        if: ${{ !inputs.apk_only && !inputs.record_screens }}
         run: ./gradlew test
+
+      - name: Tests, with the screenshots written anew
+        if: ${{ inputs.record_screens }}
+        run: ./gradlew testDebugUnitTest -PrecordScreens=true --continue
+
+      - name: Upload the new screenshots
+        if: ${{ always() && inputs.record_screens }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: new-screenshots
+          path: app/src/test/screenshots/
+          if-no-files-found: ignore
 
       # Error Prone over all of the daemon's Java, an analysis only: the jar in
       # the APK is still built by shellserver/build.sh (shellserver/tests).

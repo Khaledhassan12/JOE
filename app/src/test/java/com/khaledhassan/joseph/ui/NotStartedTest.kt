@@ -6,12 +6,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /** What Start recorder says when its revive could not start the recorder
  *  (notStarted): a reason for each cause the revive can leave, and one for
  *  none kept. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class NotStartedTest {
 
     @Test fun eachCauseHasItsWords() {

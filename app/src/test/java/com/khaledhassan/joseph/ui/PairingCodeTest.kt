@@ -6,10 +6,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.ConscryptMode
 
 /** What the reply field's text becomes before it is sent to adbd as a pairing code. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
+@ConscryptMode(ConscryptMode.Mode.OFF)
 class PairingCodeTest {
 
     @Test fun sixDigitsPassThroughWhateverSeparatesThem() {
