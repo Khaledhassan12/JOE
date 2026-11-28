@@ -82,13 +82,13 @@ class SettingsSummaryTest {
         assertTrue("any network" in startWithoutWifiSummary(off))
         assertTrue("any network" in startWithoutWifiSummary(open))
         // Open until a reboot, which only Wi-Fi undoes once.
-        assertTrue("After a restart, JOE needs Wi-Fi once" in startWithoutWifiSummary(open))
-        assertTrue("next time JOE starts on Wi-Fi" in startWithoutWifiSummary(waiting))
+        assertTrue("After a restart, JemRec needs Wi-Fi once" in startWithoutWifiSummary(open))
+        assertTrue("next time JemRec starts on Wi-Fi" in startWithoutWifiSummary(waiting))
     }
 
     @Test fun startWithoutWifiSaysWhenThePhoneWouldNotOpenIt() {
         val failed = UiState(startWithoutWifi = true, portFailed = true)
-        assertEquals("This phone would not open port 5555. JOE asks again after a restart", startWithoutWifiSummary(failed))
+        assertEquals("This phone would not open port 5555. JemRec asks again after a restart", startWithoutWifiSummary(failed))
         assertTrue(startWithoutWifiFailed(failed))
         // Switched off, a failure from earlier this boot is not news.
         assertFalse("would not" in startWithoutWifiSummary(failed.copy(startWithoutWifi = false)))
@@ -110,7 +110,7 @@ class SettingsSummaryTest {
         // port is open.
         val closing = UiState(startWithoutWifi = false, portSet = true, portOurs = true)
         assertEquals(
-            "Debugging port 5555 is still open. It closes the next time JOE is on a Wi-Fi that allows Wireless debugging, or the phone restarts",
+            "Debugging port 5555 is still open. It closes the next time JemRec is on a Wi-Fi that allows Wireless debugging, or the phone restarts",
             startWithoutWifiSummary(closing),
         )
     }
@@ -123,12 +123,12 @@ class SettingsSummaryTest {
         // 2026-11-26, discussion #144).
         val theirs = UiState(startWithoutWifi = false, portSet = true, portOurs = false)
         assertEquals(
-            "Debugging port 5555 is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and JOE starts over it with no Wi-Fi",
+            "Debugging port 5555 is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and JemRec starts over it with no Wi-Fi",
             startWithoutWifiSummary(theirs),
         )
         // With all debugging off adbd is stopped: shut until On, then open.
         assertEquals(
-            "Debugging port 5555 is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so JOE turns back on with or without Wi-Fi",
+            "Debugging port 5555 is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so JemRec turns back on with or without Wi-Fi",
             startWithoutWifiSummary(theirs.copy(debuggingOff = true)),
         )
         // Nothing JemRec failed at: never in red, a close failure from earlier
@@ -137,7 +137,7 @@ class SettingsSummaryTest {
             assertFalse(startWithoutWifiFailed(it))
         }
         // Gone again (`adb usb`, a restart): the off text.
-        assertTrue(startWithoutWifiSummary(theirs.copy(portSet = false)).startsWith("Turn JOE back on"))
+        assertTrue(startWithoutWifiSummary(theirs.copy(portSet = false)).startsWith("Turn JemRec back on"))
     }
 
     /**
@@ -156,20 +156,20 @@ class SettingsSummaryTest {
         // there. A new line fails here until it is put in one of the three.
         val open = setOf(
             "This phone would not close debugging port 5555. It stays open until the phone restarts",
-            "Debugging port 5555 is still open. It closes the next time JOE is on a Wi-Fi that allows Wireless debugging, or the phone restarts",
-            "Debugging port 5555 is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and JOE starts over it with no Wi-Fi",
-            "Debugging port 5555 is open to any network the phone joins. After a restart, JOE needs Wi-Fi once",
+            "Debugging port 5555 is still open. It closes the next time JemRec is on a Wi-Fi that allows Wireless debugging, or the phone restarts",
+            "Debugging port 5555 is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and JemRec starts over it with no Wi-Fi",
+            "Debugging port 5555 is open to any network the phone joins. After a restart, JemRec needs Wi-Fi once",
         )
         val withDebugging = setOf(
             "This phone would not close debugging port 5555. Shut while debugging is off, it opens with it until the phone restarts",
-            "Debugging port 5555 is closed while debugging is off. It opens with debugging, then closes once JOE is on a Wi-Fi that allows Wireless debugging",
-            "Debugging port 5555 is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so JOE turns back on with or without Wi-Fi",
-            "Debugging port 5555 is closed while debugging is off. Turning JOE on opens it again, with or without Wi-Fi",
+            "Debugging port 5555 is closed while debugging is off. It opens with debugging, then closes once JemRec is on a Wi-Fi that allows Wireless debugging",
+            "Debugging port 5555 is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so JemRec turns back on with or without Wi-Fi",
+            "Debugging port 5555 is closed while debugging is off. Turning JemRec on opens it again, with or without Wi-Fi",
         )
         val none = setOf(
-            "Turn JOE back on with no Wi-Fi. Opens debugging port 5555 to any network the phone joins",
-            "This phone would not open port 5555. JOE asks again after a restart",
-            "Opens debugging port 5555 the next time JOE starts on Wi-Fi",
+            "Turn JemRec back on with no Wi-Fi. Opens debugging port 5555 to any network the phone joins",
+            "This phone would not open port 5555. JemRec asks again after a restart",
+            "Opens debugging port 5555 the next time JemRec starts on Wi-Fi",
         )
         val bools = listOf(false, true)
         val seen = mutableSetOf<String>()
@@ -226,7 +226,7 @@ class SettingsSummaryTest {
 
     @Test fun whenOffsFooterAgreesWithItsLinesAboutThePort() {
         val pointer = "switch on Start without Wi-Fi"
-        val staysOpen = "JOE is off"
+        val staysOpen = "JemRec is off"
         // No port: how to come back away from Wi-Fi.
         assertTrue(whenOffFooter(UiState()).any { pointer in it })
         // The switch on: the cost while off.
@@ -252,7 +252,7 @@ class SettingsSummaryTest {
             assertFalse(startWithoutWifiFailed(it))
         }
         assertTrue("with or without Wi-Fi" in startWithoutWifiSummary(on))
-        assertTrue("closes once JOE is on a Wi-Fi that allows Wireless debugging" in startWithoutWifiSummary(closing))
+        assertTrue("closes once JemRec is on a Wi-Fi that allows Wireless debugging" in startWithoutWifiSummary(closing))
         // Not set, the off text is the same with debugging off or on.
         assertEquals(
             startWithoutWifiSummary(UiState(startWithoutWifi = false)),
@@ -272,7 +272,7 @@ class SettingsSummaryTest {
         assertEquals("Developer options", offModeLines(OffMode.HIDE_DEVELOPER_OPTIONS, false).toMap().getValue("Switches off:"))
         assertEquals("Developer options, USB debugging", offModeLines(OffMode.ALL_DEBUGGING_OFF, false).toMap().getValue("Switches off:"))
         val footer = whenOffFooter(UiState())
-        assertTrue(footer.any { "Wireless debugging is off while JOE runs" in it && "switch it on yourself" in it })
+        assertTrue(footer.any { "Wireless debugging is off while JemRec runs" in it && "switch it on yourself" in it })
     }
 
     @Test fun backOnAfterAllDebuggingOffIsAnywhereWithThePort() {
