@@ -569,6 +569,9 @@ class MainViewModel @JvmOverloads constructor(
 
     fun installUpdate() = updates.install()
 
+    /** The update sheet's Minimize: the download moves to a notification. */
+    fun minimizeUpdate() = updates.minimize()
+
     fun setUpdateChecks(on: Boolean) = updates.setAutomatic(on)
 
     fun setFileNames(format: FileNames.Format) = settings.setFileNames(format)

@@ -1,6 +1,7 @@
 package com.khaledhassan.joseph.ui
 
 import android.app.Application
+import androidx.annotation.StringRes
 import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.update.Release
@@ -8,6 +9,7 @@ import com.khaledhassan.joseph.update.UpdateCheck
 import com.khaledhassan.joseph.update.UpdateCheckWorker
 import com.khaledhassan.joseph.update.UpdateDownload
 import com.khaledhassan.joseph.update.UpdateInstall
+import com.khaledhassan.joseph.update.UpdateProgressNotice
 import com.khaledhassan.joseph.update.UpdateStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +52,51 @@ data class UpdateUi(
     /** Android has not been allowed to install from Joseph yet, and the sheet
      *  says what to turn on. */
     val cannotInstall: Boolean = false,
-)
+    /** Install Joseph was tapped and the system has not yet taken the
+     *  download: the button is already off, so a second tap cannot start a
+     *  second download. */
+    val starting: Boolean = false,
+    /** The sheet was minimized with the download going: it lives in a
+     *  notification until it ends or the sheet is opened again. */
+    val minimized: Boolean = false,
+    /** The user cancelled the download (from the notification). */
+    val cancelled: Boolean = false,
+    /** The download stopped on its own, or Android would not start it. */
+    val downloadFailed: Boolean = false,
+) {
+    /** Which of the six states of the download this is. */
+    val phase: UpdatePhase
+        get() = when {
+            download?.finished == true -> UpdatePhase.DONE
+            starting || download?.running == true ->
+                if (minimized) UpdatePhase.MINIMIZED else UpdatePhase.DOWNLOADING
+            downloadFailed || download?.status == UpdateDownload.Status.FAILED -> UpdatePhase.ERROR
+            cancelled -> UpdatePhase.CANCELLED
+            else -> UpdatePhase.IDLE
+        }
+
+    /** The sheet is held open: no swipe, back or tap outside lets it go while
+     *  the download is in its hands, because that is what keeps it whole. */
+    val locked: Boolean get() = phase == UpdatePhase.DOWNLOADING
+}
+
+/** The download as the sheet and the notification know it. */
+enum class UpdatePhase { IDLE, DOWNLOADING, MINIMIZED, CANCELLED, DONE, ERROR }
+
+/** The words under the bar, by where the download is: which of them is up is
+ *  a plain function of the progress, so it can be checked without a screen. */
+internal object UpdateWords {
+    @StringRes
+    fun status(progress: UpdateDownload.State?): Int = when {
+        progress == null || (progress.status == UpdateDownload.Status.RUNNING && progress.done <= 0) ->
+            R.string.update_status_starting
+        progress.status == UpdateDownload.Status.PAUSED -> R.string.update_status_paused
+        progress.finished -> R.string.update_status_done
+        progress.fraction >= 0.8f -> R.string.update_status_late
+        progress.fraction >= 0.5f -> R.string.update_status_half
+        else -> R.string.update_status_early
+    }
+}
 
 /** The parts of [UpdateUi] that survive a reading: prefs, and one package
  *  query. Read on IO (Reading), never on the main thread. */
@@ -92,6 +138,13 @@ internal class UpdateController(
     /** The progress loop, while a download is going and the sheet is up. */
     private var watching: Job? = null
 
+    /** What the notification last showed, so it is refreshed when it matters. */
+    private var lastNoticePercent = -1
+    private var lastNoticeAt = 0L
+
+    /** When the installer was last opened, against a double tap. */
+    private var lastInstallTap = 0L
+
     /** Settings' Check Updates row: the sheet, filled with what is saved
      *  before anything is asked, and a fresh look. */
     fun opened() {
@@ -106,6 +159,9 @@ internal class UpdateController(
                     automatic = UpdateStore.automatic(app),
                     release = saved,
                     cannotInstall = saved != null && !UpdateInstall.allowed(app),
+                    // Opened again - by the row or by the notification's tap -
+                    // the sheet is the window on the download once more.
+                    minimized = false,
                 ),
             )
         }
@@ -116,9 +172,34 @@ internal class UpdateController(
     /** The sheet dismissed. The download, if there is one, carries on: it is
      *  the system's, and the sheet is only its window. */
     fun closed() {
+        // Held open while it is downloading: the dismissals the sheet cannot
+        // stop itself (a tap outside, the back gesture) end here.
+        if (state.value.update.locked) return
         watching?.cancel()
         watching = null
         state.update { it.copy(update = it.update.copy(sheet = false)) }
+    }
+
+    /**
+     * Minimize: the sheet goes and the download carries on in a notification
+     * with its progress and a Cancel button. Only while it is downloading, and
+     * only when Android will show our notification - otherwise the download
+     * would vanish from view with nothing in its place, so the sheet stays and
+     * says why.
+     */
+    fun minimize() {
+        val current = state.value.update
+        if (!current.locked) return
+        val release = current.release ?: return
+        if (!UpdateProgressNotice.canShow(app)) {
+            log.tell(Strings.get(R.string.update_minimize_needs_notifications))
+            return
+        }
+        state.update { it.copy(update = it.update.copy(sheet = false, minimized = true)) }
+        UpdateProgressNotice.running(app, release, current.download)
+        lastNoticePercent = -1
+        lastNoticeAt = 0L
+        watchDownload()
     }
 
     /** A look now: the sheet's own, and its Try again. */
@@ -160,11 +241,20 @@ internal class UpdateController(
      * has not been told yet.
      */
     fun install() {
-        val release = state.value.update.release ?: return
-        if (state.value.update.download?.finished != true) {
+        val current = state.value.update
+        val release = current.release ?: return
+        // A download is under way (or being started): a second tap does
+        // nothing, so two downloads can never fight over one file.
+        if (current.phase == UpdatePhase.DOWNLOADING || current.phase == UpdatePhase.MINIMIZED) return
+        if (current.download?.finished != true) {
             download(release)
             return
         }
+        // The installer opening takes a moment: a tap in the meantime would
+        // open it twice.
+        val now = System.currentTimeMillis()
+        if (now - lastInstallTap < INSTALL_TAP_MS) return
+        lastInstallTap = now
         if (!UpdateInstall.allowed(app)) {
             state.update { it.copy(update = it.update.copy(cannotInstall = true)) }
             UpdateInstall.askToAllow(app)
@@ -180,12 +270,19 @@ internal class UpdateController(
             log.tell(Strings.get(R.string.update_no_apk))
             return
         }
+        // The button is off from this very tap, before anything is asked of
+        // the system.
+        state.update {
+            it.copy(update = it.update.copy(starting = true, cancelled = false, downloadFailed = false))
+        }
         scope.launch {
             val id = withContext(Dispatchers.IO) { UpdateDownload.start(app, release) }
             if (id == null) {
+                state.update { it.copy(update = it.update.copy(starting = false, downloadFailed = true)) }
                 log.tell(Strings.get(R.string.update_download_failed))
                 return@launch
             }
+            state.update { it.copy(update = it.update.copy(starting = false)) }
             watchDownload()
         }
     }
@@ -202,9 +299,52 @@ internal class UpdateController(
         watching = scope.launch {
             while (isActive) {
                 val progress = withContext(Dispatchers.IO) { UpdateDownload.state(app, release) }
-                state.update { it.copy(update = it.update.copy(download = progress)) }
+                // A download that was going and is gone from the system's
+                // list was cancelled - from the notification's button.
+                val before = state.value.update
+                val gone = progress == null && before.download?.running == true
+                val wasMinimized = before.minimized
+                state.update {
+                    it.copy(
+                        update = it.update.copy(
+                            download = progress,
+                            cancelled = it.update.cancelled || gone,
+                            downloadFailed = progress?.status == UpdateDownload.Status.FAILED ||
+                                (progress == null && it.update.downloadFailed),
+                            minimized = it.update.minimized && !gone,
+                        ),
+                    )
+                }
+                if (wasMinimized) noticeFor(release, progress, gone)
                 if (progress == null || !progress.running) break
                 delay(PROGRESS_MS)
+            }
+        }
+    }
+
+    /** The notification follows the download while the sheet is away: a
+     *  refresh when the percentage moves or every few seconds, so Android is
+     *  not flooded and the notice's timeout (see UpdateProgressNotice) keeps
+     *  being pushed back. */
+    private fun noticeFor(release: Release, progress: UpdateDownload.State?, gone: Boolean) {
+        when {
+            gone || progress == null -> UpdateProgressNotice.cancel(app)
+            progress.finished -> {
+                UpdateProgressNotice.done(app, release)
+                state.update { it.copy(update = it.update.copy(minimized = false)) }
+            }
+            progress.status == UpdateDownload.Status.FAILED -> {
+                UpdateProgressNotice.failed(app, release)
+                state.update { it.copy(update = it.update.copy(minimized = false)) }
+            }
+            else -> {
+                val percent = UpdateProgressNotice.percent(progress)
+                val now = System.currentTimeMillis()
+                if (percent != lastNoticePercent || now - lastNoticeAt >= NOTICE_HEARTBEAT_MS) {
+                    lastNoticePercent = percent
+                    lastNoticeAt = now
+                    UpdateProgressNotice.running(app, release, progress)
+                }
             }
         }
     }
@@ -213,5 +353,10 @@ internal class UpdateController(
         /** Four looks a second is smoother than the eye needs and cheap: one
          *  binder query each. */
         const val PROGRESS_MS = 400L
+
+        /** A refresh of the notification at least this often while it is up. */
+        const val NOTICE_HEARTBEAT_MS = 5_000L
+
+        const val INSTALL_TAP_MS = 1_500L
     }
 }

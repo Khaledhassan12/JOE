@@ -354,6 +354,14 @@
             android:exported="false" />
 
         <!--
+          The update download notification's Cancel. Not exported: only this
+          app's own immutable PendingIntent reaches it.
+        -->
+        <receiver
+            android:name=".update.UpdateReceiver"
+            android:exported="false" />
+
+        <!--
           The after-call notification's Delete (asked, then confirmed), Keep,
           and the missed-call notification and the recorder-down alert being
           cleared. Not exported: only

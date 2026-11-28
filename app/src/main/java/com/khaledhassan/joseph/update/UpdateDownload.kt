@@ -148,6 +148,16 @@ object UpdateDownload {
         sweep(context, installed = Int.MAX_VALUE)
     }
 
+    /** The user stopped the download: the system's record goes, the bytes
+     *  fetched so far go, and the next Install Joseph starts clean. */
+    fun cancel(context: Context) {
+        val id = UpdateStore.downloadId(context)
+        val code = UpdateStore.downloadCode(context)
+        if (id != 0L) runCatching { manager(context).remove(id) }
+        UpdateStore.forgetDownload(context)
+        if (code != 0) runCatching { file(context, code).delete() }
+    }
+
     /** Every APK here that is not newer than [installed] goes: a download for
      *  a version this phone has moved past, or the one it just installed. */
     fun sweep(context: Context, installed: Int) {

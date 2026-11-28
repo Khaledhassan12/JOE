@@ -84,5 +84,7 @@ internal object UpdateInstall {
             UpdateNotice.cancel(context)
         }
         UpdateDownload.sweep(context, installed)
+        // A progress notice with no download behind it is not kept.
+        if (UpdateStore.downloadId(context) == 0L) UpdateProgressNotice.cancel(context)
     }
 }

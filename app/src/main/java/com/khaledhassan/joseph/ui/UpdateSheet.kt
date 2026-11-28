@@ -1,6 +1,34 @@
 package com.khaledhassan.joseph.ui
 
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.SheetValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
+import com.khaledhassan.joseph.update.UpdateDownload
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,9 +93,19 @@ internal fun UpdateSheet(state: UiState, vm: MainViewModel) {
     val release = update.release
     val haptics = LocalHapticFeedback.current
 
+    // Held open while it downloads: the swipe, the tap outside and the back
+    // gesture are all refused, so nothing can interrupt the download. The
+    // lock is read through rememberUpdatedState because the sheet state keeps
+    // the lambda it was first given.
+    val locked = update.locked
+    val lockedNow by rememberUpdatedState(locked)
     ModalBottomSheet(
         onDismissRequest = vm::closeUpdateSheet,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+            confirmValueChange = { target -> !(lockedNow && target == SheetValue.Hidden) },
+        ),
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = !locked),
     ) {
         Column(
             Modifier
@@ -78,10 +116,10 @@ internal fun UpdateSheet(state: UiState, vm: MainViewModel) {
             // The version running: the one Settings' About row shows, read
             // off the package manager (Reading), and the controller's own
             // reading of it when that has not landed yet.
-            Header(update, release, state.appVersion.ifBlank { update.installedVersion })
+            Header(update, release, state.appVersion.ifBlank { update.installedVersion }, pulse = locked)
 
             when {
-                release != null -> ReleaseBody(release)
+                release != null -> ReleaseBody(release, notesMax = if (locked) 110.dp else 220.dp)
                 update.checking -> Waiting()
                 update.failed -> Text(
                     stringResource(R.string.update_check_failed),
@@ -98,10 +136,31 @@ internal fun UpdateSheet(state: UiState, vm: MainViewModel) {
             }
 
             val progress = update.download
-            if (progress != null && progress.running) {
-                LinearProgressIndicator(
-                    progress = { progress.fraction },
-                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+            if (release != null && (update.phase == UpdatePhase.DOWNLOADING)) {
+                DownloadProgress(progress)
+                Text(
+                    stringResource(R.string.update_locked_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            val note = when (update.phase) {
+                UpdatePhase.CANCELLED -> R.string.update_cancelled_note
+                UpdatePhase.ERROR -> R.string.update_download_error
+                UpdatePhase.DONE -> R.string.update_status_done
+                else -> null
+            }
+            if (release != null && note != null) {
+                Text(
+                    stringResource(note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (update.phase == UpdatePhase.ERROR) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.padding(top = 16.dp),
                 )
             }
 
@@ -119,10 +178,32 @@ internal fun UpdateSheet(state: UiState, vm: MainViewModel) {
                     haptics.tap()
                     if (release == null) vm.checkForUpdates() else vm.installUpdate()
                 },
-                enabled = release != null || !update.checking,
-                modifier = Modifier.fillMaxWidth().padding(top = 20.dp).height(52.dp),
+                // Off, and out of the focus order, from the tap that starts the
+                // download until it ends: no second tap, no second download.
+                enabled = if (release != null) !locked else !update.checking,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 20.dp)
+                    .height(52.dp)
+                    .focusProperties { canFocus = !locked },
             ) {
                 Text(buttonWords(update, release))
+            }
+
+            if (locked) {
+                TextButton(
+                    onClick = {
+                        haptics.tap()
+                        vm.minimizeUpdate()
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                ) {
+                    Icon(SettingsIcons.Minimize, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(
+                        stringResource(R.string.update_minimize),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
             }
 
             if (release != null && !release.hasApk) {
@@ -144,7 +225,7 @@ internal fun UpdateSheet(state: UiState, vm: MainViewModel) {
 /** The icon, Joseph with the new version, and the two versions side by side:
  *  what is on the phone, and what it would become. */
 @Composable
-private fun Header(update: UpdateUi, release: Release?, installed: String) {
+private fun Header(update: UpdateUi, release: Release?, installed: String, pulse: Boolean) {
     val context = LocalContext.current
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
@@ -154,7 +235,15 @@ private fun Header(update: UpdateUi, release: Release?, installed: String) {
         // The app's own icon, read off the package manager like any app's is
         // (rememberAppIcon): the same picture the notification shows.
         val icon = rememberAppIcon(listOf(context.packageName), 56.dp)
-        Box(Modifier.size(56.dp).clip(RoundedCornerShape(16.dp))) {
+        // While it downloads the icon breathes, slowly: the sheet is alive
+        // and busy, not frozen.
+        val breath by rememberInfiniteTransition(label = "breath").animateFloat(
+            initialValue = 1f,
+            targetValue = if (pulse) 1.08f else 1f,
+            animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+            label = "breath",
+        )
+        Box(Modifier.size(56.dp).graphicsLayer { scaleX = breath; scaleY = breath }.clip(RoundedCornerShape(16.dp))) {
             if (icon != null) {
                 Image(bitmap = icon, contentDescription = null, modifier = Modifier.fillMaxSize())
             }
@@ -187,7 +276,7 @@ private fun Header(update: UpdateUi, release: Release?, installed: String) {
  *  it was published. The notes scroll in a box of their own - a release can be
  *  a page long, and the button must stay reachable under it. */
 @Composable
-private fun ReleaseBody(release: Release) {
+private fun ReleaseBody(release: Release, notesMax: Dp) {
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         Text(stringResource(R.string.update_whats_new), style = MaterialTheme.typography.titleSmall)
         Text(
@@ -196,7 +285,7 @@ private fun ReleaseBody(release: Release) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .padding(top = 8.dp)
-                .heightIn(max = 220.dp)
+                .heightIn(max = notesMax)
                 .verticalScroll(rememberScrollState()),
         )
         val facts = listOfNotNull(
@@ -232,6 +321,97 @@ private fun Waiting() {
     }
 }
 
+/**
+ * The download inside the sheet: a bar that moves with the real bytes, a
+ * shimmer running along what is filled, the percentage counting up, the size,
+ * and a line of words that changes as it goes (starting, early, halfway,
+ * almost, waiting for a connection). Every number here is DownloadManager's;
+ * nothing is invented to look busy, and the bar has no end only while the size
+ * is not yet known.
+ */
+@Composable
+private fun DownloadProgress(progress: UpdateDownload.State?) {
+    val known = progress != null && progress.total > 0 && progress.done > 0
+    val paused = progress?.status == UpdateDownload.Status.PAUSED
+    val fraction by animateFloatAsState(
+        targetValue = progress?.fraction ?: 0f,
+        animationSpec = tween(450, easing = FastOutSlowInEasing),
+        label = "fraction",
+    )
+    val shown by animateIntAsState(
+        targetValue = ((progress?.fraction ?: 0f) * 100).toInt().coerceIn(0, 100),
+        animationSpec = tween(450, easing = FastOutSlowInEasing),
+        label = "percent",
+    )
+    val shimmer by rememberInfiniteTransition(label = "shimmer").animateFloat(
+        initialValue = 0f,
+        targetValue = SHIMMER_PX,
+        animationSpec = infiniteRepeatable(tween(1100, easing = LinearEasing)),
+        label = "shimmer",
+    )
+    val base = if (paused) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.primary
+    val glint = MaterialTheme.colorScheme.onPrimary.copy(alpha = if (paused) 0f else 0.45f)
+
+    Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Text("$shown%", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            if (known && progress != null) {
+                Text(
+                    stringResource(R.string.update_progress_size, megabytes(progress.done), megabytes(progress.total)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (known || paused) {
+            Box(
+                Modifier
+                    .padding(top = 8.dp)
+                    .fillMaxWidth()
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(fraction.coerceAtLeast(0.02f))
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(
+                            Brush.horizontalGradient(
+                                colors = listOf(base, glint.compositeOver(base), base),
+                                startX = shimmer,
+                                endX = shimmer + SHIMMER_PX,
+                                tileMode = TileMode.Repeated,
+                            ),
+                        ),
+                )
+            }
+        } else {
+            // The size is not known yet: a bar that only says "working".
+            LinearProgressIndicator(modifier = Modifier.padding(top = 8.dp).fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp)))
+        }
+        AnimatedContent(
+            targetState = UpdateWords.status(progress),
+            transitionSpec = {
+                (slideInVertically { it / 2 } + fadeIn(tween(250))) togetherWith
+                    (slideOutVertically { -it / 2 } + fadeOut(tween(200)))
+            },
+            label = "status",
+            modifier = Modifier.padding(top = 10.dp),
+        ) { words ->
+            Text(
+                stringResource(words),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (paused) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/** One period of the shimmer along the bar, in pixels. */
+private const val SHIMMER_PX = 320f
+
 /** The one button's words, which say what the next tap does. */
 @Composable
 private fun buttonWords(update: UpdateUi, release: Release?): String {
@@ -240,8 +420,9 @@ private fun buttonWords(update: UpdateUi, release: Release?): String {
         release == null && update.checking -> stringResource(R.string.update_checking)
         release == null && update.failed -> stringResource(R.string.update_try_again)
         release == null -> stringResource(R.string.settings_up_to_date)
-        progress != null && progress.running ->
-            stringResource(R.string.update_downloading, percent(progress.fraction))
+        update.phase == UpdatePhase.DOWNLOADING || update.phase == UpdatePhase.MINIMIZED ->
+            stringResource(R.string.update_downloading, percent(progress?.fraction ?: 0f))
+        update.phase == UpdatePhase.ERROR -> stringResource(R.string.update_try_again)
         else -> stringResource(R.string.update_install)
     }
 }
