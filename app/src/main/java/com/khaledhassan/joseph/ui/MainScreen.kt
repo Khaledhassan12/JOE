@@ -30,8 +30,10 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -39,6 +41,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -261,9 +264,21 @@ internal fun AppScaffold(state: UiState, vm: MainViewModel) {
         if (selecting) vm.clearSelection() else vm.back()
     }
 
-    val snackbars = remember { SnackbarHostState() }
+    // What the app says of something the user just did: a small dialog with
+    // one button, one after another. Never a snackbar - the owner's standing
+    // rule - because a message that leaves by itself can be missed.
+    val notices = remember { mutableStateListOf<String>() }
     LaunchedEffect(Unit) {
-        vm.notices.collect { snackbars.showSnackbar(it) }
+        vm.notices.collect { notices.add(it) }
+    }
+    notices.firstOrNull()?.let { text ->
+        AlertDialog(
+            onDismissRequest = { notices.removeAt(0) },
+            text = { Text(text) },
+            confirmButton = {
+                TextButton(onClick = { notices.removeAt(0) }) { Text(stringResource(R.string.settingslist_done)) }
+            },
+        )
     }
     // The window's own size, not the screen's: in split screen the two differ.
     val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.let { DpSize(it.width.toDp(), it.height.toDp()) } }
@@ -278,7 +293,6 @@ internal fun AppScaffold(state: UiState, vm: MainViewModel) {
             // Under the cover at the ear, nothing for TalkBack either: a cheek
             // exploring the screen would read out and reach the rows.
             modifier = if (state.earCovered) Modifier.clearAndSetSemantics { } else Modifier,
-            snackbarHost = { SnackbarHost(snackbars) },
             topBar = {
                 // No bar during setup. There is nothing to configure yet and no
                 // second screen to reach, so a gear there would be a dead end.
