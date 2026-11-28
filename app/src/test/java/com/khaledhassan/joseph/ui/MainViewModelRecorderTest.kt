@@ -283,11 +283,14 @@ class MainViewModelRecorderTest {
 
     /** Past setup's questions, so the check can find the phone ready: the
      *  permissions, the debugging one, and - Android's pairing timeout off
-     *  already - none about keeping the pairing (KeepPaired.needsChoice). */
+     *  already - none about keeping the pairing (KeepPaired.needsChoice), and the battery
+     *  one answered. */
     private fun pastTheQuestions() {
         shadowOf(context).grantPermissions(*Setup.missingRuntimePermissions(context).toTypedArray())
         DebugNotificationCleaner.choose(context, false)
         Settings.Global.putString(context.contentResolver, KeepPaired.SETTING, "0")
+        // The battery question (NEEDS_BATTERY_ALLOWLIST) answered too.
+        Setup.markBatteryChoice(context)
     }
 
     /** A check leaves the step it shows until it has the next: never
