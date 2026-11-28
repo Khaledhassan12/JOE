@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * What the background-start card and notification tell each maker's users -
@@ -14,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
  * AutoStart.instructionFor).
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class AutoStartTest {
 
     @Test fun anHonorIsToldManageManuallyOnAppLaunch() {

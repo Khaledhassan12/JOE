@@ -10,6 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * What the app's small formats print, each where it is printed: m:ss in four
@@ -19,6 +20,7 @@ import org.robolectric.RobolectricTestRunner
  * waveform cache's name - as they did before the merge.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class SmallFormatsTest {
 
     /** A call's length on its notification: seconds under a minute. */

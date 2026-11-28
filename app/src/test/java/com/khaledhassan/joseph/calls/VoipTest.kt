@@ -9,10 +9,12 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Messenger calls: which app a daemon file is, and who and which way from
  *  the app's own call notifications. */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class VoipTest {
 
     private val viber = "com.viber.voip"

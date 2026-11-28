@@ -12,10 +12,12 @@ import org.junit.Test
 import org.mockito.Mockito
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** The lists' chips, by one rule: a chip only where it would narrow its list
  *  to some of it - and the Calls tab's filters. */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class ListChipsTest {
 
     private val now = System.currentTimeMillis()

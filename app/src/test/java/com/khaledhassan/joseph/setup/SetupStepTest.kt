@@ -7,6 +7,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The setup decision, against a fake world. Each test is one of the
@@ -16,6 +17,7 @@ import org.robolectric.RobolectricTestRunner
  * daemon retired that was ours).
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class SetupStepTest {
 
     private class World(

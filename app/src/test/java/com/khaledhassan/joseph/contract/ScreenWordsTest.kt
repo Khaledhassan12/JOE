@@ -4,6 +4,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The words the emulator checks wait for on the screen and in the
@@ -13,6 +14,7 @@ import org.robolectric.RobolectricTestRunner
  * emulator run, as a timeout (review, 2026-11-18).
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class ScreenWordsTest {
 
     /** Android's own words the checks wait for or tap: its dialogs and its

@@ -5,6 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The log lines tools/emulator_checks.py waits for, still written by the code.
@@ -23,6 +24,7 @@ import org.robolectric.RobolectricTestRunner
  * a new line that is neither fails here until the line is listed.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class LogLinesTest {
 
     @Test

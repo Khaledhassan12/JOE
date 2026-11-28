@@ -13,6 +13,7 @@ import org.junit.Test
 import org.mockito.Mockito
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The pure state transitions of the home screen: chips, search, selection,
@@ -25,6 +26,7 @@ import org.robolectric.RobolectricTestRunner
  * one keeps them, and select-all respecting both the query and the page.
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class MainViewModelSelectionTest {
 
     private val uri: Uri = Mockito.mock(Uri::class.java)

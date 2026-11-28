@@ -8,10 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** What every look's header says - one set of facts, so the three cannot
  *  disagree about whether the next call is recorded. */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [36])
 class HeaderFactsTest {
 
     private val ready = UiState(enabled = true, daemonRunning = true, automatic = true)
