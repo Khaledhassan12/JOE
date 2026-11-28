@@ -6327,11 +6327,11 @@ def port_opened_elsewhere():
         open_settings()
         said = wait_for(line, 15, "Start without Wi-Fi's line, reopened")
         assert said == "theirs", f"reopened, the line said the {said} text for a port a computer opened"
-        # When JemRec is off, which said so before 1.10 already - reached
+        # When Joseph is off, which said so before 1.10 already - reached
         # afresh: the row may be scrolled away above the line just read.
-        open_settings_row("When JemRec is off", lambda: "Back on:" in ui(), "When JemRec is off")
+        open_settings_row("When Joseph is off", lambda: "Back on:" in ui(), "When Joseph is off")
         scroll_to("Turn all debugging off")
-        assert "anywhere, about 15 s" in ui(), "When JemRec is off no longer says Back on: anywhere"
+        assert "anywhere, about 15 s" in ui(), "When Joseph is off no longer says Back on: anywhere"
 
         close_port("the port closed by adb usb")
         start_recorder()
@@ -6347,7 +6347,7 @@ def port_opened_elsewhere():
         quietly(sh, f"am force-stop {PKG}")
     return ("adb tcpip 5555 with the switch off: JemRec left it, Settings said so "
             f"({'on the open screen, and reopened' if followed else 'reopened; the open screen kept the old line'}), "
-            "When JemRec is off said anywhere; adb usb: the plain line again")
+            "When Joseph is off said anywhere; adb usb: the plain line again")
 
 
 def background():
