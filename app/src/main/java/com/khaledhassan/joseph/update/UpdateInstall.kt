@@ -2,7 +2,7 @@ package com.khaledhassan.joseph.update
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.FileProvider
@@ -41,7 +41,7 @@ internal object UpdateInstall {
 
     /** Android's page for that switch, for this app. */
     fun askToAllow(context: Context) {
-        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}"))
+        val intent = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { context.startActivity(intent) }.onFailure {
             Log.w("JemRec", "update: no page for install sources - ${it.javaClass.simpleName}")

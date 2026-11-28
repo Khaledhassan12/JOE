@@ -2,7 +2,7 @@ package com.khaledhassan.joseph.update
 
 import android.app.DownloadManager
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.Environment
 import android.util.Log
 import com.khaledhassan.joseph.R
@@ -76,7 +76,7 @@ object UpdateDownload {
         // would start over, and it refuses a destination it cannot clear.
         file(context, release.versionCode).takeIf { it.exists() && !whole(context, release) }?.delete()
 
-        val request = DownloadManager.Request(Uri.parse(url))
+        val request = DownloadManager.Request(url.toUri())
             .setTitle(Strings.get(R.string.update_download_title, release.versionName))
             .setDescription(Strings.get(R.string.update_download_description))
             .setMimeType(APK_MIME)
