@@ -21,7 +21,7 @@ class LastCallReportTest {
             recorder = recorder,
         )
         assertEquals(
-            "JOE 0.24 - call report\n" +
+            "JemRec 0.24 - call report\n" +
                 "Phone: samsung SM-M346B, Android 16 (API 36), build BP2A.250605.031\n" +
                 "Settings: messenger calls com.google.android.apps.tachyon, com.whatsapp; " +
                 "exact call tracking on; answering machine off\n" +
