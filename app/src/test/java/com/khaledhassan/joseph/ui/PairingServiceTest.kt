@@ -243,6 +243,6 @@ class PairingServiceTest {
 
         fun described(n: Notification) = words(n) + if (takesACode(n)) " [field]" else ""
 
-        const val WRONG = "${PairingService.NOT_SIX_DIGITS} [field]"
+        val WRONG: String get() = "${PairingService.NOT_SIX_DIGITS} [field]"
     }
 }
