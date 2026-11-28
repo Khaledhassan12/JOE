@@ -212,7 +212,7 @@ without ringing anybody.
 
 ## Where recordings go
 
-The phone's standard **Recordings/JemRec** folder, which any file manager or
+The phone's standard **Recordings/JOE** folder, which any file manager or
 music app can open, and which survives uninstalling the app. To use a different
 folder, open Settings and tap **Change** under *Saving to*.
 
