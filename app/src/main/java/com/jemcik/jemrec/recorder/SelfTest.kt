@@ -84,7 +84,7 @@ object SelfTest {
      */
     internal const val HEARD_SLACK_MS = 2_000L
 
-    private const val RESTART = "Restart the phone, then open JemRec on Wi-Fi."
+    private const val RESTART = "Restart the phone, then open JOE on Wi-Fi."
 
     data class Result(val passed: Boolean, val report: String)
 
@@ -194,7 +194,7 @@ object SelfTest {
             // rather than at the next keep-alive tick, up to fifteen minutes on.
             RecorderLifecycle.arm(context, Trigger.SELF_TEST)
             return "this recorder is an older build that can stop noticing calls. " +
-                "JemRec replaces it as soon as the phone is on Wi-Fi."
+                "JOE replaces it as soon as the phone is on Wi-Fi."
         }
         lines += "watching:  since ${at(watch.since)}"
         if (!watch.watching) return "the recorder is not watching for calls. $RESTART"
@@ -292,7 +292,7 @@ object SelfTest {
         }
         if (VoipCallNotes.enabled(context)) {
             if (!DebugNotificationCleaner.accessGranted(context)) {
-                return "Show who called is on, but JemRec no longer has notification access, so " +
+                return "Show who called is on, but JOE no longer has notification access, so " +
                     "messenger callers will not be named. Turn Show who called off and on again."
             }
             lines += "names:     from the apps' call notifications"
@@ -324,7 +324,7 @@ object SelfTest {
             ) == android.app.AppOpsManager.MODE_ALLOWED
         }.getOrDefault(false)
         if (!inForce) {
-            return "exact call tracking is on, but Android has not allowed it for JemRec. ${trackingFix()}"
+            return "exact call tracking is on, but Android has not allowed it for JOE. ${trackingFix()}"
         }
         lines += "tracking:  on" + if (corrected) " (corrected)" else ""
         return null
