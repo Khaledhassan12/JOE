@@ -64,6 +64,9 @@ class ReadyServiceTest {
         assertEquals(NotificationManager.IMPORTANCE_LOW, channel.importance)
         assertFalse(channel.canShowBadge())
         assertEquals("Joseph is running", notification.extras.getString(Notification.EXTRA_TITLE))
+        // The app's own icon: the tile's monochrome mark small, the launcher icon large.
+        assertEquals(com.khaledhassan.joseph.R.drawable.ic_tile, notification.smallIcon.resId)
+        assertNotNull(notification.getLargeIcon())
     }
 
     @Test fun anOffSwitchTakesItDown() {

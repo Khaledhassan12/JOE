@@ -108,12 +108,27 @@ class ReadyService : Service() {
             manager.createNotificationChannel(channel)
         }
 
+        /** The launcher icon as a bitmap for the card; null if it cannot be drawn. */
+        private fun appIcon(context: Context): android.graphics.Bitmap? = runCatching {
+            val drawable = context.getDrawable(R.mipmap.ic_launcher) ?: return null
+            val size = (128 * context.resources.displayMetrics.density).toInt().coerceIn(96, 256)
+            val bitmap = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+            val canvas = android.graphics.Canvas(bitmap)
+            drawable.setBounds(0, 0, size, size)
+            drawable.draw(canvas)
+            bitmap
+        }.getOrNull()
+
         internal fun build(context: Context): Notification {
             val tap = PendingIntent.getActivity(context, 0, DeepLink.home(context), PendingIntent.FLAG_IMMUTABLE)
             return Notification.Builder(context, CHANNEL_ID)
                 .setContentTitle(Strings.get(R.string.readyservice_title))
                 .setContentText(Strings.get(R.string.readyservice_text))
-                .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+                // The app's own icon: its monochrome disc and half-mic in the
+                // status bar, as Android requires of a small icon, and the
+                // launcher icon in the card.
+                .setSmallIcon(R.drawable.ic_tile)
+                .apply { appIcon(context)?.let { setLargeIcon(it) } }
                 .setContentIntent(tap)
                 .setOngoing(true)
                 .setShowWhen(false)
