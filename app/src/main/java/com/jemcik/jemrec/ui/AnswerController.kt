@@ -953,7 +953,7 @@ class AnswerController(
             AnswerDiagnostics.rawStageOne(app), AnswerDiagnostics.results(app), AnsweringMachine.route(app),
             appVersion(app), AnswerDiagnostics.mixerTypes(app),
         )
-        reportToClipboard(app, "JOE answering machine report", text)
+        reportToClipboard(app, "JemRec answering machine report", text)
     }
 
     private companion object {
