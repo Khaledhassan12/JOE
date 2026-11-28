@@ -150,6 +150,7 @@ class FrozenNamesTest {
             ".ui.PairingService",
             ".ui.RecorderTile",
             ".recordings.RecordingsFileProvider",
+            ".update.UpdateReceiver",
         )
 
         val DEBUG_COMPONENTS = setOf(
