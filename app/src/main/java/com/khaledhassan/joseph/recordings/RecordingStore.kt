@@ -20,7 +20,7 @@ import java.util.Locale
  * Where recordings go, in order of preference.
  *
  *   1. A folder the user picked, if they picked one.
- *   2. THE PHONE'S STANDARD RECORDINGS FOLDER - Recordings/JemRec.
+ *   2. THE PHONE'S STANDARD RECORDINGS FOLDER - Recordings/Joseph.
  *   3. App-private storage, only if both of those fail.
  *
  * The middle one is the default and matters more than it looks. Recordings used
@@ -46,7 +46,7 @@ object RecordingStore {
     const val EXTENSION = "ogg"
 
     /** Subfolder of the system Recordings directory. */
-    const val FOLDER = "JemRec"
+    const val FOLDER = "Joseph"
 
     /** Which way a call went, from the "_in." / "_out." tag of a saved
      *  name or a recorder's file alike (DaemonFile.isIncoming). */
