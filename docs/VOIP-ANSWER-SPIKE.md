@@ -6,8 +6,8 @@ calls too, and what a feature that did would have to get right.
 
 Measured on an Honor Magic 8 Pro (BKQ-N49, Snapdragon SM8850, MagicOS 11,
 Android 17), with the debug build of 0.17 installed, a caller on another phone,
-and two probes: `shellserver/probe/com/jemcik/jemrec/probe/VoipInjectProbe.java`
-(the greeting, run as the shell) and `app/src/debug/java/com/jemcik/jemrec/diag/VoipAnswerSpike.kt`
+and two probes: `shellserver/probe/com/khaledhassan/joseph/probe/VoipInjectProbe.java`
+(the greeting, run as the shell) and `app/src/debug/java/com/khaledhassan/joseph/diag/VoipAnswerSpike.kt`
 (the answer, in the app).
 
 **Verdict: yes, on this phone, for WhatsApp, Viber and Telegram** - answered

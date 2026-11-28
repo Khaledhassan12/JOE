@@ -71,13 +71,13 @@ sourceSets {
     main {
         kotlin {
             setSrcDirs(listOf("../src/main/java"))
-            pure.forEach { include("com/jemcik/jemrec/$it.kt") }
+            pure.forEach { include("com/khaledhassan/joseph/$it.kt") }
         }
     }
     test {
         kotlin {
             setSrcDirs(listOf("../src/test/java"))
-            pureTests.forEach { include("com/jemcik/jemrec/$it.kt") }
+            pureTests.forEach { include("com/khaledhassan/joseph/$it.kt") }
         }
     }
 }
@@ -113,8 +113,8 @@ tasks.register<JavaExec>("pitest") {
     doFirst {
         args(
             "--reportDir", reports.get().asFile.path,
-            "--targetClasses", "com.jemcik.jemrec.*",
-            "--targetTests", "com.jemcik.jemrec.*",
+            "--targetClasses", "com.khaledhassan.joseph.*",
+            "--targetTests", "com.khaledhassan.joseph.*",
             "--sourceDirs", file("../src/main/java").path,
             "--mutableCodePaths", main.output.classesDirs.files.joinToString(","),
             "--classPath", test.runtimeClasspath.files.joinToString(","),

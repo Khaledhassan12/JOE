@@ -12,19 +12,19 @@ final class Wakes {
     private Wakes() {
     }
 
-    private static final String APP_SERVICE = "com.jemcik.jemrec/.capture.CallMonitorService";
-    static final String ACTION_CALL_STARTED = "com.jemcik.jemrec.CALL_STARTED";
-    static final String ACTION_CALL_ENDED = "com.jemcik.jemrec.CALL_ENDED";
+    private static final String APP_SERVICE = "com.khaledhassan.joseph/.capture.CallMonitorService";
+    static final String ACTION_CALL_STARTED = "com.khaledhassan.joseph.CALL_STARTED";
+    static final String ACTION_CALL_ENDED = "com.khaledhassan.joseph.CALL_ENDED";
     /** A USB cable went in or came out: adbd may be about to go. See CableWatch.watchCable. */
-    static final String ACTION_CABLE = "com.jemcik.jemrec.CABLE";
-    static final String ACTION_BACKGROUND_KILLED = "com.jemcik.jemrec.BACKGROUND_KILLED";
+    static final String ACTION_CABLE = "com.khaledhassan.joseph.CABLE";
+    static final String ACTION_BACKGROUND_KILLED = "com.khaledhassan.joseph.BACKGROUND_KILLED";
 
-    static final String ACTION_MESSAGE_STARTED = "com.jemcik.jemrec.MESSAGE_STARTED";
-    static final String ACTION_MESSAGE_TAKEN = "com.jemcik.jemrec.MESSAGE_TAKEN";
+    static final String ACTION_MESSAGE_STARTED = "com.khaledhassan.joseph.MESSAGE_STARTED";
+    static final String ACTION_MESSAGE_TAKEN = "com.khaledhassan.joseph.MESSAGE_TAKEN";
     /** The call's recording stopped mid-call (`for_good`: not even tried
      *  again), and back: RecordingSession. */
-    static final String ACTION_RECORDING_STOPPED = "com.jemcik.jemrec.RECORDING_STOPPED";
-    static final String ACTION_RECORDING_BACK = "com.jemcik.jemrec.RECORDING_BACK";
+    static final String ACTION_RECORDING_STOPPED = "com.khaledhassan.joseph.RECORDING_STOPPED";
+    static final String ACTION_RECORDING_BACK = "com.khaledhassan.joseph.RECORDING_BACK";
 
     /**
      * The hand-off at hang-up is the one that carries the recording, and it

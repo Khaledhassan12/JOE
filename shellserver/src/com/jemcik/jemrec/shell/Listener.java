@@ -14,7 +14,7 @@ final class Listener {
 
     /** The app's NotificationListenerService, written out as Android keeps it
      *  in its list of allowed listeners. */
-    static final String APP_LISTENER = "com.jemcik.jemrec/com.jemcik.jemrec.capture.DebugNotificationCleaner";
+    static final String APP_LISTENER = "com.khaledhassan.joseph/com.khaledhassan.joseph.capture.DebugNotificationCleaner";
 
     /** How long Android's list is read for the grant. Android writes it a
      *  quarter of a second after it allows the listener: NotificationManager

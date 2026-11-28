@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.jemcik.jemrec"
+    namespace = "com.khaledhassan.joseph"
 
     // compileSdk and targetSdk are deliberately different, and so is minSdk.
     // Three separate decisions that must not be collapsed:
@@ -39,7 +39,7 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.jemcik.jemrec"
+        applicationId = "com.khaledhassan.joseph"
         minSdk = 31
         targetSdk = 36
 

@@ -14,9 +14,9 @@
 #   tools/pair-now.sh 123456
 set -uo pipefail
 
-PKG=com.jemcik.jemrec
+PKG=com.khaledhassan.joseph
 RECEIVER="$PKG/.diag.SpikeReceiver"
-ACTION=com.jemcik.jemrec.DIAG
+ACTION=com.khaledhassan.joseph.DIAG
 CODE="${1:?usage: $0 <6-digit-code>}"
 WAIT="${2:-120}"
 

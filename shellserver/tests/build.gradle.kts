@@ -159,8 +159,8 @@ tasks.register<JavaCompile>("errorProne") {
 // whether they would notice those lines being wrong: it changes the compiled
 // code one small way at a time - a < made <=, a return true made false - and
 // runs the tests against each change. A change no test fails on is a decision
-// the tests do not pin. These classes are the daemon's decisions in plain Java
-// (CLAUDE.md), which is what PIT reads best.
+// the tests do not pin. These classes are the daemon's decisions in plain Java,
+// which is what PIT reads best.
 //
 // Neither runs unless asked, so a plain build or test run resolves nothing new:
 //   ./gradlew :daemon-tests:test -Pcoverage  -> build/reports/jacoco/test/html

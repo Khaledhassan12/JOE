@@ -176,22 +176,22 @@ public class ChecksTest {
 
     @Test
     public void theAppsListenerIsAllowedWhenAndroidListsIt() {
-        String jemrec = "com.jemcik.jemrec/com.jemcik.jemrec.capture.DebugNotificationCleaner";
+        String jemrec = "com.khaledhassan.joseph/com.khaledhassan.joseph.capture.DebugNotificationCleaner";
         // As `settings get secure enabled_notification_listeners` printed it
         // on the Honor, 2026-11-12: full names, ':' between.
         assertTrue(Checks.listenerAllowed("com.google.android.as/com.google.android.as.Listener:" + jemrec, jemrec));
         assertTrue(Checks.listenerAllowed(jemrec, jemrec));
         assertTrue(Checks.listenerAllowed(jemrec + "\n", jemrec));
         // The short form names the same component.
-        assertTrue(Checks.listenerAllowed("com.jemcik.jemrec/.capture.DebugNotificationCleaner", jemrec));
+        assertTrue(Checks.listenerAllowed("com.khaledhassan.joseph/.capture.DebugNotificationCleaner", jemrec));
         // Another app's, another of the app's, a longer name, nothing, or
         // unreadable: not allowed.
         assertFalse(Checks.listenerAllowed("com.other/com.other.Listener", jemrec));
-        assertFalse(Checks.listenerAllowed("com.jemcik.jemrec/com.jemcik.jemrec.capture.Other", jemrec));
+        assertFalse(Checks.listenerAllowed("com.khaledhassan.joseph/com.khaledhassan.joseph.capture.Other", jemrec));
         assertFalse(Checks.listenerAllowed(jemrec + "2", jemrec));
-        assertFalse(Checks.listenerAllowed("com.jemcik.jemrec", jemrec));
+        assertFalse(Checks.listenerAllowed("com.khaledhassan.joseph", jemrec));
         // Cut short after the package, or no package: no class to write out.
-        assertFalse(Checks.listenerAllowed("com.jemcik.jemrec/", jemrec));
+        assertFalse(Checks.listenerAllowed("com.khaledhassan.joseph/", jemrec));
         assertFalse(Checks.listenerAllowed("/.capture.DebugNotificationCleaner", jemrec));
         assertFalse(Checks.listenerAllowed("", jemrec));
         assertFalse(Checks.listenerAllowed("null", jemrec));
@@ -661,15 +661,15 @@ public class ChecksTest {
     // newest record - at importance 125, a foreground service running; the
     // older USER_REQUESTED exit below it is no kill.
     private static final String EXIT_INFO_SYSTEM_KILL =
-            "  Historical Process Exit for com.jemcik.jemrec: | "
+            "  Historical Process Exit for com.khaledhassan.joseph: | "
                 + "    ApplicationExitInfo #0: | "
                 + "      timestamp=2026-10-25 13:52:29.117 pid=21597 realUid=10240 | "
-                + "      process=com.jemcik.jemrec reason=13 (OTHER KILLS BY SYSTEM) subreason=0 status=0 | "
+                + "      process=com.khaledhassan.joseph reason=13 (OTHER KILLS BY SYSTEM) subreason=0 status=0 | "
                 + "      importance=125 pss=0.00 rss=313MB state=empty trace=null | "
                 + "      description=iAwareR[SmartClean] -1ms(fg-service) | "
                 + "    ApplicationExitInfo #1: | "
                 + "      timestamp=2026-10-24 23:35:35.912 pid=7605 realUid=10240 | "
-                + "      process=com.jemcik.jemrec reason=10 (USER REQUESTED) subreason=22 status=0 | "
+                + "      process=com.khaledhassan.joseph reason=10 (USER REQUESTED) subreason=22 status=0 | "
                 + "      importance=100 pss=0.00 rss=0.00 state=empty trace=null";
 
     // Android's routine clean-up of an idle app, as the Honor printed it for
@@ -677,7 +677,7 @@ public class ChecksTest {
     private static final String IDLE_KILL =
             "    ApplicationExitInfo #0: | "
                 + "      timestamp=2026-10-25 18:00:00.000 pid=3 | "
-                + "      process=com.jemcik.jemrec reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0 | "
+                + "      process=com.khaledhassan.joseph reason=13 (OTHER KILLS BY SYSTEM) subreason=3 (TOO MANY EMPTY PROCS) status=0 | "
                 + "      importance=400 pss=0.00 rss=90MB state=empty trace=null | "
                 + "      description=too many empty | ";
 
@@ -721,7 +721,7 @@ public class ChecksTest {
         String forceStopOverIdle =
                 "    ApplicationExitInfo #0: | "
                     + "      timestamp=2026-10-25 19:00:00.000 pid=4 | "
-                    + "      process=com.jemcik.jemrec reason=10 (USER REQUESTED) subreason=22 status=0 | "
+                    + "      process=com.khaledhassan.joseph reason=10 (USER REQUESTED) subreason=22 status=0 | "
                     + "      importance=100 | "
                     + IDLE_KILL.replace("#0", "#1");
         assertNull(Checks.backgroundKillStamp(forceStopOverIdle, STOPPED));
@@ -732,7 +732,7 @@ public class ChecksTest {
         String forceStopOnly =
                 "    ApplicationExitInfo #0: | "
                     + "      timestamp=2026-10-25 14:00:00.000 pid=1 | "
-                    + "      process=com.jemcik.jemrec reason=10 (USER REQUESTED) subreason=22 status=0 | "
+                    + "      process=com.khaledhassan.joseph reason=10 (USER REQUESTED) subreason=22 status=0 | "
                     + "      importance=100";
         assertNull(Checks.backgroundKillStamp(forceStopOnly, STOPPED));
     }
@@ -744,10 +744,10 @@ public class ChecksTest {
         String killThenSwipe =
                 "    ApplicationExitInfo #0: | "
                     + "      timestamp=2026-10-25 14:00:00.000 pid=1 | "
-                    + "      process=com.jemcik.jemrec reason=10 (USER REQUESTED) subreason=22 status=0 | "
+                    + "      process=com.khaledhassan.joseph reason=10 (USER REQUESTED) subreason=22 status=0 | "
                     + "    ApplicationExitInfo #1: | "
                     + "      timestamp=2026-10-25 13:52:29.117 pid=2 | "
-                    + "      process=com.jemcik.jemrec reason=13 (OTHER KILLS BY SYSTEM) status=0 | "
+                    + "      process=com.khaledhassan.joseph reason=13 (OTHER KILLS BY SYSTEM) status=0 | "
                     + "      importance=125";
         assertEquals("2026-10-25 13:52:29.117", Checks.backgroundKillStamp(killThenSwipe, RUNNING));
     }
@@ -758,7 +758,7 @@ public class ChecksTest {
         // reason, and subreason=13 must not pass for a system kill.
         String subreasonFirst = "    ApplicationExitInfo #0: | "
                 + "      timestamp=2026-10-25 14:00:00.000 pid=1 | "
-                + "      process=com.jemcik.jemrec subreason=13 (UNKNOWN) reason=10 (USER REQUESTED) status=0";
+                + "      process=com.khaledhassan.joseph subreason=13 (UNKNOWN) reason=10 (USER REQUESTED) status=0";
         assertNull(Checks.backgroundKillStamp(subreasonFirst, STOPPED));
     }
 
@@ -766,7 +766,7 @@ public class ChecksTest {
     public void aFreezerKillWhileWorkingCounts() {
         String freezer = "    ApplicationExitInfo #0: | "
                 + "      timestamp=2026-10-25 09:00:00.500 pid=9 | "
-                + "      process=com.jemcik.jemrec reason=14 (FREEZER) status=0 | "
+                + "      process=com.khaledhassan.joseph reason=14 (FREEZER) status=0 | "
                 + "      importance=300";
         assertEquals("2026-10-25 09:00:00.500", Checks.backgroundKillStamp(freezer, RUNNING));
     }
@@ -775,13 +775,13 @@ public class ChecksTest {
     public void aKillWithNoImportancePrintedStillCounts() {
         String unprinted = "    ApplicationExitInfo #0: | "
                 + "      timestamp=2026-10-25 09:00:00.500 pid=9 | "
-                + "      process=com.jemcik.jemrec reason=13 (OTHER KILLS BY SYSTEM) status=0";
+                + "      process=com.khaledhassan.joseph reason=13 (OTHER KILLS BY SYSTEM) status=0";
         assertEquals("2026-10-25 09:00:00.500", Checks.backgroundKillStamp(unprinted, RUNNING));
     }
 
     @Test
     public void noExitRecordsIsNull() {
-        assertNull(Checks.backgroundKillStamp("  Historical Process Exit for com.jemcik.jemrec: (none)", STOPPED));
+        assertNull(Checks.backgroundKillStamp("  Historical Process Exit for com.khaledhassan.joseph: (none)", STOPPED));
         assertNull(Checks.backgroundKillStamp(null, STOPPED));
     }
 
@@ -802,7 +802,7 @@ public class ChecksTest {
     @Test
     public void stoppedIsReadFromUserZerosLineNotHonorsOwnFlag() {
         // The Honor's line, 2026-10-25, joined as Shell.slurp joins lines.
-        String line = "  Package [com.jemcik.jemrec] (abc): | "
+        String line = "  Package [com.khaledhassan.joseph] (abc): | "
                 + "    User 0: ceDataInode=284428 installed=true hidden=false suspended=false "
                 + "distractionFlags=0 stopped=%s iAwareStopped=%s notLaunched=false enabled=0 | "
                 + "    User 0: ";
@@ -817,7 +817,7 @@ public class ChecksTest {
     @Test
     public void aDumpThatBeginsWithItsFirstRecordIsReadFromTheStart() {
         String atZero = "ApplicationExitInfo #0: | timestamp=2026-10-25 13:52:29.117 pid=1 | "
-                + "process=com.jemcik.jemrec reason=13 (OTHER KILLS BY SYSTEM) status=0 | importance=125";
+                + "process=com.khaledhassan.joseph reason=13 (OTHER KILLS BY SYSTEM) status=0 | importance=125";
         assertEquals("2026-10-25 13:52:29.117", Checks.backgroundKillStamp(atZero, RUNNING));
     }
 

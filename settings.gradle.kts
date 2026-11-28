@@ -24,7 +24,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "JemRec"
+rootProject.name = "Joseph"
 include(":app")
 
 // The shell-side daemon's plain-Java parts, under test on the JVM. The daemon

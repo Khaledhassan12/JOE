@@ -1258,7 +1258,7 @@ each only on a phone that has such a screen (none on a Pixel):
   before the first call rather than after the first lost one. It is asked once
   — JemRec has no way to check the setting — and blocks nothing. The card and
   the warnings name that screen and say what to do on it in its maker's words
-  ([`AutoStart.instructionFor`](../app/src/main/java/com/jemcik/jemrec/system/AutoStart.kt)):
+  ([`AutoStart.instructionFor`](../app/src/main/java/com/khaledhassan/joseph/system/AutoStart.kt)):
   *Manage manually* in an Honor's or Huawei's App launch, a switch in a
   Xiaomi's Autostart, OPPO's startup manager or vivo's, *Never sleeping apps*
   on a Samsung's battery page. Honor's is measured; the others follow
@@ -1280,7 +1280,7 @@ each only on a phone that has such a screen (none on a Pixel):
 - **Warns when JemRec next starts.** At every start of its process, and
   again at every open, the app reads its *own* exit records
   (`getHistoricalProcessExitReasons`, the same decision in
-  [`BackgroundKill`](../app/src/main/java/com/jemcik/jemrec/recorder/BackgroundKill.kt)),
+  [`BackgroundKill`](../app/src/main/java/com/khaledhassan/joseph/recorder/BackgroundKill.kt)),
   as a net for a stop the daemon's wake did not land — the recorder down, say.
   Starting clears the stopped flag, but from Android 15 Android's record of
   the process's own start says whether it began stopped
@@ -1300,7 +1300,7 @@ each only on a phone that has such a screen (none on a Pixel):
   the screen was touched. The cable watch times its own restart, and one that
   took longer than a restart can by itself — the 90 seconds its wake lock is
   sized for, against 12–16 s measured on *Manage manually* —
-  ([`CableWatch.heldBack`](../app/src/main/java/com/jemcik/jemrec/recorder/CableWatch.kt))
+  ([`CableWatch.heldBack`](../app/src/main/java/com/khaledhassan/joseph/recorder/CableWatch.kt))
   posts the same warning. It does not wait for the restart to finish: on the
   Honor the phone froze JemRec again mid-restart, so the recorder came back
   only when the app was opened, seven minutes on. Instead the warning goes up
@@ -1378,7 +1378,7 @@ below, and Android's App Standby Buckets page. A first measurement,
   (inferred), and the header says Ready, which a phone call is.
   So JemRec says so: on home while it is set, and once in a notification at
   a start of its process, with the way to App info, where it is lifted
-  ([`BatteryHealth`](../app/src/main/java/com/jemcik/jemrec/system/BatteryHealth.kt);
+  ([`BatteryHealth`](../app/src/main/java/com/khaledhassan/joseph/system/BatteryHealth.kt);
   *Not now* puts the card away, but not in Ask first). JemRec does not go
   round the setting - the shell could let each wake past it - as it is the
   user's.
@@ -3793,7 +3793,7 @@ Two more (`READ_PHONE_STATE` and `WRITE_EXTERNAL_STORAGE`) are actively
 **removed** from the manifest, because the ADB library's own manifest would
 otherwise pull them in; the third it pulls in, `READ_EXTERNAL_STORAGE`, is
 declared instead, capped at Android 12, for the row above. One more that cannot be removed and means nothing:
-`com.jemcik.jemrec.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX
+`com.khaledhassan.joseph.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX
 defines for this app alone when it registers a receiver as not-exported.
 
 ## When the phone refuses the grant

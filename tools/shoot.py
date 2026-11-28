@@ -39,7 +39,7 @@ import time
 # The phone these were shot on. Anyone else: JEMREC_DEVICE=<serial>, or leave it
 # and let adb pick when only one device is attached.
 DEV = os.environ.get("JEMREC_DEVICE", "AUNN025C15000871")
-PKG = "com.jemcik.jemrec"
+PKG = "com.khaledhassan.joseph"
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # docs/screenshots/<look>/<theme>/<screen>.png at full size, and beside each
 # look's folder the README's and the site's copies (see thumbnails).
@@ -404,8 +404,8 @@ def shoot(look: str, theme: str, wanted: set) -> None:
 
     # Settings > When JemRec is off, below Theme: the choice as this phone has
     # it, as the answering machine's screen is.
-    if "whenoff" in wanted and scroll_to("When JemRec is off") \
-            and tap("When JemRec is off", "the when-off row", exact=True):
+    if "whenoff" in wanted and scroll_to("When Joseph is off") \
+            and tap("When Joseph is off", "the when-off row", exact=True):
         grab(into / "whenoff.png")
         shell("input keyevent KEYCODE_BACK")
         time.sleep(1)

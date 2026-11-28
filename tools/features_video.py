@@ -783,7 +783,7 @@ JemRec records both sides of your calls on Android: phone calls, and WhatsApp, T
 
 {stamps}
 Get JemRec
-F-Droid: https://f-droid.org/packages/com.jemcik.jemrec/
+F-Droid: https://f-droid.org/packages/com.khaledhassan.joseph/
 GitHub: https://github.com/jemcik/JemRec
 Website and manual: https://jemcik.github.io/JemRec/
 How to set it up: {setup_url}

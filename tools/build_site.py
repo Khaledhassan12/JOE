@@ -4,7 +4,7 @@ A home page, how it works, the setup manual and a privacy policy, from the
 templates below. Written by a script rather than by hand so the pages cannot
 drift apart, and so the colours stay
 the ones the app actually uses - they are taken from
-app/src/main/java/com/jemcik/jemrec/ui/theme/Theme.kt and then lifted slightly,
+app/src/main/java/com/khaledhassan/joseph/ui/theme/Theme.kt and then lifted slightly,
 for the reason written above the palette.
 
 Run from anywhere:  python3 tools/build_site.py
@@ -20,7 +20,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 
 REPO = "https://github.com/jemcik/JemRec"
-FDROID = "https://f-droid.org/packages/com.jemcik.jemrec/"
+FDROID = "https://f-droid.org/packages/com.khaledhassan.joseph/"
 # The one way to support the project: a Ukrainian service, because the ones
 # better known abroad (PayPal, Buy Me a Coffee) do not pay out to Ukraine.
 DONATE = "https://donatello.to/jemcik"
@@ -53,7 +53,7 @@ FEATURES_VIDEO_LENGTH = "1:51"   # 111.5 s; YouTube's player shows 1:51
 # shapes - not only its screenshots. A site that looked like every other
 # product page was the user's complaint (2026-10-27); the app's looks are
 # what JemRec looks like. Each look's colours are the app's own
-# (app/src/main/java/com/jemcik/jemrec/ui/theme/LookColors.kt and Theme.kt),
+# (app/src/main/java/com/khaledhassan/joseph/ui/theme/LookColors.kt and Theme.kt),
 # moved a step in from black and white for the reason above the stylesheet's
 # first rule. Memo is the page the site always had.
 #
@@ -1600,7 +1600,7 @@ SETUP = [
     ("h2", "Installing"),
     ("p", "**The easy way is F-Droid**: install the F-Droid client, search for "
           "JemRec, and updates arrive like any other app's. The listing is at "
-          "`f-droid.org/packages/com.jemcik.jemrec`. None of the rest of this "
+          "`f-droid.org/packages/com.khaledhassan.joseph`. None of the rest of this "
           "section applies — F-Droid is an installer the phone already trusts "
           "once you have allowed it."),
     ("p", "**Or download the APK** from the project's **Releases** page and open "
@@ -2776,7 +2776,7 @@ def header_words() -> dict:
     hand and had drifted - it gave "Cannot record, needs Wi-Fi" where the
     phone says "Join any Wi-Fi to resume" - and Deck and Multitrack say it
     differently again."""
-    ui = ROOT / "app/src/main/java/com/jemcik/jemrec/ui"
+    ui = ROOT / "app/src/main/java/com/khaledhassan/joseph/ui"
     want = {"READY", "STARTING", "CHECKING", "OFF", "CANNOT", "SWITCH_ON", "SWITCH_ON_OVER_WIFI",
             "ALLOW_WIFI", "JOIN_WIFI", "PAIR_AGAIN", "START_AGAIN", "TURN_ON_NOTIFICATIONS",
             "ALLOW_BACKGROUND"}
@@ -3226,7 +3226,7 @@ NOTIFICATIONS = [
      "Marcus Chen, 12:05. No sound came through. This happens on calls over "
      "Wi-Fi calling, and on some phones always. Run the self-test to check "
      "this phone.", ["Play", "Self-test", "Delete"]),
-    ("5 min", "JemRec is not recording calls",
+    ("5 min", "Joseph is not recording calls",
      "Android has not allowed Wireless debugging on this Wi-Fi, and JemRec needs "
      "it for a few seconds to restart the recorder. Tap Allow this Wi-Fi, tick "
      "Always allow on this network, and tap Allow.", ["Allow this Wi-Fi"]),
@@ -3434,7 +3434,7 @@ SCREENS = [
     ("settings", "Settings", "Every choice at a glance, each one a tap away."),
     ("theme", "Theme", "Three looks, each light or dark, and the one you pick, shown."),
     ("answering", "Answering machine", "Your greeting, when it answers, and a test call to prove it."),
-    ("whenoff", "When JemRec is off", "For banking apps: what else goes off with JemRec."),
+    ("whenoff", "When Joseph is off", "For banking apps: what else goes off with JemRec."),
     ("selftest", "Self-test", "Whether your phone hands over both sides, in a second."),
 ]
 

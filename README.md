@@ -9,11 +9,11 @@
 Both sides of the call. No root, no computer, no second app —<br>
 the phone sets itself up.
 
-<a href="https://f-droid.org/packages/com.jemcik.jemrec/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="72"></a>
+<a href="https://f-droid.org/packages/com.khaledhassan.joseph/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="72"></a>
 
 [**Website**](https://jemcik.github.io/JemRec/) · [Manual](https://jemcik.github.io/JemRec/setup.html) · [Releases](https://github.com/jemcik/JemRec/releases) · [Privacy policy](https://jemcik.github.io/JemRec/privacy-policy.html) · [Support](#support-jemrec)
 
-[![F-Droid](https://img.shields.io/f-droid/v/com.jemcik.jemrec)](https://f-droid.org/packages/com.jemcik.jemrec/)
+[![F-Droid](https://img.shields.io/f-droid/v/com.khaledhassan.joseph)](https://f-droid.org/packages/com.khaledhassan.joseph/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-12%2B%20(API%2031)-3DDC84)](#phones-and-android-versions)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4.21-7F52FF)](https://kotlinlang.org)
@@ -54,7 +54,7 @@ the phone sets itself up.
 
 ## Get started
 
-1. **Install it** from [F-Droid](https://f-droid.org/packages/com.jemcik.jemrec/),
+1. **Install it** from [F-Droid](https://f-droid.org/packages/com.khaledhassan.joseph/),
    or download the APK from [Releases](https://github.com/jemcik/JemRec/releases).
 2. **Follow the setup.** JemRec walks you through it and watches for each step:
    two questions (whether to hide Android's debugging notification, and

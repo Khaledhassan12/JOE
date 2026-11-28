@@ -20,9 +20,9 @@ right path for your phone as you go.
 
 **The easy way is F-Droid**: install the F-Droid client, search for JemRec, and
 updates arrive like any other app's. The listing is at
-`f-droid.org/packages/com.jemcik.jemrec`. None of the rest of this section
-applies — F-Droid is an installer the phone already trusts once you have
-allowed it.
+`f-droid.org/packages/com.khaledhassan.joseph`. None of the rest of this
+section applies — F-Droid is an installer the phone already trusts once you
+have allowed it.
 
 **Or download the APK** from the project's **Releases** page and open it.
 Android asks whether to allow installing from whatever you opened it with — a

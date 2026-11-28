@@ -213,7 +213,7 @@ public final class Main {
      *  Here, so it is set as Main is loaded, as the process starts. */
     static final long STARTED_AT = System.currentTimeMillis();
 
-    static final String APP_PACKAGE = "com.jemcik.jemrec";
+    static final String APP_PACKAGE = "com.khaledhassan.joseph";
     private static final String TOKEN_ENV = "JEMREC_TOKEN";
 
     /**

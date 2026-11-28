@@ -296,7 +296,7 @@ import time
 from xml.etree import ElementTree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PKG = "com.jemcik.jemrec"
+PKG = "com.khaledhassan.joseph"
 APP_DIR = f"/data/data/{PKG}"
 PREFS = "shared_prefs/jemrec.xml"
 CONTACT = "5557777"      # made a contact here, as "TestKept"
@@ -1367,7 +1367,7 @@ def fake_call_up(tone=False):
     prepare_fake_call()
     sh(f"rm -f {FAKE_CALL_LOG}")
     sh("CLASSPATH=/data/local/tmp/voip-probe.jar setsid nohup app_process / "
-       f"com.jemcik.jemrec.probe.FakeCallProbe 60{' tone' if tone else ''} < /dev/null > {FAKE_CALL_LOG} 2>&1 &")
+       f"com.khaledhassan.joseph.probe.FakeCallProbe 60{' tone' if tone else ''} < /dev/null > {FAKE_CALL_LOG} 2>&1 &")
     wait_for(lambda: "mode=3" in sh(f"cat {FAKE_CALL_LOG}"), 15, "the stand-in call's audio mode")
 
 
@@ -3675,7 +3675,7 @@ def stub_apk(package, into, application=None, permissions=(), dex=None):
 
 STANDIN = "org.telegram.messenger.web"
 STANDIN_DIR = os.path.join(PROBE_DIR, "standin")
-STANDIN_CALL = "com.jemcik.jemrec.standin.StandInCall"
+STANDIN_CALL = "com.khaledhassan.joseph.standin.StandInCall"
 
 
 def standin_apk(into):
@@ -3762,7 +3762,7 @@ def newest_version():
     sh(f"am start -n {PKG}/.MainActivity")
     tap_until("Settings", "Back", 30, "the Settings gear")
     scroll_to("Newest version")
-    assert on_screen("JemRec version") and on_screen(version), f"JemRec version {version} not shown"
+    assert on_screen("Joseph version") and on_screen(version), f"JemRec version {version} not shown"
 
     def started():
         return re.search(r"START u0 \{act=android\.intent\.action\.VIEW dat=https://github\.com/\S*",
@@ -5059,7 +5059,7 @@ def stopped_early():
 
 def killed_mid_save():
     """The app's process killed in the middle of saving a call, as Android
-    kills one it needs the memory of. CLAUDE.md lists "a process killed
+    kills one it needs the memory of. The project rules list "a process killed
     mid-transfer" among what Android does to a feature, and no check had
     produced it (review, 2026-11-18). A save takes well under a second, so
     the debug build holds the next one at a point of it (holdsave,
@@ -5170,7 +5170,7 @@ def doze():
     work, which Doze lets run, with the network it asks for ("bypass Doze,
     app standby, and battery saver network restrictions (if the job has a
     setRequiredNetwork(NetworkRequest))", JobInfo.Builder.setExpedited).
-    CLAUDE.md lists Doze among what Android does to a feature, and no check
+    The project rules list Doze among what Android does to a feature, and no check
     had produced it (review, 2026-11-18). Let out of Doze after, whatever
     failed."""
     start_recorder()
@@ -5258,7 +5258,7 @@ def early_end():
         time.sleep(8)
         hang_up()
         m = wait_log(r"save: the recording stopped (\d+) ms before the call ended(?!;)", 60, "the early end to be said")
-        named = re.search(r"wake: com\.jemcik\.jemrec\.CALL_ENDED \(jemrec_rec_\d+_early(\d+)_", capture_log())
+        named = re.search(r"wake: com\.khaledhassan\.joseph\.CALL_ENDED \(jemrec_rec_\d+_early(\d+)_", capture_log())
         assert named, "the recorder did not name the file as ended early"
         assert "tracking: off" in capture_log(), "exact call tracking was on: Telecom's end, not the mark, may have said it"
         # Its seconds as the log's: the notice says the stop this call's save
@@ -5387,7 +5387,7 @@ def stall_told():
         hang_up()
         saved()
         wait_log(r"aftercall: posted for", 60, "the call's after-call notice")
-        ended = re.search(r"wake: com\.jemcik\.jemrec\.CALL_ENDED \(jemrec_rec_(\S+)", since())
+        ended = re.search(r"wake: com\.khaledhassan\.joseph\.CALL_ENDED \(jemrec_rec_(\S+)", since())
         assert ended and "_early" not in ended.group(1), f"back before the end, named an early end: {ended and ended.group(1)}"
         assert not re.search(r"save: the recording stopped \d+ ms before the call ended(?!;)", log()), \
             "back before the end, said as stopped early"
@@ -5606,7 +5606,7 @@ def battery_restricted():
                     wait_for(lambda: refused() > refused_before, 40, "Android to refuse the hang-up's wake")
                     # Past the wake's last try (3, 2 s apart, each up to 10 s:
                     # Wakes) before asking whether it saved (review, 2026-11-18).
-                    wait_for(lambda: "wake: com.jemcik.jemrec.CALL_ENDED" in capture_log()
+                    wait_for(lambda: "wake: com.khaledhassan.joseph.CALL_ENDED" in capture_log()
                              and len(re.findall(r"CALL_ENDED.*on attempt 3|CALL_ENDED.*-> exit 0",
                                                 capture_log())) > 0, 40, "the hang-up's wake to give up")
                     assert not re.search(r"save: wrote", log()), "saved, though Android refused the wake"
@@ -5767,9 +5767,9 @@ def keepalive_retry_job(within_s):
     # Android 14 and later name the worker in the job's line; before, every
     # WorkManager job is the same service, and the latency and the time it
     # was queued pick the retry (the USB watch has no latency): the Android
-    # 13 AVD's "JOB #u0a223/186: 40a91fa com.jemcik.jemrec/androidx.work...".
+    # 13 AVD's "JOB #u0a223/186: 40a91fa com.khaledhassan.joseph/androidx.work...".
     for m in re.finditer(r"JOB (?:([\w.]+):)?#?u\d+a\d+/(\d+): \S+ (?:#RecorderKeepAlive#|"
-                         r"com\.jemcik\.jemrec/androidx\.work\.impl\.background\.systemjob\.SystemJobService)", dump):
+                         r"com\.khaledhassan\.joseph/androidx\.work\.impl\.background\.systemjob\.SystemJobService)", dump):
         block = re.split(r"\n\s+JOB ", dump[m.end():m.end() + 3000])[0]
         latency = re.search(r"Minimum latency: (\S+)", block)
         queued = re.search(r"Enqueue time: (\S+)", block)
@@ -6631,7 +6631,7 @@ def chronic(sdk, name):
 
 # --- every AVD, booted and checked here ------------------------------------------
 
-AT_ONCE = 2  # more at once makes calls flaky (CLAUDE.md)
+AT_ONCE = 2  # more at once makes calls flaky
 RUN_TIMEOUT_S = 3 * 60 * 60  # a full run with its retries takes 25-60 min
 LOG_DIR = os.path.join(ROOT, "app", "build", "emulator-checks")
 

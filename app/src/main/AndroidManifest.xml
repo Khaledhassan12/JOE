@@ -504,7 +504,7 @@
         <service
             android:name=".capture.DebugNotificationCleaner"
             android:exported="false"
-            android:label="JemRec"
+            android:label="Joseph"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
@@ -520,7 +520,7 @@
             android:name=".ui.RecorderTile"
             android:exported="true"
             android:icon="@drawable/ic_tile"
-            android:label="JemRec"
+            android:label="Joseph"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
