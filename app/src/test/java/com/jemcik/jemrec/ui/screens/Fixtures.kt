@@ -100,7 +100,7 @@ object Fixtures {
         canReadAudio = true,
         recordings = recordings(),
         calls = calls(),
-        folder = "Recordings/JemRec",
+        folder = "Recordings/JOE",
         usingDefaultFolder = true,
         fileNames = FileNames.Format.DATE_AND_CALLER,
         autoDeleteAfterDays = 90,
