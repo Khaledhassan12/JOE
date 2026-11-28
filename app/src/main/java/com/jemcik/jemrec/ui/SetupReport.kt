@@ -46,7 +46,7 @@ internal object SetupReport {
         attempts: List<AdbTransport.Attempt>,
         nowMs: Long,
     ): String = buildString {
-        appendLine("JOE $appVersion - setup report")
+        appendLine("JemRec $appVersion - setup report")
         appendLine(ThisPhone.line(phone, android))
         appendLine("Step: ${step.name}" + if (paired) ", paired" else ", not paired")
         appendLine(
