@@ -71,6 +71,28 @@ class ReviveTriggersTest {
         assertEquals(emptyList<String>(), TestPhone.reviveLog(context))
     }
 
+    private fun updated(action: String = Intent.ACTION_MY_PACKAGE_REPLACED) =
+        UpdatedReceiver().onReceive(context, Intent(action))
+
+    @Test fun anUpdateSetUpArmsWhatABootDoes() {
+        TestPhone.setUp(context)
+        updated()
+        assertEquals(setOf(PERIODIC, USB_WATCH, NOW, wifiWatch), armed())
+        assertEquals(mapOf("for_wifi" to false), kickInput())
+        assertEquals(emptyList<String>(), TestPhone.reviveLog(context))
+    }
+
+    @Test fun anUpdateWithoutSetupArmsNothing() {
+        updated()
+        assertEquals(emptySet<String>(), armed())
+    }
+
+    @Test fun anotherBroadcastToTheUpdateReceiverIsIgnored() {
+        TestPhone.setUp(context)
+        updated(Intent.ACTION_BOOT_COMPLETED)
+        assertEquals(emptySet<String>(), armed())
+    }
+
     @Test fun bootArmsWhateverTheSwitchSays() {
         // Tied to setup, not the switch: the recorder is kept for an On
         // without Wi-Fi.
