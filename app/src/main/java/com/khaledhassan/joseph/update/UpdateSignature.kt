@@ -31,10 +31,10 @@ internal object UpdateSignature {
         val flag = PackageManager.GET_SIGNING_CERTIFICATES
         val mine = pm.getPackageInfo(context.packageName, flag).signingInfo ?: return null
         val theirs = pm.getPackageArchiveInfo(file.path, flag)?.signingInfo ?: return null
-        val installed = mine.signingCertificateHistory.orEmpty().map { sha(it.toByteArray()) }.toSet()
+        val installed = mine.signingCertificateHistory.orEmpty().toList().map { sha(it.toByteArray()) }.toSet()
         // The history lists every key the APK has been signed with, so a
         // rotation from the running key still counts as the same app.
-        val apk = (theirs.signingCertificateHistory.orEmpty() + theirs.apkContentsSigners.orEmpty())
+        val apk = (theirs.signingCertificateHistory.orEmpty().toList() + theirs.apkContentsSigners.orEmpty().toList())
             .map { sha(it.toByteArray()) }.toSet()
         differs(installed, apk)
     }.getOrNull()
