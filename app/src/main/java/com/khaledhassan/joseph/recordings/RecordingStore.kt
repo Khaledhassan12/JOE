@@ -48,6 +48,9 @@ object RecordingStore {
     /** Subfolder of the system Recordings directory. */
     const val FOLDER = "Joseph"
 
+    /** The folder this app saved to before it was named Joseph. Read, never written to. */
+    const val LEGACY_FOLDER = "JemRec"
+
     /** Which way a call went, from the "_in." / "_out." tag of a saved
      *  name or a recorder's file alike (DaemonFile.isIncoming). */
     fun isIncoming(name: String): Boolean = DaemonFile.isIncoming(name)
