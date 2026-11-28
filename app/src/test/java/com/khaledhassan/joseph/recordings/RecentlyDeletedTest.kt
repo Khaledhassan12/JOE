@@ -117,8 +117,26 @@ class RecentlyDeletedTest {
         assertEquals(4_000L, trashed.durationMillis)
         val query = FakeMediaStore.queries.single()
         assertEquals(MediaStore.MATCH_ONLY, query.matchTrashed)
-        assertEquals("${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", query.selection)
-        assertEquals(listOf("%Recordings/Joseph%"), query.args)
+        assertEquals("${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? OR ${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", query.selection)
+        assertEquals(listOf("%Recordings/Joseph%", "%Recordings/JemRec%"), query.args)
+    }
+
+    @Test fun trashedRecordingsOfTheOldJemRecFolderAreListedToo() {
+        FakeMediaStore.install()
+        FakeMediaStore.rows += FakeMediaStore.Row(id = 5, name = ".trashed-1795000000-20261020_101010_in.ogg", trashed = true, expiresSeconds = 1_795_000_000)
+        FakeMediaStore.rows += FakeMediaStore.Row(
+            id = 6, name = ".trashed-1795000000-20260101_101010_out.ogg",
+            relativePath = "Recordings/JemRec/", trashed = true, expiresSeconds = 1_795_000_000,
+        )
+        FakeMediaStore.rows += FakeMediaStore.Row(
+            id = 7, name = ".trashed-1795000000-20261021_101010_in.ogg",
+            relativePath = "Recordings/Other/", trashed = true, expiresSeconds = 1_795_000_000,
+        )
+
+        assertEquals(
+            setOf("20261020_101010_in.ogg", "20260101_101010_out.ogg"),
+            Trash.list(app).map { it.name }.toSet(),
+        )
     }
 
     @Test fun twoTrashedCopiesOfOneNameAreBothListed() {
