@@ -224,13 +224,13 @@ internal class SettingsActions(
             // Said over Android's list, which names every app, not just
             // JemRec: a snackbar would wait under it.
             if (CallButton.openSettings(app)) {
-                Toast.makeText(app, "Choose JOE and allow it", Toast.LENGTH_LONG).show()
+                Toast.makeText(app, "Choose JemRec and allow it", Toast.LENGTH_LONG).show()
             } else {
                 log.tell("This phone has no page to allow it on")
             }
         }
         if (!wanted && allowed) {
-            log.tell("Android still lets JOE display over other apps. You can take that back in its settings.")
+            log.tell("Android still lets JemRec display over other apps. You can take that back in its settings.")
         }
     }
 
@@ -422,7 +422,7 @@ internal class SettingsActions(
             } else {
                 // Android would not let JemRec keep it: the folder before
                 // stays, and the user is told, not left to find out.
-                log.tell("Android did not let JOE keep that folder. Recordings still go where they went.")
+                log.tell("Android did not let JemRec keep that folder. Recordings still go where they went.")
             }
             reading.now()
         }
@@ -452,4 +452,4 @@ internal class SettingsActions(
 
 /** GitHub's newest release of JemRec, not a pre-release: its page has the
  *  APK. */
-internal const val NEWEST_RELEASE = "https://github.com/Khaledhassan12/JOE/releases/latest"
+internal const val NEWEST_RELEASE = "https://github.com/jemcik/JemRec/releases/latest"
