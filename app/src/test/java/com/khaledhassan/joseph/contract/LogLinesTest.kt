@@ -291,9 +291,9 @@ class LogLinesTest {
                     "(bps / 1000) + \" kbps\"",
                 ),
                 "answering machine - not answering: whose calls to keep" to
-                    listOf(machineSays, "Decision.No(\"whose calls to keep leaves this caller out\")"),
+                    listOf(machineSays, "whose calls to keep leaves this caller out"),
                 "not answering: paused after an emergency call" to
-                    listOf(machineSays, "Decision.No(\"paused after an emergency call\")"),
+                    listOf(machineSays, "paused after an emergency call"),
                 "another app's call through Telecom is off-hook" to
                     listOf("\"callwatch: another app's call through Telecom is \" + event", "appsCall(\"off-hook\")"),
                 "recording: the call's voice path (audio mode 2" to
