@@ -494,7 +494,7 @@ internal object AfterCall {
         when {
             // MediaStore wants the user to confirm in a system dialog, which
             // only an activity can show. The list can.
-            results.any { it is DeleteResult.NeedsConsent } -> note(context, "Open JOE to delete this recording.", call)
+            results.any { it is DeleteResult.NeedsConsent } -> note(context, "Open JemRec to delete this recording.", call)
             results.any { it is DeleteResult.Failed } -> note(context, "Could not delete the recording.", call)
         }
     }
@@ -510,7 +510,7 @@ internal object AfterCall {
             context,
             Notification.Builder(context, channelFor(call))
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                .setContentTitle("JOE")
+                .setContentTitle("JemRec")
                 .setContentText(text)
                 .addExtras(recordingOf(call))
                 .setOnlyAlertOnce(true)
@@ -733,7 +733,7 @@ internal object AfterCall {
         // one place in Android's settings for everything that went wrong.
         manager.createNotificationChannel(
             NotificationChannel(PROBLEM_CHANNEL_ID, "Recording problems", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "When a call goes unrecorded, or something stops JOE recording"
+                description = "When a call goes unrecorded, or something stops JemRec recording"
             },
         )
     }
