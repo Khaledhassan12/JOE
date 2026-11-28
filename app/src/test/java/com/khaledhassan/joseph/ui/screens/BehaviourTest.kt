@@ -242,7 +242,7 @@ class BehaviourTest : ScreenTest() {
         assertShown("Joseph 1.12.0")
         assertShown("1.0 → 1.12.0")
         assertShown("Check Updates, and a quieter after-call notice.")
-        assertShown("Install Joe's")
+        assertShown("Install Joseph")
         // Nothing was downloaded by looking.
         assertEquals(null, vm.state.value.update.download)
     }

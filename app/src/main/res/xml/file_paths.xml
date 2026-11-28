@@ -18,7 +18,7 @@
     <!--
       The update's APK, downloaded there by DownloadManager (update/
       UpdateDownload) and handed to Android's package installer as one file,
-      by one grant, when the user taps Install Joe's. Nothing else reads it.
+      by one grant, when the user taps Install Joseph. Nothing else reads it.
     -->
     <external-files-path name="updates" path="Download/updates/" />
 </paths>

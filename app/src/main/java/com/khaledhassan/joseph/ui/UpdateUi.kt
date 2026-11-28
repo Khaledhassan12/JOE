@@ -154,7 +154,7 @@ internal class UpdateController(
     }
 
     /**
-     * Install Joe's. One button for the whole of it, as the feature asks: the
+     * Install Joseph. One button for the whole of it, as the feature asks: the
      * first tap downloads, and the tap once it is here opens Android's
      * installer - asking for the install permission on the way when Android
      * has not been told yet.

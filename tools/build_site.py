@@ -2642,7 +2642,7 @@ SETUP = [
         "**Joseph version** — the version you have, the one a copied report "
         "gives.",
         "**Check Updates** — asks this project's GitHub Releases for a newer "
-        "version and shows what is new; **Install Joe's** downloads it and hands it to "
+        "version and shows what is new; **Install Joseph** downloads it and hands it to "
         "Android's installer, which keeps your recordings and settings. A switch "
         "also checks in the background while the phone is online.",
     ]),
@@ -4187,7 +4187,7 @@ HOW_BODY = f"""
   <table>
     <tr><th>Permission</th><th>Why</th></tr>
     <tr><td><code>INTERNET</code></td><td>For Check Updates to reach GitHub Releases. Android also requires it for any TCP socket, including the recorder&rsquo;s to <code>127.0.0.1</code>.</td></tr>
-    <tr><td><code>REQUEST_INSTALL_PACKAGES</code></td><td>To hand a downloaded update to Android&rsquo;s installer after you tap <em>Install Joe&rsquo;s</em>.</td></tr>
+    <tr><td><code>REQUEST_INSTALL_PACKAGES</code></td><td>To hand a downloaded update to Android&rsquo;s installer after you tap <em>Install Joseph</em>.</td></tr>
     <tr><td><code>ACCESS_NETWORK_STATE</code></td><td>To tell whether there is Wi-Fi to rebuild the recorder over, instead of trying and failing - and for the background checks to ask Android for a network to run with (from Android 14 a job that asks for one needs it).</td></tr>
     <tr><td><code>WRITE_SECURE_SETTINGS</code></td><td>Granted by the app to itself over its own ADB session. Nothing but a shell can grant it, so no user can be talked into it. It lets Joseph switch Wireless debugging on for each start of the recorder, USB debugging back on when the phone turns it off, and debugging off with Joseph when you ask it to.</td></tr>
     <tr><td><code>POST_NOTIFICATIONS</code></td><td>The recording notice, the ask-first prompt, the pairing code box.</td></tr>
@@ -4464,7 +4464,7 @@ PRIVACY_BODY = f"""
      Releases page whether a newer version exists, by hand or in the background
      every six hours while the phone is online (you can switch the background
      check off). The request carries no recordings, settings or identifiers.
-     An update is downloaded only when you tap <em>Install Joe&rsquo;s</em>, and
+     An update is downloaded only when you tap <em>Install Joseph</em>, and
      installed through Android&rsquo;s own installer. Apart from that, the
      app&rsquo;s two sockets are to the phone itself (<code>127.0.0.1</code>):
      pairing with its own Wireless debugging during setup, and talking to its

@@ -3897,7 +3897,7 @@ def newest_version():
     assert on_screen("Joseph version") and on_screen(version), f"JemRec version {version} not shown"
 
     def answered():
-        return any(on_screen(w) for w in ("Install Joe's", "You have the newest version", "Try again"))
+        return any(on_screen(w) for w in ("Install Joseph", "You have the newest version", "Try again"))
 
     tap_until("Check Updates", answered, 20, "the Check Updates sheet's answer")
     sh("input keyevent KEYCODE_BACK")

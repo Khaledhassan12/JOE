@@ -84,7 +84,7 @@ object UpdateDownload {
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_HIDDEN)
             .setDestinationInExternalFilesDir(context, Environment.DIRECTORY_DOWNLOADS, "$DIR/joseph-${release.versionCode}.apk")
             // A download the user asked for, on whatever network the phone
-            // has: he tapped Install Joe's, and waiting for Wi-Fi would look
+            // has: he tapped Install Joseph, and waiting for Wi-Fi would look
             // like nothing happened.
             .setAllowedOverMetered(true)
             .setAllowedOverRoaming(false)

@@ -1100,7 +1100,7 @@
         <item quantity="other">%1$s جهة اتصال</item>
     </plurals>
     <!-- Check Updates: the sheet, its download and the notification. -->
-    <string name="update_allow_installs">أندرويد محتاج إذنك قبل ما Joseph يثبّت تحديث. فعّل «السماح من هذا المصدر»، وبعدين اضغط ثبّت Joe\'s تاني.</string>
+    <string name="update_allow_installs">أندرويد محتاج إذنك قبل ما Joseph يثبّت تحديث. فعّل «السماح من هذا المصدر»، وبعدين اضغط ثبّت Joseph تاني.</string>
     <string name="update_channel">التحديثات</string>
     <string name="update_channel_description">بيقولك لما تنزل نسخة أحدث من Joseph</string>
     <string name="update_check_failed">مش قادر يتحقق من التحديثات. جرّب تاني لما تكون متصل بالإنترنت.</string>
@@ -1109,7 +1109,7 @@
     <string name="update_download_failed">التحميل مبدأش. جرّب تاني.</string>
     <string name="update_download_title">Joseph %1$s</string>
     <string name="update_downloading">بيحمّل %1$s%%</string>
-    <string name="update_install">ثبّت Joe\'s</string>
+    <string name="update_install">ثبّت Joseph</string>
     <string name="update_install_failed">المثبّت مفتحش. جرّب تاني.</string>
     <string name="update_no_apk">النسخة دي ملهاش ملف APK. افتحها على GitHub.</string>
     <string name="update_no_notes">تفاصيل النسخة دي موجودة على GitHub.</string>

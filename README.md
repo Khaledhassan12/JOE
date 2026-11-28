@@ -225,7 +225,7 @@ Honor - so the answering machine's settings hold its own checks and a test call.
   in Settings asks this project's GitHub Releases page whether a newer version
   exists (by hand, or in the background every six hours while the phone is
   online, unless you switch it off). It sends no recordings, settings or
-  identifiers, and downloads an update only when you tap *Install Joe's*.
+  identifiers, and downloads an update only when you tap *Install Joseph*.
 - **Calls and contacts only if you allow them** - to name callers, keep calls
   by who they were with, and notice a call that went unrecorded. Everything
   works without them.
@@ -263,7 +263,7 @@ recorder does not explain is one its user has to guess at:
 | Permission | Why |
 | --- | --- |
 | `INTERNET` | For Check Updates to reach GitHub Releases. Android also requires it for any TCP socket, including the recorder's to `127.0.0.1`. |
-| `REQUEST_INSTALL_PACKAGES` | To hand a downloaded update to Android's installer after you tap *Install Joe's*. |
+| `REQUEST_INSTALL_PACKAGES` | To hand a downloaded update to Android's installer after you tap *Install Joseph*. |
 | `ACCESS_NETWORK_STATE` | To tell whether there is Wi-Fi to rebuild the recorder over, instead of trying and failing - and for the background checks to ask Android for a network to run with (from Android 14 a job that asks for one needs it). |
 | `WRITE_SECURE_SETTINGS` | Granted by the app to itself over its own ADB session. Nothing but a shell can grant it, so no user can be talked into it. It lets Joseph switch Wireless debugging on for each start of the recorder, USB debugging back on when the phone turns it off, and debugging off with Joseph when you ask it to. |
 | `POST_NOTIFICATIONS` | The recording notice, the ask-first prompt, the pairing code box. |

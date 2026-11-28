@@ -1,5 +1,6 @@
 package com.khaledhassan.joseph.ui
 
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,7 +46,7 @@ import java.util.Locale
  * how big it is and when it was published - and, at the foot, the one button
  * that downloads it and then installs it.
  *
- * ONE BUTTON FOR THE WHOLE THING, as asked: Install Joe's starts the download,
+ * ONE BUTTON FOR THE WHOLE THING, as asked: Install Joseph starts the download,
  * the same button with the same words finishes it, and its label says what it
  * is doing in between rather than turning into a second control. The bar under
  * it is the download's own progress, read from DownloadManager, so a download
@@ -189,7 +190,7 @@ private fun ReleaseBody(release: Release) {
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         Text(stringResource(R.string.update_whats_new), style = MaterialTheme.typography.titleSmall)
         Text(
-            release.notes.ifBlank { stringResource(R.string.update_no_notes) },
+            if (release.notes.isBlank()) AnnotatedString(stringResource(R.string.update_no_notes)) else ReleaseNotesText.render(release.notes),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier

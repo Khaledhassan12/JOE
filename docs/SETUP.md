@@ -964,7 +964,7 @@ everything still works, with the time as each recording's headline.
 
 - **Joseph version** — the version you have, the one a copied report gives.
 - **Check Updates** — asks this project's GitHub Releases for a newer version
-  and shows what is new; **Install Joe's** downloads it and hands it to
+  and shows what is new; **Install Joseph** downloads it and hands it to
   Android's installer, which keeps your recordings and settings. A switch also
   checks in the background while the phone is online.
 
