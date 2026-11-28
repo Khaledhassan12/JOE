@@ -10,6 +10,7 @@ import com.khaledhassan.joseph.update.UpdateCheckWorker
 import com.khaledhassan.joseph.update.UpdateDownload
 import com.khaledhassan.joseph.update.UpdateInstall
 import com.khaledhassan.joseph.update.UpdateProgressNotice
+import com.khaledhassan.joseph.update.UpdateSignature
 import com.khaledhassan.joseph.update.UpdateStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
