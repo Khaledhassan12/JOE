@@ -521,6 +521,7 @@ class MainViewModel @JvmOverloads constructor(
     fun dismissBatteryNotice() = settings.dismissBatteryNotice()
     fun dismissUsbDefaultNotice() = settings.dismissUsbDefaultNotice()
     fun setUsbDefaultNone() = recorder.setUsbDefaultNone()
+    fun askBatteryExemption() = com.khaledhassan.joseph.system.BatteryExemption.ask(getApplication())
     fun openBatterySettings() = com.khaledhassan.joseph.system.BatteryHealth.openSettings(getApplication())
     fun openNotificationSettings(off: com.khaledhassan.joseph.calls.NotificationHealth.Off) =
         com.khaledhassan.joseph.calls.NotificationHealth.openSettings(getApplication(), off)

@@ -164,6 +164,7 @@ private val SETTINGS: List<Read> = listOf(
     // The Battery setting Restricted: a question to Android's activity
     // manager, so here; the notice is decided as the reading lands.
     read(com.khaledhassan.joseph.system.BatteryHealth::read) { copy(batteryRestricted = it) },
+    read(com.khaledhassan.joseph.system.BatteryExemption::granted) { copy(batteryExempt = it) },
     // The Default USB configuration, asked of the recorder (the last answer
     // kept where none comes), and whether the lock is secure: together they
     // decide whether a lock stops the recorder (UsbDefault), as it lands.

@@ -180,6 +180,11 @@ fun HomeScreen(
     // Ask first the card - which cannot be put away there - told an Off
     // JemRec it was missing calls (review, 2026-11-18).
     val battery = state.batteryNotice && state.enabled
+    // Not on Android's battery-optimisation allowlist: Doze and App Standby
+    // may hold the keep-alive back while the phone is locked (BatteryExemption).
+    val exemption = com.khaledhassan.joseph.system.BatteryExemption.notice(
+        state.batteryExempt, state.enabled,
+    )
     // The same for the Default USB configuration that stops the recorder at
     // every lock: off, nothing it records is lost (UsbDefault.tellIfAtRisk).
     val usbDefault = state.usbDefaultFunctions.takeIf { state.usbDefaultNotice && state.enabled }
@@ -252,6 +257,17 @@ fun HomeScreen(
                     button = callButtonWorks(state),
                     onTurnOn = turnOnNotifications,
                     onNotNow = { vm.dismissNotificationsOff(off) },
+                )
+            }
+        }
+        if (exemption) {
+            item {
+                NoticeCard(
+                    title = Strings.get(R.string.batteryexemption_title),
+                    text = Strings.get(R.string.batteryexemption_text),
+                    action = Strings.get(R.string.batteryexemption_action),
+                    onAction = vm::askBatteryExemption,
+                    onNotNow = null,
                 )
             }
         }

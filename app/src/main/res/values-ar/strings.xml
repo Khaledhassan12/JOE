@@ -262,6 +262,9 @@
     <string name="batteryhealth_every_call_is_saved_only">كل مكالمة بتتحفظ بس لما تفتحه</string>
     <string name="batteryhealth_no_call_can_be_asked">مفيش مكالمة يقدر يسأل عنها، فمفيش حاجة هتتسجل</string>
     <string name="batteryhealth_some_calls_are_saved_only">بعض المكالمات بتتحفظ بس لما تفتحه</string>
+    <string name="batteryexemption_title">اسمح لجوزيف يشتغل في الخلفية</string>
+    <string name="batteryexemption_text">أندرويد ممكن يوقّف جوزيف لما الموبايل يتقفل ويفضل ساكن، فالمسجّل مش بيرجع غير لما تفتح التطبيق. اسمح مرة واحدة ويفضل جاهز حتى والشاشة مقفولة.</string>
+    <string name="batteryexemption_action">سماح</string>
     <string name="batteryhealth_title">استخدام البطارية مقيّد</string>
 
     <!-- callbuttonpill -->

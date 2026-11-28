@@ -121,6 +121,14 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!--
+      Asking the user to leave Joseph out of battery optimisation
+      (system/BatteryExemption): the system's own dialog, one tap, theirs to
+      refuse. It keeps Doze and App Standby from holding the recorder's
+      keep-alive back while the phone is locked.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!--
       NOT here, deliberately: RECORD_AUDIO, and the microphone
       foreground-service type that would require it.
 

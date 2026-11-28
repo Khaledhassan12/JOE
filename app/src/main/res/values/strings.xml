@@ -263,6 +263,9 @@
     <string name="batteryhealth_every_call_is_saved_only">every call is saved only when you open it</string>
     <string name="batteryhealth_no_call_can_be_asked">no call can be asked about, so none is recorded</string>
     <string name="batteryhealth_some_calls_are_saved_only">some calls are saved only when you open it</string>
+    <string name="batteryexemption_title">Allow Joseph to run in the background</string>
+    <string name="batteryexemption_text">Android may pause Joseph when the phone is locked and idle, so the recorder is not brought back until you open the app. Allow it once and it stays ready, even with the screen off.</string>
+    <string name="batteryexemption_action">Allow</string>
     <string name="batteryhealth_title">Battery use is Restricted</string>
 
     <!-- callbuttonpill -->

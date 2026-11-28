@@ -146,6 +146,9 @@ data class UiState(
      *  reading found it - null before any: what [batteryNotice] is decided
      *  from, with the mode and a dismissal, as the reading lands. */
     val batteryRestricted: Boolean? = null,
+    /** Joseph is on Android's battery-optimisation allowlist, as the last
+     *  reading found it - null before any (BatteryExemption). */
+    val batteryExempt: Boolean? = null,
     /** The Default USB configuration stops the recorder at every lock, to be
      *  said on home (UsbDefault.notice). */
     val usbDefaultNotice: Boolean = false,
