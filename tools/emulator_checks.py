@@ -264,7 +264,8 @@ emulator shut down and booted again from nothing, as --avds boots it: the
 emulator's own call network, Wi-Fi and timing give way now and then under
 load, with nothing wrong in JemRec. It counts as failed only if it fails both
 times, and the first failure stays in the output - but one during which JemRec
-crashed or stopped responding fails the run whatever its retry does (CRASHED):
+crashed or stopped responding - the app, natively too, or its recorder -
+fails the run whatever its retry does (CRASHED):
 a retry is for the emulator's bad moments, not the app's. Setting JemRec up, before
 any check, is tried once more the same way. An emulator that ends - crashed,
 or ended by its own hang detector - stops the pass: the check under way and
@@ -284,6 +285,7 @@ import contextlib
 import datetime
 import fcntl
 import hashlib
+import html
 import os
 import re
 import shlex
@@ -561,6 +563,9 @@ def set_up(apk):
     # install, which stages the APK on /data, would fail at every boot
     # (review round 9).
     su("rm -f /data/local/tmp/jemrec-fill")
+    # And decoder_pause's flag: left, the debug build's hold, which stays on
+    # across restarts while the check runs, would slow every decode.
+    su(f"rm -f {APP_DIR}/files/decoder-pause")
     # And stall_told's audio server held stopped: every recording in the run
     # after it would block (review round 12).
     quietly(su, "p=$(pidof audioserver) && kill -CONT $p")
@@ -1775,6 +1780,116 @@ def waveform():
     return f"{name}: 800 levels kept"
 
 
+DECODER_FLAG = f"{APP_DIR}/files/decoder-pause"
+# decoder_pause: the watchdog's firings to see, and the stops to try, on 12
+# and 13.
+DECODER_FIRINGS = 5
+DECODER_ROUNDS = 40
+
+
+def decoder_pause():
+    """JemRec lives through Android taking a decoder away mid-read. On
+    Android 12 and 13 a watchdog in the app's own process releases a codec
+    whose queued work has waited 3 s, and frees the buffers the app holds
+    (CodecBuffers.kt). 1.9 read the file with a decoder's buffer out, and a
+    release landing there killed the process natively: twice in full runs on
+    the 12 AVD, a snapshot's pause standing in for the stop (2026-11-25).
+    Here the list works out its waveforms, and with a decode under way the
+    app is stopped 4 s, its decoders' reads held from then until a second
+    after it is let go (the debug build's decoderpause): a thread of 1.9's
+    that reads on parks with the decoder's buffer out, where the release
+    lands, and the new code's holds none. The process must live, and opened
+    afresh the list must work out its first waveforms again - those the
+    stops broke into. Whether a stop sets
+    the watchdog off is the codec's timing - 4 of 20 to 7 of 10 on the 12
+    AVD - so on 12 and 13 it goes on until the watchdog has fired
+    DECODER_FIRINGS times, DECODER_ROUNDS at most, and fewer than 3 is
+    nothing tested; 14 to 17 have no such watchdog, and three stops show
+    they do no harm. With 1.9's decoder planted, 6 firings of 13 killed the
+    app on the 12 AVD; the new code's, none of 10 on 12 and 13 (2026-11-26)."""
+    # A stop lands on the decode after the list's first waveform: two at
+    # least, and a third to spare. An AVD whose recordings were wiped gets
+    # them made.
+    for _ in range(3 - len(sh(f"ls {RECORDINGS}/ 2>/dev/null").split())):
+        dial(STRANGER_OUT, ring_s=2, talk_s=10)
+        saved()
+    cache = f"{APP_DIR}/cache/waveforms-v2"
+    kept = lambda: su(f"ls {cache} 2>/dev/null | grep -c '[.]lvl$'").strip()
+    watched = int(sh("getprop ro.build.version.sdk").strip()) <= 33
+
+    def opened_afresh(want=None):
+        """The list opened from nothing kept: the first ten waveforms it
+        writes - the ones a stop breaks into, the list going from its top -
+        or, given [want], those again. An AVD keeps thousands of the checks'
+        recordings (2,532 on the 12 AVD), more than a fill-in works out in
+        minutes."""
+        sh(f"am force-stop {PKG}")
+        su(f"rm -rf {cache}")
+        sh(f"am start -n {PKG}/.MainActivity")
+        end, last, since = time.time() + 60, -1, time.time()
+        while time.time() < end:
+            if want is None:
+                first = set(su(f"ls -tr {cache} 2>/dev/null | grep '[.]lvl$' | head -10").split())
+                if len(first) >= 10:
+                    return first
+                # Fewer recordings than ten: all of them, once none come.
+                if len(first) != last:
+                    last, since = len(first), time.time()
+                elif first and time.time() - since > 5:
+                    return first
+            elif want <= set(su(f"ls {cache} 2>/dev/null").split()):
+                return want
+            time.sleep(1)
+        if want is None and first:
+            return first
+        missing = sorted(want - set(su(f"ls {cache} 2>/dev/null").split())) if want else []
+        raise AssertionError(f"opened afresh, the list did not work out " +
+                             (f"{len(missing)} of its first {len(want)} waveforms again in 60 s" if want else "a waveform in 60 s"))
+
+    before = opened_afresh()
+    fired = rounds = 0
+    diag("decoderpause", "--ez", "on", "true")
+    try:
+        while rounds < (DECODER_ROUNDS if watched else 3) and fired < DECODER_FIRINGS:
+            rounds += 1
+            sh(f"am force-stop {PKG}")
+            su(f"rm -rf {cache} {DECODER_FLAG}")
+            sh("logcat -c")
+            sh(f"am start -n {PKG}/.MainActivity")
+            # Its first waveform kept: the next one's decode under way, at
+            # the decoder's own speed - work queued as it goes, which the
+            # watchdog needs (held reads from the start left none).
+            wait_for(lambda: kept() not in ("", "0"), 15, f"round {rounds}: the list's first waveform", step=0.1)
+            pid = sh(f"pidof {PKG}").strip()
+            assert pid, f"round {rounds}: the app did not start"
+            # The hold made once the app is stopped: made first, the
+            # decoder's thread stopped queueing at once, its work was done
+            # by the stop, and the watchdog never fired (0 of 10, the 12
+            # AVD, 2026-11-26).
+            su(f"kill -STOP {pid}; touch {DECODER_FLAG}")
+            time.sleep(4)
+            su(f"kill -CONT {pid}")
+            time.sleep(1)
+            su(f"rm -f {DECODER_FLAG}")
+            # A thread of 1.9's wrote as the hold ended; a crash's dump takes
+            # a moment, and a force-stop in the middle of it could lose it.
+            end = time.time() + 3
+            while time.time() < end and sh(f"pidof {PKG}").strip() == pid:
+                time.sleep(0.25)
+            # This process's queued-work release only: a missed deadline
+            # (a codec call not back in 1.5 s) is no test of the buffers.
+            fired += "previous call to queue exceeded timeout" in sh(f"logcat -d --pid={pid} -s CCodec:V")
+            assert sh(f"pidof {PKG}").strip() == pid, \
+                f"round {rounds}: the app's process died ({fired} watchdog firings in {rounds} rounds)"
+    finally:
+        quietly(su, f"rm -f {DECODER_FLAG}")
+        quietly(diag, "decoderpause", "--ez", "on", "false")
+    # The ones a release broke worked out again by a new process.
+    opened_afresh(before)
+    if watched:
+        assert fired >= 3, f"the watchdog fired {fired} times in {rounds} stops: too few to have tested it"
+    return f"{rounds} stops, the watchdog fired in {fired}, the app lived; its first {len(before)} waveforms again after"
+
 def ogg_pages(data):
     """[data]'s Ogg pages as (header type, position, packets ended on it,
     whether its CRC holds) - read here, not by the app, as RFC 3533 has it."""
@@ -2583,7 +2698,13 @@ def tap_until(label, shown, timeout, what):
     A tap can be lost: on the Android 17 AVD, the gear tapped at the first
     dump that showed it, ~3 s after `am start`, opened nothing six times in
     six, and one dump later ten in ten (2026-10-25); and a tap on a list
-    still moving after a swipe only stops it."""
+    still moving after a swipe only stops it.
+
+    Timed out, it says what was on screen then: the report's own screen is
+    read after the check's cleanup has moved it on. On the Android 13 AVD,
+    2026-11-27, an "Application Error" window of Android's Bluetooth, which
+    had crashed in a loop, sat over JemRec and took every tap on the gear,
+    and the report said only "the Settings gear" over the launcher."""
     end = time.time() + timeout
     while time.time() < end:
         if tap(label):
@@ -2592,7 +2713,18 @@ def tap_until(label, shown, timeout, what):
             except TimeoutError:
                 continue
         time.sleep(0.5)
-    raise TimeoutError(what)
+    raise TimeoutError(f"{what}; on screen then: {_screen_words()}")
+
+
+def _screen_words(limit=300):
+    """The screen's words in one line, for a failure's message: one line, so
+    run() still adds the call lines after it (what_happened)."""
+    try:
+        words = [w for n in re.findall(r"<node [^>]*>", ui()) for w in labels(n) if w.strip()]
+    except Exception as e:  # what failed is the tap, not this
+        return f"(not read: {e})"
+    said = " | ".join(" ".join(html.unescape(w).split()) for w in words) or "(nothing)"
+    return said if len(said) <= limit else said[:limit] + " ..."
 
 
 def scroll_to(label):
@@ -3861,6 +3993,110 @@ def allow_this_wifi():
             start_recorder()
         except Exception as e:  # not in place of whatever failed the check
             print(f"     (the recorder could not be started again afterwards: {e})")
+
+
+def _tls_ports():
+    """adbd's Wireless debugging ports as the kernel lists adbd's own
+    listeners (not 5555): one while it is on, none while it is off. Another
+    process's listener is not counted (review round 1)."""
+    return sorted({int(p) for line in su("ss -ltnp").splitlines() if '"adbd"' in line
+                   for p in re.findall(r"(?:\*|\[::\]):(\d+)\s", line) if int(p) != 5555})
+
+
+def _look_over_wireless_debugging():
+    """Wireless debugging on, the app's own connect over it (the debug op
+    connect: AdbTransport.autoConnect) and its session closed: what a start
+    or setup's check leaves in Android's mDNS cache. Port 5555 must be shut
+    to the app already, or the connect could land there."""
+    sh("settings put global adb_wifi_enabled 1")
+    wait_for(lambda: global_setting("adb_wifi_enabled") == "1", 10, "Wireless debugging on")
+    _answer_questions(allow=True)
+    wait_for(_tls_ports, 15, "adbd's Wireless debugging port")
+    # start_recorder's session on 5555 stays open, and with it the connect
+    # would say "already connected" and look for nothing (review round 1).
+    diag("disconnect")
+    said = diag("connect")
+    assert "diag[connect] connected" in said, f"the look before did not connect: {said}"
+    diag("disconnect")
+
+
+_MDNS_DROP = "OUTPUT -p udp --dport 5353 -j DROP"
+
+
+def _mdns_off(dropped):
+    """mDNS on the AVD dropped: UDP 5353 going out, IPv4 and IPv6 - adbd's
+    announcements and Android's own queries alike, a multicast looped back
+    to the phone itself included (it passes OUTPUT first). Each table is
+    noted in [dropped] as its rule goes in, so the cleanup takes back exactly
+    those (review round 1)."""
+    for tables in ("iptables", "ip6tables"):
+        su(f"{tables} -I {_MDNS_DROP}")
+        dropped.append(tables)
+
+
+def _mdns_on(dropped):
+    for tables in dropped:
+        quietly(su, f"{tables} -D {_MDNS_DROP}")
+
+
+def mdns_silent():
+    """Wireless debugging's port found with no mDNS answer to be had (1.9,
+    #140): a look over Wireless debugging first, which leaves its port in
+    Android's mDNS cache; then mDNS dropped on the AVD and Wireless debugging
+    switched off and on - a new port nobody announces - with port 5555 shut
+    to the app. Setup's connect, and Try again's, must land on adbd's new
+    port, found by the loopback probe (the app's own line says so); then the
+    recorder killed with Wireless debugging off, and the start - which
+    switches it on, another new port - must have it back.
+
+    What a phone met by chance (an old port from NsdService's cache, or adbd's
+    announcement lost: tmp/issue-140/PLAN.md), made certain: on the Android 16
+    AVD the cache gave the old port in one run and the live one in the next
+    (2026-11-26), so a check that waited for it could pass on 1.8.1."""
+    assert _wifi_allowed(), "the AVD's Wi-Fi is not allowed for Wireless debugging (set_up's allow_wifi)"
+    start_recorder()
+    uid = re.search(r"(?:userId|appId)=(\d+)", sh(f"dumpsys package {PKG}")).group(1)
+    rule = f"OUTPUT -p tcp --dport 5555 -m owner --uid-owner {uid} -j REJECT"
+    su(f"iptables -I {rule}")
+    dropped = []
+    try:
+        _look_over_wireless_debugging()
+        _mdns_off(dropped)
+        before = _tls_ports()
+        sh("settings put global adb_wifi_enabled 0")
+        wait_for(lambda: not _tls_ports(), 15, "adbd's Wireless debugging port closed")
+        sh("settings put global adb_wifi_enabled 1")
+        wait_for(lambda: global_setting("adb_wifi_enabled") == "1", 10, "Wireless debugging on again")
+        _answer_questions(allow=True)
+        now = wait_for(_tls_ports, 15, "adbd's new Wireless debugging port")
+        assert now != before, f"adbd kept its port {before}: nothing to test"
+        said = diag("connect")
+        line = next((l for l in log().splitlines() if "autoConnect: " in l), "")
+        assert "diag[connect] connected" in said, f"setup's connect found nothing with mDNS silent: {line or said}"
+        got = re.search(r"autoConnect: CONNECTED on (\d+)", line)
+        assert got and int(got.group(1)) in now, f"connected on the wrong port, adbd is on {now}: {line}"
+        assert "found by the probe" in line, f"with mDNS silent, found otherwise: {line}"
+        diag("disconnect")
+
+        # The start: Wireless debugging off, as JemRec leaves it, and the
+        # recorder killed; the revive switches it on - a port nobody
+        # announces - and must find it all the same.
+        sh("settings put global adb_wifi_enabled 0")
+        wait_for(lambda: global_setting("adb_wifi_enabled") == "0", 10, "Wireless debugging off")
+        log_before = revive_log()
+        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        wait_for(lambda: daemon_pid() is None, 10, "the recorder gone")
+        diag("check", wait=120)
+        text = revive_since(log_before)
+        assert "revive: recorder up (connect CONNECTED)" in text, \
+            "the recorder did not come back with mDNS silent: " + " | ".join(text.splitlines()[-4:])
+        return f"setup's connect on adbd's new port {got.group(1)} by the probe; the start brought the recorder back"
+    finally:
+        _mdns_on(dropped)
+        quietly(diag, "disconnect")
+        quietly(su, f"iptables -D {rule}")
+        quietly(sh, "settings put global adb_wifi_enabled 0")
+        start_recorder_after()
 
 
 def wireless_between_starts():
@@ -6017,6 +6253,103 @@ def start_without_wifi():
     return first + "port opened on Wi-Fi; with Wi-Fi off, all debugging off and back on over 5555; closed when switched off"
 
 
+def port_opened_elsewhere():
+    """1.10: Start without Wi-Fi off, and port 5555 opened by someone else - a
+    computer's `adb tcpip 5555`, the way Tasker's ADB Wifi guide sets it up.
+    JemRec leaves that port alone, since it is not JemRec's to close
+    (StartWithoutWifi.portStep), and Settings' line under the switch says it
+    is open. Before 1.10 the line said the plain off text, as if the port were
+    shut, while When JemRec is off said "Back on: anywhere" (the Honor,
+    2026-11-26). Then the computer's `adb usb` closes it, and the plain line
+    comes back. The property is what is read, as in start_without_wifi: an
+    emulator's adbd listens on 5555 whatever it says.
+
+    The line is read first on the screen left open across the change. The
+    recorder coming back after adbd's restart refreshes it (CaptureDaemon
+    .changed), so it should follow there, but that is reported, not required:
+    the screens read again on every resume, and that is what the second,
+    reopened read covers."""
+    port = lambda: sh("getprop service.adb.tcp.port").strip()
+    theirs = "A computer or another app opened it"
+    plain = "Turn JemRec back on with no Wi-Fi"
+
+    def close_port(what):
+        adb("usb", timeout=30)
+        adb("wait-for-device", timeout=60)
+        wait_for(lambda: adb_ready() and port() != "5555", 30, what)
+
+    def open_settings():
+        sh("input keyevent KEYCODE_WAKEUP")
+        sh("wm dismiss-keyguard")
+        sh(f"am force-stop {PKG}")
+        sh(f"am start -n {PKG}/.MainActivity")
+        tap_until("Settings", "Back", 30, "the Settings gear")
+
+    def line():
+        """Which of the two the switch's line says. Scrolled to the row below
+        it, so all of its lines are on screen."""
+        scroll_to("Hide the debugging notification")
+        dump = ui()
+        return "theirs" if theirs in dump else "plain" if plain in dump else None
+
+    # An earlier check's port, or an earlier run's, closed as a computer would -
+    # and JemRec's notes of it forgotten. start_without_wifi can pass with its
+    # port left open (the revive came over it), so JemRec still counts the
+    # port opened this boot as its own: a port set again after `adb usb` would
+    # be taken for JemRec's, said as such and closed (review round 1, 1.10;
+    # 2 of 34 passes of start_without_wifi ended that way). That a computer's
+    # `adb usb` then `adb tcpip` in one boot is taken for JemRec's port is a
+    # known limit (tmp/release-1.10/PLAN.md, out of scope), not checked here.
+    # The switch off first: left on (a cleanup that failed), the revive after
+    # the close's adbd restart would open the port again (review round 2).
+    set_prefs(start_without_wifi=False, off_mode="KEEP_DEBUGGING", port_opened_boot=None,
+              port_failed_boot=None, port_close_failed_boot=None)
+    if port() == "5555":
+        close_port("an earlier port closed")
+    start_recorder()
+    log_before = revive_log()
+    followed = False
+    try:
+        open_settings()
+        assert wait_for(line, 15, "Start without Wi-Fi's line") == "plain", "the line said a closed port is open"
+
+        adb("tcpip", "5555", timeout=30)
+        adb("wait-for-device", timeout=60)
+        wait_for(lambda: adb_ready() and port() == "5555", 30, "the port set by adb tcpip")
+        # adbd's restart takes the recorder; a revive brings it back, and must
+        # leave the port: nothing of JemRec's to close.
+        diag_cut_off("check")
+        wait_for(lambda: adb_ready() and recorder_answers(), 90, "the recorder back after adbd's restart")
+        followed = _quietly(lambda: wait_for(lambda: line() == "theirs", 20, "")) is not False
+        assert port() == "5555", "the port someone else opened was closed"
+        assert "closing port" not in revive_since(log_before), "JemRec asked adbd to close a port it did not open"
+
+        open_settings()
+        said = wait_for(line, 15, "Start without Wi-Fi's line, reopened")
+        assert said == "theirs", f"reopened, the line said the {said} text for a port a computer opened"
+        # When JemRec is off, which said so before 1.10 already - reached
+        # afresh: the row may be scrolled away above the line just read.
+        open_settings_row("When JemRec is off", lambda: "Back on:" in ui(), "When JemRec is off")
+        scroll_to("Turn all debugging off")
+        assert "anywhere, about 15 s" in ui(), "When JemRec is off no longer says Back on: anywhere"
+
+        close_port("the port closed by adb usb")
+        start_recorder()
+        open_settings()
+        said = wait_for(line, 15, "Start without Wi-Fi's line, closed again")
+        assert said == "plain", f"closed again, the line said the {said} text"
+    finally:
+        if quietly(port) == "5555":
+            quietly(close_port, "the port closed afterwards")
+        quietly(set_prefs, off_mode=None)
+        if not quietly(recorder_answers):
+            start_recorder_after()
+        quietly(sh, f"am force-stop {PKG}")
+    return ("adb tcpip 5555 with the switch off: JemRec left it, Settings said so "
+            f"({'on the open screen, and reopened' if followed else 'reopened; the open screen kept the old line'}), "
+            "When JemRec is off said anywhere; adb usb: the plain line again")
+
+
 def background():
     """The daemon watches `dumpsys activity exit-info` for this phone killing
     JemRec in the background, and wakes the app to warn when it sees a new one
@@ -6096,11 +6429,11 @@ def self_test():
 CHECKS = [ringing, ringing_gap, unanswered, incoming, rules, succession, caller_id, number_names, self_test,
           answering, greeting_hangup, message_recorder_lost, answer_rules, answer_during_voip,
           answer_after_emergency, answer_takeover_ask_first, test_call_wifi, greeting_moves, app_call, mode_switch, app_call_in_front,
-          messenger_recorder_lost, waveform, quality,
+          messenger_recorder_lost, waveform, decoder_pause, quality,
           background_playback, both_ears, raise_to_listen, seek_preroll, one_window, process_death,
           recently_deleted, recently_deleted_folder, name_taken, looks, reinstall, cable, usb_debugging, adbd_stopped,
           hide_developer_options,
-          debugging_off, off_just_left, background, allow_this_wifi, wireless_between_starts, usb_mode,
+          debugging_off, off_just_left, background, allow_this_wifi, wireless_between_starts, mdns_silent, usb_mode,
           usb_default_lock, ask_button,
           refused_grant,
           listener_grant, keep_paired, pairing_card,
@@ -6108,9 +6441,12 @@ CHECKS = [ringing, ringing_gap, unanswered, incoming, rules, succession, caller_
           killed_mid_save, early_end, doze,
           # Late, these three: they turn the emulator's Wi-Fi off and on, and
           # a simulated Wi-Fi that does not come back would fail every check
-          # after them - so the three after them start the recorder themselves.
+          # after them - so the checks after them start the recorder themselves.
           stopped_early, wifi_back, start_without_wifi,
-          # And after them, this one. Put here when wifi_back, two checks
+          # After it: it closes any port start_without_wifi left open, and has
+          # JemRec forget it opened one.
+          port_opened_elsewhere,
+          # And after them, this one. Put here when wifi_back, then two checks
           # after it, saw a kick's 30 s retry come after 5 minutes on the
           # Android 16 and 17 AVDs (2026-11-17) and passed run alone - put
           # down then to the restricted standby bucket's aftermath, not shown.
@@ -6210,9 +6546,22 @@ def app_crashes():
     Android files both for an app it did not ship under data_app_<kind>
     (ActivityManagerService.addErrorToDropBox). Entries, not a count: DropBox
     prunes its oldest, and a count taken across that hid a new one (review
-    round 9)."""
+    round 9).
+
+    Native crashes too, the app's and the recorder's. The app's go under
+    data_app_native_crash, with the same Process: line: it died of SIGSEGV in
+    two full runs on the Android 12 AVD that passed, 2026-11-25, and once on
+    13, 2026-11-21, a codec released under its decoder (CodecBuffers.kt). The
+    recorder is no app to Android: its crash goes only to a tombstone, and
+    DropBox's SYSTEM_TOMBSTONE has it on 12 but not on 17, whose UWB HAL
+    crashes every few seconds and leaves the tag's entries "contents lost"
+    (measured with kill -SEGV, 2026-11-26). So the recorder's are read from
+    the tombstones themselves, by their Cmdline, each by its Timestamp line.
+    Tombstones are kept 50 at a time: on 17 that flood turns them over in
+    about four minutes, so a check longer than that can lose one of the
+    recorder's from its start."""
     entries = set()
-    for kind in ("crash", "anr"):
+    for kind in ("crash", "anr", "native_crash"):
         try:
             said = adb("shell", f"dumpsys dropbox --print data_app_{kind}", timeout=30)
         except subprocess.TimeoutExpired:
@@ -6239,6 +6588,20 @@ def app_crashes():
             # than a crash missed in silence.
             print(f"     (DropBox's {kind} entries not read: {ours} of the app, {found} placed)")
             return None
+    try:
+        # The first lines only: Cmdline and Timestamp come before the
+        # stacks, and the rest of a tombstone runs to hundreds of KB.
+        # Each file read once: on 17 the UWB HAL's crashes turn them over
+        # every few seconds, and read twice one could change between.
+        said = su("for f in /data/tombstones/tombstone_[0-9][0-9]; do "
+                  "h=$(head -n 20 \"$f\" 2>/dev/null); "
+                  "case \"$h\" in *'Cmdline: '*com.jemcik.jemrec.shell.Main*) "
+                  "printf '%s\\n' \"$h\" | grep -m1 '^Timestamp:';; esac; done")
+    except subprocess.TimeoutExpired:
+        return None
+    for line in said.splitlines():
+        if line.startswith("Timestamp:"):
+            entries.add(("recorder_native_crash", line.split(":", 1)[1].strip(), 1))
     return entries
 
 
@@ -6775,7 +7138,7 @@ def run(checks, only):
             after = app_crashes()
             seen = after
             assert crashes is None or after is None or not (after - crashes), \
-                f"the app crashed or stopped responding during it: {sorted(after - crashes)}: {result}"
+                f"JemRec crashed or stopped responding during it: {sorted(after - crashes)}: {result}"
             print(f"PASS {check.__name__:11} {result}")
         except Exception as e:  # report every check, whatever one does
             failed.append(check.__name__)

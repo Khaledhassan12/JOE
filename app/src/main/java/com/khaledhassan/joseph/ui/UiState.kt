@@ -1,14 +1,15 @@
 package com.khaledhassan.joseph.ui
 
 import android.content.IntentSender
+import com.khaledhassan.joseph.adb.AdbTransport
 import com.khaledhassan.joseph.calls.CallHistory
 import com.khaledhassan.joseph.calls.CallRules
 import com.khaledhassan.joseph.calls.VoipApps
 import com.khaledhassan.joseph.playback.PlayThrough
 import com.khaledhassan.joseph.recorder.OffMode
 import com.khaledhassan.joseph.recordings.FileNames
-import com.khaledhassan.joseph.recordings.RecordingQuality
 import com.khaledhassan.joseph.recordings.Recording
+import com.khaledhassan.joseph.recordings.RecordingQuality
 import com.khaledhassan.joseph.setup.Setup
 import com.khaledhassan.joseph.setup.SetupStep
 import com.khaledhassan.joseph.system.GlobalSettings
@@ -63,6 +64,10 @@ data class UiState(
     val selfTestShown: Long = 0L,
     /** Setup's last step failed, and why: shown with a Try again. */
     val finishFailed: String? = null,
+    /** How setup's last connect went (AdbTransport.lastConnect), for the
+     *  Finish connecting card to say which: nothing answers on the phone, or
+     *  Wireless debugging turns JemRec away (#140). NONE until one says. */
+    val connectOutcome: AdbTransport.ConnectOutcome = AdbTransport.ConnectOutcome.NONE,
     val busy: Boolean = false,
     val connected: Boolean = false,
     val daemonRunning: Boolean = false,

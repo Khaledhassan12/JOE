@@ -16,33 +16,36 @@ import com.khaledhassan.joseph.diag.ops.BootstrapOp
 import com.khaledhassan.joseph.diag.ops.CallButtonOp
 import com.khaledhassan.joseph.diag.ops.CallReportOp
 import com.khaledhassan.joseph.diag.ops.CheckOp
+import com.khaledhassan.joseph.diag.ops.ClearNotesOp
+import com.khaledhassan.joseph.diag.ops.CodecRoomOp
 import com.khaledhassan.joseph.diag.ops.ConnectOp
 import com.khaledhassan.joseph.diag.ops.DaemonOp
+import com.khaledhassan.joseph.diag.ops.DecoderPauseOp
 import com.khaledhassan.joseph.diag.ops.DemoOp
 import com.khaledhassan.joseph.diag.ops.DisconnectOp
+import com.khaledhassan.joseph.diag.ops.EarpieceOp
 import com.khaledhassan.joseph.diag.ops.ExecOp
 import com.khaledhassan.joseph.diag.ops.FinishOp
 import com.khaledhassan.joseph.diag.ops.ForgetKicksOp
 import com.khaledhassan.joseph.diag.ops.GrantListenerOp
-import com.khaledhassan.joseph.diag.ops.EarpieceOp
-import com.khaledhassan.joseph.diag.ops.KeepPairedOp
 import com.khaledhassan.joseph.diag.ops.HideSettingsOp
 import com.khaledhassan.joseph.diag.ops.HoldSaveOp
-import com.khaledhassan.joseph.diag.ops.ClearNotesOp
-import com.khaledhassan.joseph.diag.ops.SeekCheckOp
+import com.khaledhassan.joseph.diag.ops.KeepPairedOp
+import com.khaledhassan.joseph.diag.ops.M4aHashOp
 import com.khaledhassan.joseph.diag.ops.MonitorOp
 import com.khaledhassan.joseph.diag.ops.MonitorStopOp
+import com.khaledhassan.joseph.diag.ops.OldPagesOp
 import com.khaledhassan.joseph.diag.ops.PairNotifOp
 import com.khaledhassan.joseph.diag.ops.PairOp
-import com.khaledhassan.joseph.diag.ops.OldPagesOp
 import com.khaledhassan.joseph.diag.ops.PcmHashOp
-import com.khaledhassan.joseph.diag.ops.RepageOp
 import com.khaledhassan.joseph.diag.ops.PortOp
 import com.khaledhassan.joseph.diag.ops.PrefOp
 import com.khaledhassan.joseph.diag.ops.PressActionOp
 import com.khaledhassan.joseph.diag.ops.ProbeOp
 import com.khaledhassan.joseph.diag.ops.RefuseGrantOp
+import com.khaledhassan.joseph.diag.ops.RepageOp
 import com.khaledhassan.joseph.diag.ops.ReviveLaterOp
+import com.khaledhassan.joseph.diag.ops.SeekCheckOp
 import com.khaledhassan.joseph.diag.ops.SelfTestOp
 import com.khaledhassan.joseph.diag.ops.SettingsOp
 import com.khaledhassan.joseph.diag.ops.StatusOp
@@ -173,6 +176,9 @@ class SpikeReceiver : BroadcastReceiver() {
                     "holdsave" -> HoldSaveOp.run(appContext, intent)
                     "clearnotes" -> ClearNotesOp.run(appContext, intent)
                     "seekcheck" -> SeekCheckOp.run(appContext, intent)
+                    "decoderpause" -> DecoderPauseOp.run(appContext, intent)
+                    "codecroom" -> CodecRoomOp.run(appContext, intent)
+                    "m4ahash" -> M4aHashOp.run(appContext, intent)
                     else -> report(appContext, "?", "unknown op '$op'")
                 }
             } catch (t: Throwable) {

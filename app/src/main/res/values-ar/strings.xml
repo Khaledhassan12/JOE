@@ -1124,4 +1124,9 @@
     <string name="update_versions">من %1$s إلى %2$s</string>
     <string name="update_whats_new">الجديد في النسخة دي</string>
     <string name="update_you_have">عندك %1$s</string>
+    <string name="setup_wireless_debugging_answers_but_turns">التصحيح اللاسلكي بيرد، بس بيرفض Joseph، زي ما بيحصل لما الاقتران يتمسح. اقترن تاني، ومفيش حاجة تانية بتضيع.</string>
+    <string name="setup_wireless_debugging_is_on_but_2">التصحيح اللاسلكي شغال، بس مفيش حاجة في الموبايل بتبقى بترد كتصحيح لاسلكي. من الإعدادات، اقفل التصحيح اللاسلكي وافتحه تاني، وتأكد إن تصحيح USB شغال - Joseph بيتوصل وانت هناك - وبعدين ارجع.</string>
+    <string name="setup_both_switches_are_on_but_2">الاتنين شغالين، بس مفيش حاجة في الموبايل بتبقى بترد كتصحيح لاسلكي. من الإعدادات، اقفل التصحيح اللاسلكي وافتحه تاني - Joseph بيتوصل وانت هناك - وبعدين ارجع.</string>
+    <string name="settings_debugging_port_5555_is_closed_3">منفذ التصحيح 5555 مقفول طول ما التصحيح مقفول. كمبيوتر أو تطبيق تاني فتحه: بيفتح مع التصحيح لحد إعادة التشغيل، فـ Joseph بيشتغل تاني بواي فاي أو من غيره</string>
+    <string name="settings_debugging_port_5555_is_open_2">منفذ التصحيح 5555 مفتوح لأي شبكة الموبايل بيدخلها. كمبيوتر أو تطبيق تاني فتحه: بيفضل مفتوح لحد إعادة التشغيل، وJoseph بيشتغل من خلاله من غير واي فاي</string>
 </resources>

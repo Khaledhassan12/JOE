@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.khaledhassan.joseph.R
+import com.khaledhassan.joseph.adb.AdbTransport
 import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.setup.PairingNotification
 import com.khaledhassan.joseph.setup.Setup
@@ -568,11 +569,15 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
         ) {
             Text(stringResource(R.string.setup_finish_connecting),
                 style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.setup_already_paired_joseph_only_needs_to),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-            if (state.usbDebugging == GlobalSettings.Reading.OFF || !state.wirelessDebuggingOn) {
+            // Not over a Pair again: the pairing was turned away.
+            val bothOn = state.usbDebugging != GlobalSettings.Reading.OFF && state.wirelessDebuggingOn
+            if (!(bothOn && state.connectOutcome == AdbTransport.ConnectOutcome.REFUSED)) {
+                Text(
+                    stringResource(R.string.setup_already_paired_joseph_only_needs_to),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            if (!bothOn) {
                 val skin = DeviceSkin.current()
                 Steps(
                     developerOptionsStep(skin, mayBeOff = state.developerOptionsHidden),
@@ -595,23 +600,92 @@ private fun ConnectionCard(state: UiState, vm: MainViewModel) {
                 ) { Text(stringResource(R.string.setup_open_settings)) }
             } else {
                 // Both switches on but the session did not open - rarer.
-                // Keep trying in the background for a while rather than
-                // taking a single shot.
-                Text(
-                    if (state.usbDebugging == GlobalSettings.Reading.UNKNOWN) {
-                        Strings.get(R.string.setup_wireless_debugging_is_on_but)
-                    } else {
-                        Strings.get(R.string.setup_both_switches_are_on_but)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                FilledTonalButton(
-                    onClick = { haptics.tap(); vm.reconnect() },
-                    enabled = !state.busy,
-                ) { Text(stringResource(R.string.setup_try_again)) }
+                // What the last connect found decides the words (#140):
+                // adbd turned Joseph's key away, or nothing on this phone
+                // answered as Wireless debugging - the look and the loopback
+                // probe both found no adbd (AdbdFinder).
+                val usbHidden = state.usbDebugging == GlobalSettings.Reading.UNKNOWN
+                when (state.connectOutcome) {
+                    AdbTransport.ConnectOutcome.REFUSED -> {
+                        Text(
+                            stringResource(R.string.setup_wireless_debugging_answers_but_turns),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Button(
+                                onClick = { haptics.tap(); vm.pairAgain() },
+                                enabled = !state.busy,
+                            ) { Text(stringResource(R.string.headerfacts_pair_again)) }
+                            CopySetupReport(vm)
+                        }
+                    }
+                    AdbTransport.ConnectOutcome.NOT_FOUND -> {
+                        Text(
+                            if (usbHidden) {
+                                stringResource(R.string.setup_wireless_debugging_is_on_but_2)
+                            } else {
+                                stringResource(R.string.setup_both_switches_are_on_but_2)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            // As the card's other Open settings: the connect
+                            // starts first, and lands while the user is there.
+                            Button(
+                                onClick = {
+                                    haptics.tap()
+                                    vm.reconnect()
+                                    Setup.openSettings(context)
+                                },
+                            ) { Text(stringResource(R.string.setup_open_settings)) }
+                            CopySetupReport(vm)
+                        }
+                    }
+                    else -> {
+                        // Keep trying in the background for a while rather
+                        // than taking a single shot.
+                        Text(
+                            if (usbHidden) {
+                                stringResource(R.string.setup_wireless_debugging_is_on_but)
+                            } else {
+                                stringResource(R.string.setup_both_switches_are_on_but)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            FilledTonalButton(
+                                onClick = { haptics.tap(); vm.reconnect() },
+                                enabled = !state.busy,
+                            ) { Text(stringResource(R.string.setup_try_again)) }
+                            CopySetupReport(vm)
+                        }
+                    }
+                }
             }
         }
     }
+}
+
+/**
+ * Copy a report, on the setup cards that say something went wrong - Finish
+ * connecting, and Almost done's failure: a user stuck in setup could reach
+ * no report at all until 1.9 (#140, whose report came empty). Not on the
+ * pairing card, every user's busiest, whose failures the notification says.
+ * One composable, so the cards say it the same way.
+ */
+@Composable
+private fun CopySetupReport(vm: MainViewModel) {
+    val haptics = LocalHapticFeedback.current
+    TextButton(onClick = { haptics.tap(); vm.copySetupReport() }) { Text(stringResource(R.string.settings_copy_a_report)) }
 }
 
 @Composable
@@ -654,6 +728,7 @@ private fun FinishingCard(state: UiState, vm: MainViewModel) {
                     TextButton(
                         onClick = { haptics.tap(); Setup.openSettings(context) },
                     ) { Text(stringResource(R.string.setup_open_settings)) }
+                    CopySetupReport(vm)
                 }
             }
         }

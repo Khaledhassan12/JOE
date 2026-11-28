@@ -4,6 +4,7 @@ import com.khaledhassan.joseph.calls.CallRules
 import com.khaledhassan.joseph.calls.CallRules.Contacts
 import com.khaledhassan.joseph.calls.VoipApps
 import com.khaledhassan.joseph.recorder.OffMode
+import com.khaledhassan.joseph.recorder.asksFirst
 import com.khaledhassan.joseph.recordings.FileNames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -119,8 +120,92 @@ class SettingsSummaryTest {
             "Debugging port 5555 is still open. It closes the next time Joseph is on a Wi-Fi that allows Wireless debugging, or the phone restarts",
             startWithoutWifiSummary(closing),
         )
-        // A computer's port is not JemRec's to close, nor to speak for.
-        assertTrue(startWithoutWifiSummary(closing.copy(portOurs = false)).startsWith("Turn Joseph back on"))
+    }
+
+    @Test fun switchedOffAPortSomeoneElseOpenedIsSaidToo() {
+        // A computer's `adb tcpip 5555`, or Tasker's ADB Wifi: not Joseph's to
+        // close, but open to every network, and Joseph starts over it. Until
+        // 1.10 this said the plain off text - "Opens debugging port 5555" as if
+        // shut - while When Joseph is off said "Back on: anywhere" (the Honor,
+        // 2026-11-26, discussion #144).
+        val theirs = UiState(startWithoutWifi = false, portSet = true, portOurs = false)
+        assertEquals(
+            "Debugging port 5555 is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and Joseph starts over it with no Wi-Fi",
+            startWithoutWifiSummary(theirs),
+        )
+        // With all debugging off adbd is stopped: shut until On, then open.
+        assertEquals(
+            "Debugging port 5555 is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so Joseph turns back on with or without Wi-Fi",
+            startWithoutWifiSummary(theirs.copy(debuggingOff = true)),
+        )
+        // Nothing Joseph failed at: never in red, a close failure from earlier
+        // in the boot included.
+        listOf(theirs, theirs.copy(debuggingOff = true), theirs.copy(portCloseFailed = true)).forEach {
+            assertFalse(startWithoutWifiFailed(it))
+        }
+        // Gone again (`adb usb`, a restart): the off text.
+        assertTrue(startWithoutWifiSummary(theirs.copy(portSet = false)).startsWith("Turn Joseph back on"))
+    }
+
+    /**
+     * The port as all five places that go by it say it: Settings' line, When
+     * Joseph is off's Back on and footer, the header's "turn on over Wi-Fi",
+     * and the question before turning off away from Wi-Fi. Whether adbd will
+     * be on 5555 ([UiState.portSet]) is one fact, and each must agree with it
+     * for every state - Joseph's port or not, the switch on or off, debugging
+     * off or on, a failed open or close. Settings alone said "shut" for a port
+     * someone else opened from 0.25 to 1.9, beside a screen that said
+     * "anywhere" for it.
+     */
+    @Test fun everyPlaceThatSaysThePortAgrees() {
+        // Every line Settings can say, each with what it says of the port:
+        // open now, shut while debugging is off but opening with it, or none
+        // there. A new line fails here until it is put in one of the three.
+        val open = setOf(
+            "This phone would not close debugging port 5555. It stays open until the phone restarts",
+            "Debugging port 5555 is still open. It closes the next time Joseph is on a Wi-Fi that allows Wireless debugging, or the phone restarts",
+            "Debugging port 5555 is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and Joseph starts over it with no Wi-Fi",
+            "Debugging port 5555 is open to any network the phone joins. After a restart, Joseph needs Wi-Fi once",
+        )
+        val withDebugging = setOf(
+            "This phone would not close debugging port 5555. Shut while debugging is off, it opens with it until the phone restarts",
+            "Debugging port 5555 is closed while debugging is off. It opens with debugging, then closes once Joseph is on a Wi-Fi that allows Wireless debugging",
+            "Debugging port 5555 is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so Joseph turns back on with or without Wi-Fi",
+            "Debugging port 5555 is closed while debugging is off. Turning Joseph on opens it again, with or without Wi-Fi",
+        )
+        val none = setOf(
+            "Turn Joseph back on with no Wi-Fi. Opens debugging port 5555 to any network the phone joins",
+            "This phone would not open port 5555. Joseph asks again after a restart",
+            "Opens debugging port 5555 the next time Joseph starts on Wi-Fi",
+        )
+        val bools = listOf(false, true)
+        val seen = mutableSetOf<String>()
+        for (switch in bools) for (set in bools) for (ours in bools) for (off in bools) for (failed in bools) for (closeFailed in bools) {
+            val state = UiState(
+                startWithoutWifi = switch, portSet = set, portOurs = ours, debuggingOff = off,
+                portFailed = failed, portCloseFailed = closeFailed,
+            )
+            val said = "switch=$switch set=$set ours=$ours debuggingOff=$off failed=$failed closeFailed=$closeFailed"
+            val settings = startWithoutWifiSummary(state)
+            seen += settings
+            val expected = when {
+                !set -> none
+                off -> withDebugging
+                else -> open
+            }
+            assertTrue("Settings: \"$settings\" | $said", settings in expected)
+            assertEquals(
+                "Back on | $said", set,
+                offModeLines(OffMode.ALL_DEBUGGING_OFF, set).toMap().getValue("Back on:").startsWith("anywhere"),
+            )
+            // The footer names the open port with the switch off; switched
+            // on, it says what the switch costs whatever the port is now.
+            if (!switch) assertEquals("footer | $said", set, whenOffFooter(state).any { "5555 stays open until the phone restarts" in it })
+            assertEquals("header | $said", off && !set, onNeedsWifi(state))
+            assertEquals("Off question | $said", !set, OffMode.ALL_DEBUGGING_OFF.asksFirst(onWifi = false) { set })
+        }
+        // Every line reached by some state: none listed above for nothing.
+        assertEquals(open + withDebugging + none, seen)
     }
 
     @Test fun aCloseThatDidNotTakeIsSaidInRed() {
