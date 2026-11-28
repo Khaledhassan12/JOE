@@ -188,7 +188,7 @@ screens.
 | **Open your banking app** | Some banking apps won't open while Developer options or debugging is on. Turning JemRec off can hide Developer options too, or switch all debugging off; turning it on puts back what it switched off - away from Wi-Fi too, with *Start without Wi-Fi*. Settings → When JemRec is off. → [more](docs/ARCHITECTURE.md#off-and-debugging-with-it) |
 | **Three looks** | Memo, calm and simple; Deck, a pocket recorder with an LCD and a REC key; Multitrack, a sound editor with a colour for each caller. Each light, dark or as the phone, in Settings → Theme. → [more](docs/ARCHITECTURE.md#three-looks) |
 
-Recordings are Opus files in the phone's standard `Recordings/JemRec` folder,
+Recordings are Opus files in the phone's standard `Recordings/Joseph` folder,
 where any file manager or music app can open them - or in a folder you choose.
 
 ## How it works
@@ -515,7 +515,7 @@ JemRec records what you tell it to and warns nobody on your behalf.
 
 <br>
 
-In the phone's standard `Recordings/JemRec` folder (or the folder you chose),
+In the phone's standard `Recordings/Joseph` folder (or the folder you chose),
 as Opus files any music app can play; Share can also convert one to `.m4a` for
 iPhones and Macs. An hour of calls takes about 12 MB; Settings → Saving →
 *Quality* has a smaller choice and two larger ones, for calls recorded from
