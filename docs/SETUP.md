@@ -34,7 +34,7 @@ Play Protect off for the minute it takes — and back on afterwards.
 Every release is signed with the same key, so each one installs over the one
 before it. If you would rather check what you downloaded than trust it,
 `apksigner verify --print-certs` on the file should report SHA-256
-`50aeab3630f0198ea3845db51413b1ad29582f78240fa2df6fe55ba8537afdf8`, the same
+`4bf811ddb26b2a4b459a2d87be7d985a7b09fb012fcc8dc93d4ce9886f78a3ae`, the same
 digest the release workflow prints in its log on every run.
 
 ## Step 1 — Open Joseph and allow notifications
