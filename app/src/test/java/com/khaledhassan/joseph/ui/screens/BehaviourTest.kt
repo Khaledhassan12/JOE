@@ -206,10 +206,15 @@ class BehaviourTest : ScreenTest() {
         assertFalse(vm.state.value.update.failed)
         assertEquals(null, vm.state.value.update.release)
         compose.onNodeWithText("You have 1.0").assertIsDisplayed()
-        compose.onNodeWithText("You have the newest version").assertIsDisplayed()
+        assertShown("You have the newest version")
         // The screen stays where it was.
         assertEquals(Screen.SETTINGS, vm.state.value.screen)
     }
+
+    /** The text is on the screen once or more: the row, the sheet and its
+     *  button may all say it. */
+    private fun assertShown(text: String) =
+        assertTrue("\"$text\" is not on the screen", compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty())
 
     /** A release found: the sheet draws it - the two versions, what it says,
      *  and the one button that downloads and installs - and a release with no
@@ -225,7 +230,7 @@ class BehaviourTest : ScreenTest() {
             apkUrl = "https://example.invalid/joseph-1.9.0.apk",
             apkSize = 22L * 1024 * 1024,
         )
-        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS), checkForUpdates = { Result.success(release) })
+        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS), checkForUpdates = { app -> com.khaledhassan.joseph.update.UpdateStore.save(app, release); Result.success(release) })
         showApp(vm)
         compose.onNodeWithText("Check Updates").performScrollTo().performClick()
         compose.waitForIdle()
@@ -233,11 +238,11 @@ class BehaviourTest : ScreenTest() {
 
         // The row says what there is, and the sheet names both versions: the
         // one on the phone and the one that would replace it.
-        compose.onNodeWithText("Version 1.9.0 is ready").assertIsDisplayed()
-        compose.onNodeWithText("Joseph 1.9.0").assertIsDisplayed()
-        compose.onNodeWithText("1.0 → 1.9.0").assertIsDisplayed()
-        compose.onNodeWithText("Check Updates, and a quieter after-call notice.").assertIsDisplayed()
-        compose.onNodeWithText("Install Joe's").assertIsDisplayed()
+        assertShown("Version 1.9.0 is ready")
+        assertShown("Joseph 1.9.0")
+        assertShown("1.0 → 1.9.0")
+        assertShown("Check Updates, and a quieter after-call notice.")
+        assertShown("Install Joe's")
         // Nothing was downloaded by looking.
         assertEquals(null, vm.state.value.update.download)
     }
@@ -255,7 +260,7 @@ class BehaviourTest : ScreenTest() {
             apkUrl = null,
             apkSize = 0L,
         )
-        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS), checkForUpdates = { Result.success(release) })
+        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS), checkForUpdates = { app -> com.khaledhassan.joseph.update.UpdateStore.save(app, release); Result.success(release) })
         showApp(vm)
         compose.onNodeWithText("Check Updates").performScrollTo().performClick()
         compose.waitForIdle()

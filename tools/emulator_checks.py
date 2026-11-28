@@ -182,8 +182,8 @@ through the real app and daemon, checking what each one leaves behind:
               <queries>, issue #93), and from Android 14 Settings' Messenger
               calls lists them as Telegram (telegram.org) and Telegram Beta
   newest-version  Settings' About shows the installed version, as the
-              package says it, and Newest version hands GitHub's newest
-              release to the browser (discussion #91)
+              package says it, and Check Updates opens its sheet with an
+              answer (a version to install, none, or no reach to GitHub)
   opus-valid  a call's recording is a valid Ogg Opus stream by RFC 7845 (its
               page positions and last-page mark), and so is every recording
               in the folder after the pass over ones saved before 1.2
@@ -3750,31 +3750,26 @@ def telegram_builds():
 
 
 def newest_version():
-    """Discussion #91: Settings' About shows the installed version - as the
-    package says it - and Newest version hands GitHub's newest release to
-    the browser: Android's own record of the start, its address shortened
-    there to the host. JemRec asks no server anything itself."""
+    """Settings' About shows the installed version - as the package says it -
+    and Check Updates opens its sheet, which answers with a version to
+    install, that there is none, or that GitHub could not be reached: any
+    of the three, since the emulator may be offline and the repository may
+    have no newer release. Nothing is downloaded by looking."""
     version = re.search(r"versionName=(\S+)", sh(f"dumpsys package {PKG}")).group(1)
-    sh("logcat -c")
     sh("input keyevent KEYCODE_WAKEUP")
     sh("wm dismiss-keyguard")
     sh(f"am force-stop {PKG}")
     sh(f"am start -n {PKG}/.MainActivity")
     tap_until("Settings", "Back", 30, "the Settings gear")
-    scroll_to("Newest version")
+    scroll_to("Check Updates")
     assert on_screen("Joseph version") and on_screen(version), f"JemRec version {version} not shown"
 
-    def started():
-        return re.search(r"START u0 \{act=android\.intent\.action\.VIEW dat=https://github\.com/\S*",
-                         adb("logcat", "-d", "-s", "ActivityTaskManager:I"))
+    def answered():
+        return any(on_screen(w) for w in ("Install Joe's", "You have the newest version", "Try again"))
 
-    found = tap_until("Newest version", started, 15, "the newest release handed to the browser")
-    # The app that took it, from the same START line: JemRec's own START,
-    # earlier in the log, names JemRec.
-    taken = re.search(r"dat=https://github\.com/\S*.*?cmp=([\w.]+)/", adb("logcat", "-d", "-s", "ActivityTaskManager:I"))
-    if taken:
-        sh(f"am force-stop {taken.group(1)}")
-    return f"JemRec version {version}; {found.group(0)}"
+    tap_until("Check Updates", answered, 20, "the Check Updates sheet's answer")
+    sh("input keyevent KEYCODE_BACK")
+    return f"JemRec version {version}; the Check Updates sheet answered"
 
 
 def allow_this_wifi():
