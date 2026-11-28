@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import com.khaledhassan.joseph.language.Language
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -190,7 +191,7 @@ private fun ReleaseBody(release: Release) {
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         Text(stringResource(R.string.update_whats_new), style = MaterialTheme.typography.titleSmall)
         Text(
-            if (release.notes.isBlank()) AnnotatedString(stringResource(R.string.update_no_notes)) else ReleaseNotesText.render(release.notes),
+            if (release.notes.isBlank()) AnnotatedString(stringResource(R.string.update_no_notes)) else ReleaseNotesText.render(ReleaseNotesText.forLanguage(release.notes, Language.isArabic(LocalContext.current))),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier

@@ -15,6 +15,29 @@ import androidx.compose.ui.unit.sp
  */
 internal object ReleaseNotesText {
 
+    /**
+     * The notes in one language. A release writes them as "## English" and
+     * "## العربية" sections, and the sheet shows the one the app is set to,
+     * with whatever follows the last --- rule (the sign-off) for both. Notes
+     * with no such sections, or without the wanted one, come back whole.
+     */
+    fun forLanguage(notes: String, arabic: Boolean): String {
+        val lines = notes.replace("\r\n", "\n").lines()
+        val en = lines.indexOfFirst { it.trim().matches(ENGLISH) }
+        val ar = lines.indexOfFirst { it.trim().matches(ARABIC) }
+        if (en < 0 || ar < 0) return notes
+        val rule = lines.indexOfLast { it.trim().matches(RULE) }
+        val sectionsEnd = if (rule > maxOf(en, ar)) rule else lines.size
+        val trailer = if (rule > maxOf(en, ar)) lines.drop(rule) else emptyList()
+        val (from, to) = if (arabic) {
+            ar to (if (en > ar) en else sectionsEnd)
+        } else {
+            en to (if (ar > en) ar else sectionsEnd)
+        }
+        val body = lines.subList(from + 1, to).dropLastWhile { it.isBlank() }
+        return (body + listOf("") + trailer.filter { it.isNotBlank() && !it.trim().matches(RULE) }).joinToString("\n").trim()
+    }
+
     /** The notes as plain text, every mark taken out. What a test reads. */
     fun plain(notes: String): String = render(notes).text
 
@@ -80,6 +103,8 @@ internal object ReleaseNotesText {
         }
     }
 
+    private val ENGLISH = Regex("""##\s*English\s*""")
+    private val ARABIC = Regex("""##\s*العربية\s*""")
     private val HEADING = Regex("""(#{1,6})\s+(.*?)\s*#*""")
     private val BULLET = Regex("""\s*[-*+]\s+(.*)""")
     private val RULE = Regex("""([-*_]\s*){3,}""")

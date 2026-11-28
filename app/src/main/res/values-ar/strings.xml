@@ -1103,7 +1103,7 @@
     <string name="update_allow_installs">أندرويد محتاج إذنك قبل ما Joseph يثبّت تحديث. فعّل «السماح من هذا المصدر»، وبعدين اضغط ثبّت Joseph تاني.</string>
     <string name="update_channel">التحديثات</string>
     <string name="update_channel_description">بيقولك لما تنزل نسخة أحدث من Joseph</string>
-    <string name="update_check_failed">مش قادر يتحقق من التحديثات. جرّب تاني لما تكون متصل بالإنترنت.</string>
+    <string name="update_check_failed">مش قادر يدوّر على تحديثات. اتأكد إنك متصل بالإنترنت وجرّب تاني.</string>
     <string name="update_checking">بيتحقق…</string>
     <string name="update_download_description">بيحمّل النسخة الجديدة</string>
     <string name="update_download_failed">التحميل مبدأش. جرّب تاني.</string>
@@ -1111,12 +1111,12 @@
     <string name="update_downloading">بيحمّل %1$s%%</string>
     <string name="update_install">ثبّت Joseph</string>
     <string name="update_install_failed">المثبّت مفتحش. جرّب تاني.</string>
-    <string name="update_no_apk">النسخة دي ملهاش ملف APK. افتحها على GitHub.</string>
-    <string name="update_no_notes">تفاصيل النسخة دي موجودة على GitHub.</string>
+    <string name="update_no_apk">النسخة دي مينفعش تتثبّت من هنا. افتح صفحتها عشان تنزّلها.</string>
+    <string name="update_no_notes">مفيش تفاصيل للنسخة دي.</string>
     <string name="update_notification_public">فيه نسخة جديدة من Joseph جاهزة</string>
     <string name="update_notification_text">نسخة جديدة جاهزة للتثبيت</string>
     <string name="update_notification_title">Joseph %1$s</string>
-    <string name="update_open_on_github">افتحه على GitHub</string>
+    <string name="update_open_on_github">افتح الصفحة</string>
     <string name="update_published">نُشرت في %1$s</string>
     <string name="update_size">حوالي %1$s ميجا</string>
     <string name="update_title">Joseph %1$s</string>

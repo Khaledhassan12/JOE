@@ -25,4 +25,21 @@ class ReleaseNotesTextTest {
     fun arabicBulletsAndBoldRead() {
         assertEquals("الجديد\n\u2022 اسم جديد", ReleaseNotesText.plain("**الجديد**\n- اسم **جديد**".replace("**جديد**", "جديد")))
     }
+
+    private val both = "# Joseph 1.2\n\n## English\n\n**New**\n- One\n\n## العربية\n\n**الجديد**\n- واحد\n\n---\n\nThanks"
+
+    @Test
+    fun englishAppShowsOnlyTheEnglishPart() {
+        assertEquals("**New**\n- One\n\nThanks", ReleaseNotesText.forLanguage(both, arabic = false))
+    }
+
+    @Test
+    fun arabicAppShowsOnlyTheArabicPart() {
+        assertEquals("**الجديد**\n- واحد\n\nThanks", ReleaseNotesText.forLanguage(both, arabic = true))
+    }
+
+    @Test
+    fun notesWithoutLanguageSectionsComeBackWhole() {
+        assertEquals("Just notes", ReleaseNotesText.forLanguage("Just notes", arabic = true))
+    }
 }

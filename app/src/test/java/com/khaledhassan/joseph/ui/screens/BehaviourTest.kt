@@ -266,7 +266,7 @@ class BehaviourTest : ScreenTest() {
         compose.waitForIdle()
         settle(vm)
 
-        compose.onNodeWithText("Open on GitHub").performClick()
+        compose.onNodeWithText("Open the page").performClick()
         compose.waitForIdle()
 
         val opened = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
