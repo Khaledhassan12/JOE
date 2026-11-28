@@ -7,8 +7,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** What the diagnostics make of the recorder's measurements. */
+@RunWith(RobolectricTestRunner::class)
 class AnswerDiagnosticsTest {
 
     /** As the Honor answered stage one, 2026-10-22. */

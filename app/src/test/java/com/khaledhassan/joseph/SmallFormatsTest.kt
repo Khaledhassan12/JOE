@@ -8,6 +8,8 @@ import com.khaledhassan.joseph.ui.callLength
 import com.khaledhassan.joseph.ui.clock
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * What the app's small formats print, each where it is printed: m:ss in four
@@ -16,6 +18,7 @@ import org.junit.Test
  * and hex where its output is fixed - the caller colour's key and the
  * waveform cache's name - as they did before the merge.
  */
+@RunWith(RobolectricTestRunner::class)
 class SmallFormatsTest {
 
     /** A call's length on its notification: seconds under a minute. */

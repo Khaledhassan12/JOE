@@ -3,6 +3,8 @@ package com.khaledhassan.joseph.contract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * The log lines tools/emulator_checks.py waits for, still written by the code.
@@ -20,6 +22,7 @@ import org.junit.Test
  * builds it from, each of which must be in the sources. A check that matches
  * a new line that is neither fails here until the line is listed.
  */
+@RunWith(RobolectricTestRunner::class)
 class LogLinesTest {
 
     @Test

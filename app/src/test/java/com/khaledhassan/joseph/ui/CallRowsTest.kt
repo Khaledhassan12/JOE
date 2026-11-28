@@ -10,9 +10,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** The Calls tab's rows: which calls are marked as nobody answering, and
  *  whose a recorded call's row is. */
+@RunWith(RobolectricTestRunner::class)
 class CallRowsTest {
 
     private val uri: Uri = Mockito.mock(Uri::class.java)

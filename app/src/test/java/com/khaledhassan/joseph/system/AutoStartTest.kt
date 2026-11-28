@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * What the background-start card and notification tell each maker's users -
@@ -11,6 +13,7 @@ import org.junit.Test
  * maker's words. Honor's is measured; the rest follow dontkillmyapp.com (see
  * AutoStart.instructionFor).
  */
+@RunWith(RobolectricTestRunner::class)
 class AutoStartTest {
 
     @Test fun anHonorIsToldManageManuallyOnAppLaunch() {

@@ -6,9 +6,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** What every look's header says - one set of facts, so the three cannot
  *  disagree about whether the next call is recorded. */
+@RunWith(RobolectricTestRunner::class)
 class HeaderFactsTest {
 
     private val ready = UiState(enabled = true, daemonRunning = true, automatic = true)

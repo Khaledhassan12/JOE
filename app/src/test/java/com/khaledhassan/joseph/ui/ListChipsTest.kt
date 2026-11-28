@@ -10,9 +10,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.mockito.Mockito
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** The lists' chips, by one rule: a chip only where it would narrow its list
  *  to some of it - and the Calls tab's filters. */
+@RunWith(RobolectricTestRunner::class)
 class ListChipsTest {
 
     private val now = System.currentTimeMillis()

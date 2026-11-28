@@ -4,8 +4,11 @@ import com.khaledhassan.joseph.answering.AnsweringMachine.Decision
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** The answering machine's ring-time decision: every doubt is a "no". */
+@RunWith(RobolectricTestRunner::class)
 class AnsweringMachineTest {
 
     private fun ringing(

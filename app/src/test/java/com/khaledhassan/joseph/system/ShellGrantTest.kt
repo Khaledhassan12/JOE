@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * Whether setup's grant took, and what a phone that refused it is told.
@@ -14,6 +16,7 @@ import org.junit.Test
  * Nord CE5 (OxygenOS 16) quoted it. No OnePlus here, so the refusal's text is
  * the one thing about that phone this can hold to.
  */
+@RunWith(RobolectricTestRunner::class)
 class ShellGrantTest {
 
     private val pkg = "com.khaledhassan.joseph"

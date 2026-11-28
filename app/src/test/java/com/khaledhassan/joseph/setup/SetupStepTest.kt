@@ -5,6 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * The setup decision, against a fake world. Each test is one of the
@@ -13,6 +15,7 @@ import org.junit.Test
  * what must NOT happen (a connect attempt with Wireless debugging off, a
  * daemon retired that was ours).
  */
+@RunWith(RobolectricTestRunner::class)
 class SetupStepTest {
 
     private class World(

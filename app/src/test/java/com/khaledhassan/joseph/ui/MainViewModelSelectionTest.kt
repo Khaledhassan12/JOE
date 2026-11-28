@@ -11,6 +11,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.mockito.Mockito
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * The pure state transitions of the home screen: chips, search, selection,
@@ -22,6 +24,7 @@ import org.mockito.Mockito
  * axis, a narrowing search dropping rows that left the list while a widening
  * one keeps them, and select-all respecting both the query and the page.
  */
+@RunWith(RobolectricTestRunner::class)
 class MainViewModelSelectionTest {
 
     private val uri: Uri = Mockito.mock(Uri::class.java)

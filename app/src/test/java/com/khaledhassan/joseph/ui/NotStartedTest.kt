@@ -3,10 +3,13 @@ package com.khaledhassan.joseph.ui
 import com.khaledhassan.joseph.recorder.RecorderHealth.Problem
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** What Start recorder says when its revive could not start the recorder
  *  (notStarted): a reason for each cause the revive can leave, and one for
  *  none kept. */
+@RunWith(RobolectricTestRunner::class)
 class NotStartedTest {
 
     @Test fun eachCauseHasItsWords() {

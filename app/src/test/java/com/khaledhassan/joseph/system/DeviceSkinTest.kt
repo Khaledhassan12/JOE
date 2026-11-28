@@ -2,6 +2,8 @@ package com.khaledhassan.joseph.system
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * Which Settings menu the setup steps name, and how they say it.
@@ -11,6 +13,7 @@ import org.junit.Test
  * but it should still be right, and the ROM cases below are the ones where it
  * was not.
  */
+@RunWith(RobolectricTestRunner::class)
 class DeviceSkinTest {
 
     @Test fun honorAndHuaweiKeepDeveloperOptionsUnderSystemAndUpdates() {

@@ -3,8 +3,11 @@ package com.khaledhassan.joseph.ui
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** What the reply field's text becomes before it is sent to adbd as a pairing code. */
+@RunWith(RobolectricTestRunner::class)
 class PairingCodeTest {
 
     @Test fun sixDigitsPassThroughWhateverSeparatesThem() {

@@ -19,9 +19,23 @@ import androidx.annotation.StringRes
 object Strings {
     @Volatile private var resources: Resources? = null
 
+    /**
+     * Only for tests: where to get a context when [init] never ran. Robolectric
+     * runs its tests under the plain Application, not JemRecApp (see
+     * robolectric.properties), so nothing there starts the words; the supplier is
+     * asked on the first use, when the test's Application exists.
+     */
+    @Volatile private var testSource: (() -> Context)? = null
+
     /** Takes the language from [context]'s application: call at the start of the process, and after a change. */
     fun init(context: Context) {
         resources = Language.wrap(context.applicationContext).resources
+    }
+
+    /** Test setup: forget the last test's words and take them from [source] when first needed. */
+    fun useForTest(source: () -> Context) {
+        resources = null
+        testSource = source
     }
 
     fun get(@StringRes id: Int, vararg args: Any?): String = resources().getString(id, *args)
@@ -31,5 +45,5 @@ object Strings {
         resources().getQuantityString(id, count, *args)
 
     private fun resources(): Resources =
-        resources ?: error("Strings.init(context) has not been called: it runs in JemRecApp.onCreate")
+        resources ?: testSource?.let { Language.wrap(it().applicationContext).resources } ?: error("Strings.init(context) has not been called: it runs in JemRecApp.onCreate")
 }

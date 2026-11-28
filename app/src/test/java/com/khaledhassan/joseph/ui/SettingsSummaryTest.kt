@@ -10,9 +10,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** What Settings says a setting is set to: the summaries are the overview now,
  *  so a wrong one is a wrong answer at a glance. */
+@RunWith(RobolectricTestRunner::class)
 class SettingsSummaryTest {
 
     private val allowed = UiState(canReadCallLog = true, canReadContacts = true)

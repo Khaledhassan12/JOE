@@ -6,8 +6,11 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.Locale
 import java.util.TimeZone
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** The answering machine's row in Settings, and why its switch may be off. */
+@RunWith(RobolectricTestRunner::class)
 class AnswerSummaryTest {
 
     private val passed = AnswerDiagnostics.StageOne(permissions = true, inCallMusic = true, screening = false, describe = "")

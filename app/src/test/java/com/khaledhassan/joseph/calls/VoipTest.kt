@@ -7,9 +7,12 @@ import com.khaledhassan.joseph.recordings.RecordingSaver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /** Messenger calls: which app a daemon file is, and who and which way from
  *  the app's own call notifications. */
+@RunWith(RobolectricTestRunner::class)
 class VoipTest {
 
     private val viber = "com.viber.voip"

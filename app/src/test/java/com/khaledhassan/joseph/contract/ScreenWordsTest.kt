@@ -2,6 +2,8 @@ package com.khaledhassan.joseph.contract
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
 /**
  * The words the emulator checks wait for on the screen and in the
@@ -10,6 +12,7 @@ import org.junit.Test
  * were held by nothing, and a reworded card showed only an hour into an
  * emulator run, as a timeout (review, 2026-11-18).
  */
+@RunWith(RobolectricTestRunner::class)
 class ScreenWordsTest {
 
     /** Android's own words the checks wait for or tap: its dialogs and its
