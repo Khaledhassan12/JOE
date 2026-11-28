@@ -2548,7 +2548,7 @@ class CallMonitorServiceTest {
 
     @Test fun theBackgroundKillWakeSaysCheckingAndStandsDownAfter() {
         wake("BACKGROUND_KILLED")
-        assertEquals("Checking JemRec", ongoing().title())
+        assertEquals("Checking JOE", ongoing().title())
         assertEquals("Making sure it keeps running", ongoing().text())
         // Over in a moment, so it waits, and is never seen.
         assertEquals(Notification.FOREGROUND_SERVICE_DEFERRED, ongoing().foregroundBehaviour())
@@ -2764,7 +2764,7 @@ class CallMonitorServiceTest {
             awaitLog("monitor: recording handled")
             // Re-posted while the warning still runs: the warning's title
             // comes first, over "Not recording this call".
-            assertEquals("Checking JemRec", ongoing().title())
+            assertEquals("Checking JOE", ongoing().title())
             assertEquals(Notification.FOREGROUND_SERVICE_DEFERRED, ongoing().foregroundBehaviour())
             assertEquals("Call not recorded", notRecorded()!!.title())
             settle()
