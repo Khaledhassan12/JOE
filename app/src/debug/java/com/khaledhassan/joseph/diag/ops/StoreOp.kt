@@ -5,7 +5,7 @@ import android.content.Intent
 
 // A file written as a save writes one, under a name a test
 // chose (the emulator check name_taken), and what the place
-// called it; into Recordings/JemRec with a folder chosen, if
+// called it; into Recordings/Joseph with a folder chosen, if
 // asked; [bytes], base64, what it holds - a recording paged as
 // one saved before 1.2 (opus_valid) - else 64 bytes of nothing:
 //   --es op store --es name <file name> [--ez recordings true] [--es bytes <base64>]
