@@ -39,7 +39,7 @@ object LastCallReport {
         answering: Boolean,
         recorder: String?,
     ): String = buildString {
-        appendLine("JOE $appVersion - call report")
+        appendLine("JemRec $appVersion - call report")
         appendLine(ThisPhone.line(phone, android))
         appendLine(
             "Settings: messenger calls " + (messengerApps.joinToString(", ").ifEmpty { "off" }) +
