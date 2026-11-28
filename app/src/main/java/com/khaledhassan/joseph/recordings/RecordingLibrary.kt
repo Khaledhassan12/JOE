@@ -26,7 +26,7 @@ internal object RecordingLibrary {
     data class Library(val recordings: List<Recording>, val trashed: List<Recording>)
 
     /** The places listed: the folder chosen and app storage whole, trashed
-     *  or not, and Recordings/JemRec's rows and its trash as MediaStore gives
+     *  or not, and Recordings/Joseph's rows and its trash as MediaStore gives
      *  them - asked once each, where used. [folderListed]: false if the
      *  folder chosen could not be listed, its [documents] then none;
      *  [standardListed], whether MediaStore answered both. */
@@ -95,7 +95,7 @@ internal object RecordingLibrary {
      * list stands for a call, but here each is a file with a time left, and
      * one not shown could be neither restored nor deleted, and went unseen
      * when its time was up. Delete all for good left it there. [Recording.uri]
-     * tells them apart. But one file is one row: with Recordings/JemRec itself
+     * tells them apart. But one file is one row: with Recordings/Joseph itself
      * chosen as the folder, a trashed file is both MediaStore's row and the
      * folder's document, by one name and, in the file's name as in
      * DATE_EXPIRES, one expiry (the emulator check name_taken holds the two
