@@ -3,7 +3,7 @@
     <!--
       Only these directories are shared, and only as long as a grant lasts.
       Recordings in the app's own external files dir - where a save goes
-      only when Recordings/JOE and a chosen folder both fail - are read by
+      only when Recordings/JemRec and a chosen folder both fail - are read by
       no other app, so playing one elsewhere needs a content URI handed out
       deliberately, per file, rather than loosening storage.
     -->
