@@ -78,7 +78,7 @@
       survive the app, though. Uninstall JemRec and every recording it made is
       left with owner_package_name = NULL, so the reinstalled app queries its
       own folder and is told it is empty - while the files sit untouched in
-      Recordings/JemRec, playable by every other audio app on the phone.
+      Recordings/JOE, playable by every other audio app on the phone.
 
       Measured rather than assumed: seven recordings on disk, seven rows in
       MediaStore, all of them owner NULL, and a list saying "No recordings yet".
@@ -459,7 +459,7 @@
         <!--
           Hands out a read-only URI for ONE file at a time: a recording kept
           in app storage - the last place a save falls back to, which nothing
-          else may read (recordings are saved in Recordings/JemRec, or a folder
+          else may read (recordings are saved in Recordings/JOE, or a folder
           chosen, before that) - and Share's .m4a copies. This is how such a
           file is shared deliberately instead of by loosening that. Its own
           subclass, as FileProvider's reference asks (RecordingsFileProvider).
