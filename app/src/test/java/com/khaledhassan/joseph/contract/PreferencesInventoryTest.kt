@@ -130,6 +130,10 @@ class PreferencesInventoryTest {
             forgetTheLook()
         }
         assertEquals(false, DebugNotificationCleaner.asked(context))
+        // Check Updates: on, as the feature wants it - the user hears about a
+        // new version without asking - and nothing found yet.
+        assertTrue("automatic update checks on", com.khaledhassan.joseph.update.UpdateStore.automatic(context))
+        assertEquals(null, com.khaledhassan.joseph.update.UpdateStore.saved(context, 0))
         // Asked, with Android's timeout on as a fresh phone has it, and
         // nothing waiting for a recorder.
         assertTrue("keep paired asked", KeepPaired.needsChoice(context))
@@ -149,7 +153,8 @@ class PreferencesInventoryTest {
          *  call_parts, lost_messages, name_starts, not_recorded_for and
          *  part_recordings (1.2), usb_default_functions,
          *  usb_default_dismissed, usb_default_told_words and usb_default_set_from
-         *  (1.7), call_button and call_button_place (1.8):
+         *  (1.7), call_button and call_button_place (1.8), the update_ ones
+         *  (1.9, Check Updates):
          *  preference keys, plus the few key-named constants that are file
          *  and extra names, which a rename breaks just the same. */
         val KEYS = listOf(
@@ -167,7 +172,10 @@ class PreferencesInventoryTest {
             "recorder_down_cause", "recorder_down_since", "recorder_enabled", "recording_mode", "recording_quality",
             "recordings_tree_uri", "rules_chosen", "rules_contacts", "rules_other_numbers", "save_failing", "save_journal", "save_write_failed",
             "select_hint_seen", "setup_background_asked", "setup_complete", "setup_dev_options_confirmed", "setup_paired",
-            "start_without_wifi", "tracked_calls", "usb_default_dismissed", "usb_default_functions", "usb_default_set_from",
+            "start_without_wifi", "tracked_calls",
+            "update_apk", "update_check_auto", "update_checked_at", "update_code", "update_download", "update_download_code",
+            "update_notes", "update_page", "update_published", "update_size", "update_title", "update_told", "update_version",
+            "usb_default_dismissed", "usb_default_functions", "usb_default_set_from",
             "usb_default_told_words", "voip_apps", "voip_call_notes", "voip_names",
             "wireless_debugging_refused_on", "wireless_debugging_switched_on",
             "wireless_debugging_jemrecs", "wireless_debugging_off_losses", "wireless_debugging_taken_over",

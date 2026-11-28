@@ -75,11 +75,13 @@ internal class SettingsActions(
     }
 
     /**
-     * The newest release on GitHub, in the browser (discussion #91): what
-     * there is to install, beside the version Settings shows. The browser
-     * makes the request; JemRec makes none, and needs no permission for it.
+     * Open a link in the browser: the update sheet's "Open on GitHub", for a
+     * release that ships no APK to install from here.
+     *
+     * The row that used to do this for every release is gone - Check Updates
+     * asks GitHub itself now (UpdateController) - and this is what is left of
+     * it: a page, in whatever app on the phone opens pages.
      */
-    /** Open a link in the browser, as openNewestVersion does. */
     fun openUrl(url: String) {
         val opened = runCatching {
             app.startActivity(
@@ -88,18 +90,6 @@ internal class SettingsActions(
         }
         opened.onFailure {
             Log.w("JemRec", "settings: no app to open $url - ${it.javaClass.simpleName}")
-            log.tell(Strings.get(R.string.settingsactions_no_browser_on_this_phone))
-        }
-    }
-
-    fun openNewestVersion() {
-        val opened = runCatching {
-            app.startActivity(
-                Intent(Intent.ACTION_VIEW, NEWEST_RELEASE.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }
-        opened.onFailure {
-            Log.w("JemRec", "settings: no app to open the newest release - ${it.javaClass.simpleName}")
             log.tell(Strings.get(R.string.settingsactions_no_browser_on_this_phone))
         }
     }
@@ -464,10 +454,6 @@ internal class SettingsActions(
         }
     }
 }
-
-/** GitHub's newest release of JemRec, not a pre-release: its page has the
- *  APK. */
-internal const val NEWEST_RELEASE = "https://github.com/Khaledhassan12/JOE/releases/latest"
 
 /** Khaled Hassan, Android Developer & Maintainer - this fork. */
 internal const val GITHUB_PROFILE = "https://github.com/Khaledhassan12"

@@ -184,9 +184,9 @@ class BehaviourTest : ScreenTest() {
         compose.onNodeWithText("Messenger").assertExists()
     }
 
-    /** About, at Settings' foot: the version this is, and a tap that opens
-     *  the newest release in the browser - JemRec asks no server itself. */
-    @Test fun aboutShowsTheVersionAndOpensTheNewestRelease() {
+    /** About, at Settings' foot: the version this is, and Check Updates -
+     *  which asks GitHub and opens its sheet over Settings. */
+    @Test fun aboutShowsTheVersionAndChecksForUpdates() {
         val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS))
         showApp(vm)
         // The version, under its title: the summary scrolled to, as the
@@ -194,14 +194,79 @@ class BehaviourTest : ScreenTest() {
         compose.onNodeWithText("1.0").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Joseph version").assertIsDisplayed()
 
-        compose.onNodeWithText("Newest version").performScrollTo().performClick()
+        compose.onNodeWithText("Check Updates").performScrollTo().performClick()
+        compose.waitForIdle()
+        settle(vm)
+
+        // The sheet is up, the look answered (the test's never reaches the
+        // network), and nothing newer: the sheet says what is true rather
+        // than offering a version that does not exist.
+        assertTrue(vm.state.value.update.sheet)
+        assertTrue(vm.state.value.update.answered)
+        assertFalse(vm.state.value.update.failed)
+        assertEquals(null, vm.state.value.update.release)
+        compose.onNodeWithText("You have 1.0").assertIsDisplayed()
+        compose.onNodeWithText("You have the newest version").assertIsDisplayed()
+        // The screen stays where it was.
+        assertEquals(Screen.SETTINGS, vm.state.value.screen)
+    }
+
+    /** A release found: the sheet draws it - the two versions, what it says,
+     *  and the one button that downloads and installs - and a release with no
+     *  APK offers its page instead. */
+    @Test fun aReleaseFoundIsDrawnWithItsInstall() {
+        val release = com.khaledhassan.joseph.update.Release(
+            versionName = "1.9.0",
+            versionCode = 10900,
+            title = "Joseph 1.9.0",
+            notes = "Check Updates, and a quieter after-call notice.",
+            publishedAt = Fixtures.NOW,
+            pageUrl = "https://github.com/Khaledhassan12/JOE/releases/tag/1.9.0",
+            apkUrl = "https://example.invalid/joseph-1.9.0.apk",
+            apkSize = 22L * 1024 * 1024,
+        )
+        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS), checkForUpdates = { Result.success(release) })
+        showApp(vm)
+        compose.onNodeWithText("Check Updates").performScrollTo().performClick()
+        compose.waitForIdle()
+        settle(vm)
+
+        // The row says what there is, and the sheet names both versions: the
+        // one on the phone and the one that would replace it.
+        compose.onNodeWithText("Version 1.9.0 is ready").assertIsDisplayed()
+        compose.onNodeWithText("Joseph 1.9.0").assertIsDisplayed()
+        compose.onNodeWithText("1.0 → 1.9.0").assertIsDisplayed()
+        compose.onNodeWithText("Check Updates, and a quieter after-call notice.").assertIsDisplayed()
+        compose.onNodeWithText("Install Joe's").assertIsDisplayed()
+        // Nothing was downloaded by looking.
+        assertEquals(null, vm.state.value.update.download)
+    }
+
+    /** A release with no APK attached: the sheet offers its page, and the
+     *  browser is what opens - the way every release was reached before. */
+    @Test fun aReleaseWithoutAnApkOpensOnGitHub() {
+        val release = com.khaledhassan.joseph.update.Release(
+            versionName = "1.9.0",
+            versionCode = 10900,
+            title = "Joseph 1.9.0",
+            notes = "Source only.",
+            publishedAt = 0L,
+            pageUrl = "https://github.com/Khaledhassan12/JOE/releases/tag/1.9.0",
+            apkUrl = null,
+            apkSize = 0L,
+        )
+        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS), checkForUpdates = { Result.success(release) })
+        showApp(vm)
+        compose.onNodeWithText("Check Updates").performScrollTo().performClick()
+        compose.waitForIdle()
+        settle(vm)
+
+        compose.onNodeWithText("Open on GitHub").performClick()
         compose.waitForIdle()
 
         val opened = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
         assertEquals(android.content.Intent.ACTION_VIEW, opened.action)
-        assertEquals("https://github.com/Khaledhassan12/JOE/releases/latest", opened.dataString)
-        // The screen stays where it was.
-        assertEquals(Screen.SETTINGS, vm.state.value.screen)
+        assertEquals(release.pageUrl, opened.dataString)
     }
 
     /** Quality chosen in its dialog: kept, on the row at once, the dialog
@@ -242,18 +307,6 @@ class BehaviourTest : ScreenTest() {
         assertFalse(com.khaledhassan.joseph.playback.BothEarsSetting.of(app))
         assertFalse(vm.state.value.bothEars)
         compose.onNodeWithText("Each side of the call in its own ear, as recorded").performScrollTo().assertIsDisplayed()
-    }
-
-    /** No browser at all: said, not a tap that does nothing. */
-    @Test fun withNoBrowserTheNewestVersionSaysSo() {
-        val app = RuntimeEnvironment.getApplication()
-        shadowOf(app).checkActivities(true)
-        val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS))
-
-        vm.openNewestVersion()
-
-        // Told (a snackbar, and the log it is kept in).
-        assertTrue(vm.state.value.log, vm.state.value.log.contains("No browser on this phone to open it"))
     }
 
     @Test fun settingsKeepsItsPlaceAfterRecentlyDeleted() {

@@ -639,6 +639,7 @@
     <string name="settings_answering_machine">Answering machine</string>
     <string name="settings_as_every_recording_was_before">%1$s, as every recording was before Joseph 1.2.</string>
     <string name="settings_as_set_no_call_will">As set, no call will be kept.</string>
+    <string name="settings_asks_github_for_a_newer_version">Asks GitHub for a newer version</string>
     <string name="settings_asks_with_a_button_on_the">Asks with a button on the call screen instead of a pop-up</string>
     <string name="settings_asks_with_a_notification_when_a">Asks with a notification when a call starts. The opening seconds are not saved.</string>
     <string name="settings_auto_delete_old_recordings">Auto-delete old recordings</string>
@@ -653,9 +654,14 @@
     <string name="settings_calls_with_your_contacts_are_2">Calls with your contacts are kept, except %1$s. Other numbers are not.</string>
     <string name="settings_cancel">Cancel</string>
     <string name="settings_change">Change</string>
+    <string name="settings_check_updates">Check Updates</string>
+    <string name="settings_check_updates_automatically">Check for updates automatically</string>
+    <string name="settings_checking_for_updates">Checking for a new version…</string>
+    <string name="settings_checks_github_every_few_hours">Asks GitHub every six hours, when the phone is online. Nothing about you is sent.</string>
     <string name="settings_choose_the_folder">Choose the folder</string>
     <string name="settings_copy_a_report">Copy a report</string>
     <string name="settings_could_not_change_this_android">Could not change this: Android refused it</string>
+    <string name="settings_could_not_check_updates">Could not reach GitHub</string>
     <string name="settings_could_not_turn_this_on">Could not turn this on: the recorder did not answer. Try again once Joseph is ready to record.</string>
     <string name="settings_could_not_turn_this_on_2">Could not turn this on: Android refused it.</string>
     <string name="settings_date_and_time">Date and time</string>
@@ -709,7 +715,6 @@
     <string name="settings_never">Never</string>
     <string name="settings_never_moves_to_the_loudspeaker">Never moves to the loudspeaker by itself</string>
     <string name="settings_new_recordings_only_the_ones">" New recordings only: the ones you have keep their names."</string>
-    <string name="settings_newest_version">Newest version</string>
     <string name="settings_no_adb_session_normal_it">No ADB session. Normal - it is only needed to start the recorder, which then runs without it.</string>
     <string name="settings_no_call_will_be_kept">No call will be kept</string>
     <string name="settings_no_pairing_is_forgotten_nor">No pairing is forgotten - nor a computer you allowed for USB debugging. Turned off, one older than Android\'s limit goes at once</string>
@@ -722,7 +727,6 @@
     <string name="settings_numbers_not_in_your_contacts">Numbers not in your contacts</string>
     <string name="settings_off">Off</string>
     <string name="settings_older_than">Older than %1$s</string>
-    <string name="settings_on_github_in_your_browser">On GitHub, in your browser</string>
     <string name="settings_only">Only %1$s</string>
     <string name="settings_only_2">Only</string>
     <string name="settings_only_calls_with_are_kept">Only calls with %1$s are kept.</string>
@@ -785,6 +789,8 @@
     <string name="settings_usb_debugging_stays_on_for_recording">USB debugging stays on for recording, so a computer you allowed can connect by cable</string>
     <string name="settings_use_default">Use default</string>
     <string name="settings_whatsapp_telegram_signal_viber_and_google">WhatsApp, Telegram, Signal, Viber and Google Meet calls cannot be recorded on this phone: its Android does not let the recorder copy another app\'s call audio. Android allows it from version 14.</string>
+    <string name="settings_update_ready">Version %1$s is ready</string>
+    <string name="settings_up_to_date">You have the newest version</string>
     <string name="settings_when_joseph_is_off">When Joseph is off</string>
     <string name="settings_when_the_call_began_and">When the call began, and which way it went.</string>
     <string name="settings_who_a_call_was_with">Who a call was with is only known once it ends, from the call log. So every call is recorded, and one left out here is deleted as it ends, before it is saved. If the call log does not say who it was, the recording is kept.%1$s</string>
@@ -1060,4 +1066,29 @@
         <item quantity="one">%1$s contact</item>
         <item quantity="other">%1$s contacts</item>
     </plurals>
+    <!-- Check Updates: the sheet, its download and the notification. -->
+    <string name="update_allow_installs">Android needs your permission before Joseph can install an update. Turn on Allow from this source, then tap Install Joe\'s again.</string>
+    <string name="update_channel">Updates</string>
+    <string name="update_channel_description">Says when a newer version of Joseph is published</string>
+    <string name="update_check_failed">Could not check for updates. Try again when you are online.</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_download_description">Downloading the new version</string>
+    <string name="update_download_failed">The download did not start. Try again.</string>
+    <string name="update_download_title">Joseph %1$s</string>
+    <string name="update_downloading">Downloading %1$s%%</string>
+    <string name="update_install">Install Joe\'s</string>
+    <string name="update_install_failed">The installer did not open. Try again.</string>
+    <string name="update_no_apk">This release has no APK to install. Open it on GitHub.</string>
+    <string name="update_no_notes">This version\'s notes are on GitHub.</string>
+    <string name="update_notification_public">A new version of Joseph is ready</string>
+    <string name="update_notification_text">A new version is ready to install</string>
+    <string name="update_notification_title">Joseph %1$s</string>
+    <string name="update_open_on_github">Open on GitHub</string>
+    <string name="update_published">Published %1$s</string>
+    <string name="update_size">About %1$s MB</string>
+    <string name="update_title">Joseph %1$s</string>
+    <string name="update_try_again">Try again</string>
+    <string name="update_versions">%1$s → %2$s</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_you_have">You have %1$s</string>
 </resources>

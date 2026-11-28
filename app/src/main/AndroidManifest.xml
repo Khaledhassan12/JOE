@@ -10,7 +10,14 @@
       app only moves the bytes it sends into a file.
 
       INTERNET is not about the internet. It is required for any TCP socket,
-      including one to 127.0.0.1, which is the only address this app connects to.
+      including one to 127.0.0.1, which is where the recorder lives.
+
+      ONE REQUEST DOES LEAVE THE PHONE, since 1.9: Check Updates asks the
+      project's GitHub what the newest release is (update/UpdateSource), when
+      the phone is online and the switch under the row is on. Nothing is
+      uploaded - no account, no identifier, no usage - and README and the
+      privacy policy say so where the promise that nothing leaves the phone
+      used to stand unqualified.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -101,6 +108,17 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32"
         tools:node="replace" />
+
+    <!--
+      Installing an update of itself (Check Updates, update/UpdateInstall).
+
+      Android hands the downloaded APK to its own package installer, which is
+      what asks the user to confirm; this permission is only what lets Joseph
+      open that installer at all, and it is off until the user turns "install
+      unknown apps" on for Joseph. Nothing is installed silently: there is no
+      way to do that from here, and no wish to.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!--
       NOT here, deliberately: RECORD_AUDIO, and the microphone

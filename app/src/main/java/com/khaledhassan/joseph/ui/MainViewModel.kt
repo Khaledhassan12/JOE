@@ -33,6 +33,8 @@ import com.khaledhassan.joseph.recordings.RecordingQuality
 import com.khaledhassan.joseph.recordings.Trash
 import com.khaledhassan.joseph.system.AutoStart
 import com.khaledhassan.joseph.ui.theme.LightDark
+import com.khaledhassan.joseph.update.Release
+import com.khaledhassan.joseph.update.UpdateCheck
 import com.khaledhassan.joseph.ui.theme.Look
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -83,6 +85,11 @@ class MainViewModel @JvmOverloads constructor(
     /** How long after a flip of Start without Wi-Fi a close still due is
      *  tried again (setStartWithoutWifi). The tests' is short. */
     portCloseAgainMs: Long = 10_000,
+    /** How Check Updates asks GitHub for the newest release
+     *  (UpdateController). The screen tests give one that answers without a
+     *  network: Robolectric has none, and a look that waited out its timeout
+     *  would hold every test that taps the row. */
+    checkForUpdates: (Application) -> Result<Release?> = { a -> UpdateCheck.run(a, notify = false) },
     /** Where the user was, kept through the end of the process in the
      *  background (SavedPlace): Android's own place for a view model's
      *  saved state, given by its factory (below); none in the tests that
@@ -179,6 +186,9 @@ class MainViewModel @JvmOverloads constructor(
 
     /** What Settings changes, and the permission answers. */
     private val settings = SettingsActions(app, _state, log, actions, reading, answer, trash)
+
+    /** Check Updates: the look, the download and the install (UpdateController). */
+    private val updates = UpdateController(app, viewModelScope, _state, log, checkForUpdates)
 
     /** Setup's steps and the recorder's state, from the screen. */
     private val recorder = RecorderAndSetup(app, viewModelScope, _state, log, actions, reading, lookForAdb, portCloseAgainMs)
@@ -366,6 +376,13 @@ class MainViewModel @JvmOverloads constructor(
                     showScreen(Screen.SETTINGS)
                     _state.update { it.copy(revealBackground = true) }
                 }
+                // A new version's notification: Settings, with the update
+                // sheet up over it - the same sheet the row opens, asking
+                // again so the answer on it is this minute's.
+                DeepLink.Kind.UPDATE -> {
+                    showScreen(Screen.SETTINGS)
+                    updates.opened()
+                }
                 // "Recording saved elsewhere"'s Choose again: home, its card
                 // under the picker, and the picker at once.
                 DeepLink.Kind.CHOOSE_FOLDER -> {
@@ -532,10 +549,20 @@ class MainViewModel @JvmOverloads constructor(
     fun setVoipApp(pkg: String, on: Boolean) = settings.setVoipApp(pkg, on)
 
     fun setVoipNames(on: Boolean) = settings.setVoipNames(on)
-    fun openNewestVersion() = settings.openNewestVersion()
 
-    /** Open a link in the browser, as [openNewestVersion]. */
+    /** Open a link in the browser - the update sheet's "Open on GitHub". */
     fun openUrl(url: String) = settings.openUrl(url)
+
+    /** Check Updates, from Settings' row and its sheet (UpdateController). */
+    fun openUpdateSheet() = updates.opened()
+
+    fun closeUpdateSheet() = updates.closed()
+
+    fun checkForUpdates() = updates.check()
+
+    fun installUpdate() = updates.install()
+
+    fun setUpdateChecks(on: Boolean) = updates.setAutomatic(on)
 
     fun setFileNames(format: FileNames.Format) = settings.setFileNames(format)
     fun setQuality(quality: RecordingQuality) = settings.setQuality(quality)

@@ -1,0 +1,123 @@
+package com.khaledhassan.joseph.update
+
+import android.content.Context
+import androidx.core.content.edit
+import com.khaledhassan.joseph.Prefs
+
+/**
+ * What the app remembers about updates between one look and the next: the
+ * release it last found, whether it already told the user about it, and where
+ * a download got to.
+ *
+ * IN THE ONE PREFERENCES FILE (Prefs), as every setting is, and under names of
+ * its own - PreferencesInventoryTest holds them, because a renamed key loses
+ * what it stored on every phone that updates.
+ *
+ * THE RELEASE IS STORED, NOT JUST ITS NUMBER. The sheet has to draw the notes,
+ * the size and the date on a phone with no network, and a check that failed
+ * must not empty a sheet that was filled a minute ago.
+ */
+internal object UpdateStore {
+
+    /** Automatic checks are on unless switched off: the point of the feature
+     *  is that the user hears about a new version without asking. */
+    private const val KEY_AUTO = "update_check_auto"
+
+    /** When a check last got an answer, for the once-an-hour app-open check. */
+    private const val KEY_CHECKED_AT = "update_checked_at"
+
+    private const val KEY_VERSION = "update_version"
+    private const val KEY_CODE = "update_code"
+    private const val KEY_TITLE = "update_title"
+    private const val KEY_NOTES = "update_notes"
+    private const val KEY_PAGE = "update_page"
+    private const val KEY_APK = "update_apk"
+    private const val KEY_SIZE = "update_size"
+    private const val KEY_PUBLISHED = "update_published"
+
+    /** The version the notification was posted for, so one release is not
+     *  announced twice. */
+    private const val KEY_TOLD = "update_told"
+
+    /** The DownloadManager download in flight or finished, and the version it
+     *  is for. */
+    private const val KEY_DOWNLOAD = "update_download"
+    private const val KEY_DOWNLOAD_CODE = "update_download_code"
+
+    fun automatic(context: Context): Boolean = Prefs.of(context).getBoolean(KEY_AUTO, true)
+
+    fun setAutomatic(context: Context, on: Boolean) = Prefs.of(context).edit { putBoolean(KEY_AUTO, on) }
+
+    fun checkedAt(context: Context): Long = Prefs.of(context).getLong(KEY_CHECKED_AT, 0L)
+
+    fun checked(context: Context, at: Long) = Prefs.of(context).edit { putLong(KEY_CHECKED_AT, at) }
+
+    /**
+     * The release last found, or null when there is none to offer - either
+     * nothing was found, or what was found is installed by now.
+     *
+     * Read against [installedCode] every time rather than trusted: a phone
+     * that has just installed the update still has the old release in
+     * preferences, and a sheet offering to install what is already running
+     * would be wrong in the one way that matters.
+     */
+    fun saved(context: Context, installedCode: Int): Release? {
+        val prefs = Prefs.of(context)
+        val code = prefs.getInt(KEY_CODE, 0)
+        if (code == 0 || !Versions.isNewer(code, installedCode)) return null
+        val version = prefs.getString(KEY_VERSION, null) ?: return null
+        return Release(
+            versionName = version,
+            versionCode = code,
+            title = prefs.getString(KEY_TITLE, null) ?: "Joseph $version",
+            notes = prefs.getString(KEY_NOTES, null).orEmpty(),
+            publishedAt = prefs.getLong(KEY_PUBLISHED, 0L),
+            pageUrl = prefs.getString(KEY_PAGE, null) ?: UpdateSource.PAGE,
+            apkUrl = prefs.getString(KEY_APK, null),
+            apkSize = prefs.getLong(KEY_SIZE, 0L),
+        )
+    }
+
+    fun save(context: Context, release: Release) = Prefs.of(context).edit {
+        putString(KEY_VERSION, release.versionName)
+        putInt(KEY_CODE, release.versionCode)
+        putString(KEY_TITLE, release.title)
+        putString(KEY_NOTES, release.notes)
+        putString(KEY_PAGE, release.pageUrl)
+        putString(KEY_APK, release.apkUrl)
+        putLong(KEY_SIZE, release.apkSize)
+        putLong(KEY_PUBLISHED, release.publishedAt)
+    }
+
+    /** Nothing newer to offer any more: the version was installed, or GitHub
+     *  says this phone is up to date. The download's own record is left to
+     *  [forgetDownload], because an install in flight outlives this. */
+    fun forget(context: Context) = Prefs.of(context).edit {
+        remove(KEY_VERSION)
+        remove(KEY_CODE)
+        remove(KEY_TITLE)
+        remove(KEY_NOTES)
+        remove(KEY_PAGE)
+        remove(KEY_APK)
+        remove(KEY_SIZE)
+        remove(KEY_PUBLISHED)
+    }
+
+    fun told(context: Context): Int = Prefs.of(context).getInt(KEY_TOLD, 0)
+
+    fun told(context: Context, code: Int) = Prefs.of(context).edit { putInt(KEY_TOLD, code) }
+
+    fun downloadId(context: Context): Long = Prefs.of(context).getLong(KEY_DOWNLOAD, 0L)
+
+    fun downloadCode(context: Context): Int = Prefs.of(context).getInt(KEY_DOWNLOAD_CODE, 0)
+
+    fun download(context: Context, id: Long, code: Int) = Prefs.of(context).edit {
+        putLong(KEY_DOWNLOAD, id)
+        putInt(KEY_DOWNLOAD_CODE, code)
+    }
+
+    fun forgetDownload(context: Context) = Prefs.of(context).edit {
+        remove(KEY_DOWNLOAD)
+        remove(KEY_DOWNLOAD_CODE)
+    }
+}

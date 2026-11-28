@@ -125,6 +125,10 @@ fun SettingsScreen(
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { vm.backgroundRevealed() } }
 
 
+    // Check Updates' sheet, over Settings: the row opens it, and so does a
+    // new version's notification (DeepLink.Kind.UPDATE).
+    if (state.update.sheet) UpdateSheet(state, vm)
+
     if (state.confirmingReset) {
         AlertDialog(
             onDismissRequest = vm::cancelReset,
@@ -618,9 +622,35 @@ fun SettingsScreen(
             }
         }
 
-        // What is installed, and the way to the newest beside it
-        // (discussion #91): JemRec asks no server itself.
+        // What is installed, and the way to the newest: Check Updates asks
+        // the project's GitHub for it and installs it here, where the row
+        // before 1.9 opened the release page in the browser and left the
+        // install to the user.
         SettingsGroup(stringResource(R.string.settings_about)) {
+            row {
+                SettingsRow(
+                    title = stringResource(R.string.settings_check_updates),
+                    summary = updateSummary(state),
+                    summaryColor = if (state.update.failed) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    icon = Icons.Filled.Refresh,
+                    onClick = vm::openUpdateSheet,
+                )
+            }
+            // The background look, and what it costs: the one request Joseph
+            // makes off the phone, said where it is switched on or off.
+            row {
+                SwitchRow(
+                    title = stringResource(R.string.settings_check_updates_automatically),
+                    summary = stringResource(R.string.settings_checks_github_every_few_hours),
+                    icon = Icons.Filled.Notifications,
+                    checked = state.update.automatic,
+                    onCheckedChange = vm::setUpdateChecks,
+                )
+            }
             row {
                 SettingsRow(
                     title = stringResource(R.string.settings_joseph_version),
@@ -628,16 +658,21 @@ fun SettingsScreen(
                     icon = Icons.Filled.Info,
                 )
             }
-            row {
-                SettingsRow(
-                    title = stringResource(R.string.settings_newest_version),
-                    summary = stringResource(R.string.settings_on_github_in_your_browser),
-                    icon = SettingsIcons.OpenInNew,
-                    onClick = vm::openNewestVersion,
-                )
-            }
         }
     }
+}
+
+/**
+ * Check Updates' row under its name: what there is, in one line - a look in
+ * flight, a version waiting, an answer that did not come, or the newest
+ * already here.
+ */
+internal fun updateSummary(state: UiState): String = when {
+    state.update.checking -> Strings.get(R.string.settings_checking_for_updates)
+    state.update.release != null -> Strings.get(R.string.settings_update_ready, state.update.release.versionName)
+    state.update.failed -> Strings.get(R.string.settings_could_not_check_updates)
+    state.update.answered -> Strings.get(R.string.settings_up_to_date)
+    else -> Strings.get(R.string.settings_asks_github_for_a_newer_version)
 }
 
 /** What auto-delete promises, said wherever one of its rules is chosen. */

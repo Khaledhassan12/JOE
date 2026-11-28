@@ -59,6 +59,16 @@ class JemRecApp : Application() {
             // lock, the same way, from the recorder's last answer (UsbDefault).
             runCatching { com.khaledhassan.joseph.system.UsbDefault.tellIfAtRisk(app) }
                 .onFailure { Log.w("JemRec", "usb default: not said at start", it) }
+            // Check Updates: the APK of the version now running has done its
+            // job and goes (UpdateInstall.tidyUp), and the look that happens
+            // without the app being opened is armed (UpdateCheckWorker). Both
+            // idempotent, and the look is a no-op while the switch is off.
+            runCatching { com.khaledhassan.joseph.update.UpdateInstall.tidyUp(app) }
+                .onFailure { Log.w("JemRec", "update: the installed APK not cleared", it) }
+            runCatching {
+                com.khaledhassan.joseph.update.UpdateNotice.ensureChannel(app)
+                com.khaledhassan.joseph.update.UpdateCheckWorker.arm(app)
+            }.onFailure { Log.w("JemRec", "update: the check not scheduled", it) }
         }, "jemrec-startcheck").start()
     }
 }

@@ -640,6 +640,7 @@
     <string name="settings_answering_machine">الرد الآلي</string>
     <string name="settings_as_every_recording_was_before">%1$s، زي كل التسجيلات قبل Joseph 1.2.</string>
     <string name="settings_as_set_no_call_will">بالضبط ده، مفيش مكالمة هتتحفظ.</string>
+    <string name="settings_asks_github_for_a_newer_version">بيسأل GitHub عن نسخة أحدث</string>
     <string name="settings_asks_with_a_button_on_the">بيسألك بزرار على شاشة المكالمة بدل النافذة المنبثقة</string>
     <string name="settings_asks_with_a_notification_when_a">بيسألك بإشعار لما المكالمة تبدأ. الثواني الأولى مش بتتحفظ.</string>
     <string name="settings_auto_delete_old_recordings">حذف التسجيلات القديمة تلقائيًا</string>
@@ -654,9 +655,14 @@
     <string name="settings_calls_with_your_contacts_are_2">مكالمات جهات اتصالك بتتحفظ، ما عدا %1$s. الأرقام التانية لأ.</string>
     <string name="settings_cancel">إلغاء</string>
     <string name="settings_change">تغيير</string>
+    <string name="settings_check_updates">تحقّق من التحديثات</string>
+    <string name="settings_check_updates_automatically">تحقّق من التحديثات تلقائيًا</string>
+    <string name="settings_checking_for_updates">بيتحقق من وجود نسخة جديدة…</string>
+    <string name="settings_checks_github_every_few_hours">بيسأل GitHub كل ست ساعات، لما يكون الموبايل متصل بالإنترنت. مفيش أي حاجة عنك بتتبعت.</string>
     <string name="settings_choose_the_folder">اختار المجلد</string>
     <string name="settings_copy_a_report">نسخ تقرير</string>
     <string name="settings_could_not_change_this_android">ماقدرناش نغيّر ده: أندرويد رفض</string>
+    <string name="settings_could_not_check_updates">مش قادر يوصل لـ GitHub</string>
     <string name="settings_could_not_turn_this_on">ماقدرناش نشغّل ده: المسجّل ماردّش. جرّب تاني لما Joseph يبقى جاهز للتسجيل.</string>
     <string name="settings_could_not_turn_this_on_2">ماقدرناش نشغّل ده: أندرويد رفض.</string>
     <string name="settings_date_and_time">التاريخ والوقت</string>
@@ -710,7 +716,6 @@
     <string name="settings_never">أبدًا</string>
     <string name="settings_never_moves_to_the_loudspeaker">عمره ما بيتحوّل لمكبّر الصوت لوحده</string>
     <string name="settings_new_recordings_only_the_ones">" التسجيلات الجديدة بس: اللي عندك بتفضل بأسمائها."</string>
-    <string name="settings_newest_version">أحدث نسخة</string>
     <string name="settings_no_adb_session_normal_it">مفيش جلسة ADB. ده طبيعي، هي مطلوبة بس لتشغيل المسجّل، وبعدها بيشتغل من غيرها.</string>
     <string name="settings_no_call_will_be_kept">مفيش مكالمة هتتحفظ</string>
     <string name="settings_no_pairing_is_forgotten_nor">مفيش اقتران بيتنسى، ولا كمبيوتر سمحت له بتصحيح USB. لما تقفله، اللي أقدم من حد أندرويد بيتشال فورًا</string>
@@ -723,7 +728,6 @@
     <string name="settings_numbers_not_in_your_contacts">أرقام مش في جهات الاتصال</string>
     <string name="settings_off">مقفول</string>
     <string name="settings_older_than">أقدم من %1$s</string>
-    <string name="settings_on_github_in_your_browser">على GitHub في المتصفح</string>
     <string name="settings_only">%1$s بس</string>
     <string name="settings_only_2">بس</string>
     <string name="settings_only_calls_with_are_kept">المكالمات مع %1$s بس هي اللي بتتحفظ.</string>
@@ -786,6 +790,8 @@
     <string name="settings_usb_debugging_stays_on_for_recording">تصحيح USB بيفضل شغّال علشان التسجيل، فأي كمبيوتر سمحت له ممكن يتوصّل بالكابل</string>
     <string name="settings_use_default">استخدم الافتراضي</string>
     <string name="settings_whatsapp_telegram_signal_viber_and_google">مكالمات WhatsApp وTelegram وSignal وViber وGoogle Meet مينفعش تتسجّل على التليفون ده: نسخة Android فيه مش بتسمح للمسجّل ينسخ صوت مكالمات التطبيقات التانية. Android بيسمح بده من النسخة 14.</string>
+    <string name="settings_update_ready">النسخة %1$s جاهزة</string>
+    <string name="settings_up_to_date">عندك أحدث نسخة</string>
     <string name="settings_when_joseph_is_off">لما Joseph يكون مقفول</string>
     <string name="settings_when_the_call_began_and">وقت بداية المكالمة، واتجاهها.</string>
     <string name="settings_who_a_call_was_with">مين كان على المكالمة مش بيتعرف إلا لما تخلص، من سجل المكالمات. فكل مكالمة بتتسجّل، واللي مستبعدة هنا بتتحذف أول ما تخلص، قبل ما تتحفظ. ولو سجل المكالمات مقالش مين كان، التسجيل بيتحفظ.%1$s</string>
@@ -1093,4 +1099,29 @@
         <item quantity="many">%1$s جهة اتصال</item>
         <item quantity="other">%1$s جهة اتصال</item>
     </plurals>
+    <!-- Check Updates: the sheet, its download and the notification. -->
+    <string name="update_allow_installs">أندرويد محتاج إذنك قبل ما Joseph يثبّت تحديث. فعّل «السماح من هذا المصدر»، وبعدين اضغط ثبّت Joe\'s تاني.</string>
+    <string name="update_channel">التحديثات</string>
+    <string name="update_channel_description">بيقولك لما تنزل نسخة أحدث من Joseph</string>
+    <string name="update_check_failed">مش قادر يتحقق من التحديثات. جرّب تاني لما تكون متصل بالإنترنت.</string>
+    <string name="update_checking">بيتحقق…</string>
+    <string name="update_download_description">بيحمّل النسخة الجديدة</string>
+    <string name="update_download_failed">التحميل مبدأش. جرّب تاني.</string>
+    <string name="update_download_title">Joseph %1$s</string>
+    <string name="update_downloading">بيحمّل %1$s%%</string>
+    <string name="update_install">ثبّت Joe\'s</string>
+    <string name="update_install_failed">المثبّت مفتحش. جرّب تاني.</string>
+    <string name="update_no_apk">النسخة دي ملهاش ملف APK. افتحها على GitHub.</string>
+    <string name="update_no_notes">تفاصيل النسخة دي موجودة على GitHub.</string>
+    <string name="update_notification_public">فيه نسخة جديدة من Joseph جاهزة</string>
+    <string name="update_notification_text">نسخة جديدة جاهزة للتثبيت</string>
+    <string name="update_notification_title">Joseph %1$s</string>
+    <string name="update_open_on_github">افتحه على GitHub</string>
+    <string name="update_published">نُشرت في %1$s</string>
+    <string name="update_size">حوالي %1$s ميجا</string>
+    <string name="update_title">Joseph %1$s</string>
+    <string name="update_try_again">جرّب تاني</string>
+    <string name="update_versions">من %1$s إلى %2$s</string>
+    <string name="update_whats_new">الجديد في النسخة دي</string>
+    <string name="update_you_have">عندك %1$s</string>
 </resources>

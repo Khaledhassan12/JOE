@@ -206,6 +206,20 @@ private val SETTINGS: List<Read> = listOf(
     read(FileNames::honorDialer) { copy(honorDialer = it) },
     read(FileNames::inHonorFolder) { copy(inHonorFolder = it) },
     read(::appVersion) { copy(appVersion = it) },
+    // Check Updates' row: the version running, the switch, and the release
+    // last found - preferences and one package query, on IO with the rest.
+    // Only those parts: a sheet that is up, or a download on its way, is the
+    // controller's, and a reading must not put it away.
+    read(::savedUpdate) { saved ->
+        copy(
+            update = update.copy(
+                installedVersion = saved.installedVersion,
+                installedCode = saved.installedCode,
+                automatic = saved.automatic,
+                release = saved.release,
+            ),
+        )
+    },
 )
 
 /**

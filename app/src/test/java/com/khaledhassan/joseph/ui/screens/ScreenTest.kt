@@ -109,8 +109,14 @@ abstract class ScreenTest {
         state: UiState = UiState(),
         answer: AnswerUi? = null,
         connectSession: (Application) -> ListenableFuture<MediaController> = { SettableFuture.create() },
-    ) = MainViewModel(RuntimeEnvironment.getApplication(), state, answer, connectSession = connectSession)
-        .also { models += it }
+        /** How Check Updates answers: nothing newer unless a test says
+         *  otherwise, and never a network - Robolectric has none, and a look
+         *  that waited out its timeout would hold the test. */
+        checkForUpdates: (Application) -> Result<com.khaledhassan.joseph.update.Release?> = { Result.success(null) },
+    ) = MainViewModel(
+        RuntimeEnvironment.getApplication(), state, answer,
+        connectSession = connectSession, checkForUpdates = checkForUpdates,
+    ).also { models += it }
 
     private val models = mutableListOf<MainViewModel>()
 

@@ -293,6 +293,13 @@ data class UiState(
      *  gives it (appVersion); empty until read. */
     val appVersion: String = "",
     /**
+     * Check Updates: the release found, the download, and whether the sheet is
+     * up (UpdateUi, UpdateController). One object rather than a dozen fields,
+     * so a reading that refreshes it cannot disturb a sheet in the middle of a
+     * download.
+     */
+    val update: UpdateUi = UpdateUi(),
+    /**
      * How many of them the list is currently showing.
      *
      * The list used to be capped at twenty with nothing said about the rest, so
