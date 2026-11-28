@@ -118,7 +118,7 @@ class RecentlyDeletedTest {
         val query = FakeMediaStore.queries.single()
         assertEquals(MediaStore.MATCH_ONLY, query.matchTrashed)
         assertEquals("${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", query.selection)
-        assertEquals(listOf("%Recordings/JemRec%"), query.args)
+        assertEquals(listOf("%Recordings/Joseph%"), query.args)
     }
 
     @Test fun twoTrashedCopiesOfOneNameAreBothListed() {
@@ -142,7 +142,7 @@ class RecentlyDeletedTest {
     }
 
     @Test fun oneFileSeenThroughTwoPlacesIsOneRow() {
-        // Recordings/JemRec itself chosen as the folder: MediaStore's trashed
+        // Recordings/Joseph itself chosen as the folder: MediaStore's trashed
         // row and the folder's document are one file, by one name and expiry.
         FakeMediaStore.install()
         FakeFolder.install(app)
