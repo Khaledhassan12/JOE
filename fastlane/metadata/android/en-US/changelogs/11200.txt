@@ -1,0 +1,1 @@
+Calmer Check Updates (locked sheet, real progress, Minimize with Cancel). A battery step in setup and a card on Home. A quiet permanent notification while Joseph is on, brought back within about a minute if the phone kills the app. A recording that cannot be saved is kept and retried, never deleted because time passed (up to 50).
