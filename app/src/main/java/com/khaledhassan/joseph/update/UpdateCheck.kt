@@ -17,13 +17,18 @@ import android.content.Context
  */
 internal object UpdateCheck {
 
-    /** How often the background worker asks. Six hours: a release is news for
-     *  days, and each look is one small request. */
-    const val EVERY_HOURS = 6L
+    /** How often the background worker asks, in minutes. Fifteen is the
+     *  least WorkManager allows a periodic job, so a release reaches a phone
+     *  that is online within about that long, when Android lets the job run
+     *  (Doze and battery limits can still hold it back). Each look is one
+     *  small request. */
+    const val EVERY_MINUTES = 15L
 
-    /** How stale a look may be before a look asked for from the app counts as
-     *  the same answer again. */
-    const val FRESH_MS = 60L * 60 * 1000
+    /** How stale a look may be before a look made as the app starts counts as
+     *  the same answer again. Short, so opening Joseph shortly after a release
+     *  finds it, and long enough that a process that keeps restarting does not
+     *  ask GitHub each time. */
+    const val FRESH_MS = 5L * 60 * 1000
 
     /** This app's versionCode, as Android installed it; 0 if it cannot say. */
     fun installedCode(context: Context): Int = runCatching {
@@ -34,7 +39,8 @@ internal object UpdateCheck {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
     }.getOrNull().orEmpty()
 
-    /** Whether the last answer is old enough to be worth asking again. */
+    /** Whether the last answer is old enough to be worth asking again (used
+     *  by the look at process start, [JemRecApp]). */
     fun due(context: Context): Boolean =
         System.currentTimeMillis() - UpdateStore.checkedAt(context) >= FRESH_MS
 

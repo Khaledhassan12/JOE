@@ -16,7 +16,7 @@ import com.khaledhassan.joseph.language.Strings
  * language the app is set to, as everything else is.
  *
  * ONE PER VERSION. [UpdateCheck] posts it only for a version it has not posted
- * before, so a background look every six hours does not put the same notice in
+ * before, so a background look every fifteen minutes does not put the same notice in
  * the shade again; the tap opens Settings with the update sheet up
  * (DeepLink.Kind.UPDATE), which is where the install happens.
  *

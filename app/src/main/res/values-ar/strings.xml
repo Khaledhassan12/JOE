@@ -668,7 +668,7 @@
     <string name="settings_check_updates">تحقّق من التحديثات</string>
     <string name="settings_check_updates_automatically">تحقّق من التحديثات تلقائيًا</string>
     <string name="settings_checking_for_updates">بيتحقق من وجود نسخة جديدة…</string>
-    <string name="settings_checks_github_every_few_hours">بيسأل GitHub كل ست ساعات، لما يكون الموبايل متصل بالإنترنت. مفيش أي حاجة عنك بتتبعت.</string>
+    <string name="settings_checks_github_every_few_hours">بيسأل GitHub كل 15 دقيقة ولما Joseph يفتح، لما يكون الموبايل متصل بالإنترنت. مفيش أي حاجة عنك بتتبعت.</string>
     <string name="settings_choose_the_folder">اختار المجلد</string>
     <string name="settings_copy_a_report">نسخ تقرير</string>
     <string name="settings_could_not_change_this_android">ماقدرناش نغيّر ده: أندرويد رفض</string>
