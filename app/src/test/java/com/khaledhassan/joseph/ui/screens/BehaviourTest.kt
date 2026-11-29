@@ -221,13 +221,13 @@ class BehaviourTest : ScreenTest() {
      *  APK offers its page instead. */
     @Test fun aReleaseFoundIsDrawnWithItsInstall() {
         val release = com.khaledhassan.joseph.update.Release(
-            versionName = "1.12.0",
-            versionCode = 11200,
-            title = "Joseph 1.12.0",
+            versionName = "1.99.0",
+            versionCode = 19900,
+            title = "Joseph 1.99.0",
             notes = "Check Updates, and a quieter after-call notice.",
             publishedAt = Fixtures.NOW,
-            pageUrl = "https://github.com/Khaledhassan12/JOE/releases/tag/1.12.0",
-            apkUrl = "https://example.invalid/joseph-1.12.0.apk",
+            pageUrl = "https://github.com/Khaledhassan12/JOE/releases/tag/1.99.0",
+            apkUrl = "https://example.invalid/joseph-1.99.0.apk",
             apkSize = 22L * 1024 * 1024,
         )
         val vm = viewModel(Fixtures.ready().copy(screen = Screen.SETTINGS), checkForUpdates = { app -> com.khaledhassan.joseph.update.UpdateStore.save(app, release); Result.success(release) })
@@ -238,9 +238,9 @@ class BehaviourTest : ScreenTest() {
 
         // The row says what there is, and the sheet names both versions: the
         // one on the phone and the one that would replace it.
-        assertShown("Version 1.12.0 is ready")
-        assertShown("Joseph 1.12.0")
-        assertShown("1.0 → 1.12.0")
+        assertShown("Version 1.99.0 is ready")
+        assertShown("Joseph 1.99.0")
+        assertShown("1.0 → 1.99.0")
         assertShown("Check Updates, and a quieter after-call notice.")
         assertShown("Install Joseph")
         // Nothing was downloaded by looking.
@@ -251,12 +251,12 @@ class BehaviourTest : ScreenTest() {
      *  browser is what opens - the way every release was reached before. */
     @Test fun aReleaseWithoutAnApkOpensOnGitHub() {
         val release = com.khaledhassan.joseph.update.Release(
-            versionName = "1.12.0",
-            versionCode = 11200,
-            title = "Joseph 1.12.0",
+            versionName = "1.99.0",
+            versionCode = 19900,
+            title = "Joseph 1.99.0",
             notes = "Source only.",
             publishedAt = 0L,
-            pageUrl = "https://github.com/Khaledhassan12/JOE/releases/tag/1.12.0",
+            pageUrl = "https://github.com/Khaledhassan12/JOE/releases/tag/1.99.0",
             apkUrl = null,
             apkSize = 0L,
         )
