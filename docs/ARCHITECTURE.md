@@ -1831,8 +1831,10 @@ database of its own, and nothing in it is open to another app.
 
 ## Messenger calls
 
-WhatsApp, Telegram, Signal, Viber, Instagram and Messenger calls can be
-recorded too, both sides, each app switched on separately in Settings - and
+WhatsApp, Telegram, Signal, Viber, Instagram, Messenger, imo, Google Voice,
+Zoom and WeChat calls can be recorded too (imo, Google Voice, Zoom and WeChat
+came from the original JemRec in 1.12; Settings shows a reason under an app
+whose own code may stop a recording), both sides, each app switched on separately in Settings - and
 Google Meet's calls and meetings, though Meet reaches the recorder another way
 (below). Nothing is recorded from any of them until you do. Instagram and
 Messenger are drawn with the marks supplied with the app in 2026-11-27, which

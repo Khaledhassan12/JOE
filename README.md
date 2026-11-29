@@ -55,7 +55,7 @@ https://github.com/user-attachments/assets/8adb1132-0dc3-43de-953e-476fee7ee3c0
 
 ## Why Joseph
 
-- **Both sides of every call.** Phone calls, plus WhatsApp, Telegram, Viber, Google Meet, Instagram and Messenger calls on Android 14 or newer.
+- **Both sides of every call.** Phone calls, plus WhatsApp, Telegram, Viber, Google Meet, Instagram, Messenger, imo, Google Voice, Zoom and WeChat calls on Android 14 or newer.
 - **No root, no computer, no second app.** The phone pairs with its own Wireless debugging and sets itself up in a few minutes.
 - **Your recordings never leave your phone.** No account, no cloud, no analytics. The one network use is *Check Updates*, which asks this project's GitHub Releases for a newer version.
 - **It tells you when something is wrong.** A silent recording, a recorder that is down or a call that went unrecorded each get a notification.
@@ -110,7 +110,8 @@ flowchart LR
    and the app each prove who they are.
 
 Wi-Fi is needed only to start the recorder - after a reboot, say - never to
-record. **[The full design, and the measurements behind each decision →](docs/ARCHITECTURE.md)**
+record. With *Start without Wi-Fi* on, Joseph opens a debugging port of its own,
+chosen once per phone, and never closes or moves a port a computer or another app opened. **[The full design, and the measurements behind each decision →](docs/ARCHITECTURE.md)**
 
 
 
@@ -176,10 +177,11 @@ JOE/
 | **Record every call, or be asked** | Automatic mode records every call; ask-first records nothing until you tap Record - in a notification, or on a button over the call's screen that stays until you answer it or the call ends. About 12 MB an hour, or smaller or larger in Settings → Saving → Quality. A Quick Settings tile turns recording on and off, and a long press on it opens Joseph. → [more](docs/ARCHITECTURE.md#recording-and-being-asked) |
 | **Start at the answer** | Exact call tracking cuts the ringing, skips calls nobody answered, and splits call waiting into one recording per call. → [more](docs/ARCHITECTURE.md#exact-call-tracking) |
 | **Keep only the calls you want** | All your contacts, all but some, only some, or none - and other numbers on their own switch. → [more](docs/ARCHITECTURE.md#whose-calls-to-keep) |
-| **Messenger calls** | WhatsApp, Telegram, Viber, Google Meet, Instagram and Messenger calls and meetings, both sides, each switched on separately, with the caller's name from the app's notification. Android 14+. → [more](docs/ARCHITECTURE.md#messenger-calls) |
+| **Messenger calls** | WhatsApp, Telegram, Viber, Google Meet, Instagram, Messenger, imo, Google Voice, Zoom and WeChat calls and meetings, both sides, each switched on separately, with the caller's name from the app's notification. Android 14+. → [more](docs/ARCHITECTURE.md#messenger-calls) |
 | **See every call** | The Calls tab is your call log, each call with its recording - or, if there is none, why. Search either list, or narrow it with a tap. → [more](docs/ARCHITECTURE.md#the-calls-tab) |
 | **Name files your way** | By date and time, with the caller, with the phone number for a program that sorts them, or the way Honor's Phone app plays them from its call history. → [more](docs/ARCHITECTURE.md#file-names) |
 | **Play, keep, clean up** | A call plays as its waveform, to see where people talk, with both sides in both ears - one earbud is enough - and plays on with the screen off, under the phone's media controls; held to your ear, it moves to the earpiece and the screen goes dark, as in a call. A keep mark, a 30-day Recently deleted, and auto-delete for old or very short ones. → [more](docs/ARCHITECTURE.md#playing-in-the-background) |
+| **Phone calls in mono** | For a phone whose calls come out with only your voice: Settings → *Phone calls in mono* asks Android for both sides in one channel. Off by default. |
 | **Hear about problems** | A notification after each call, which also says when its recording came out silent, stopped early or is in parts; and one when the recorder is down, a call went unrecorded or was saved away from your folder, or the phone stopped Joseph or held it back in the background. The home screen says so while Joseph's notifications are off, its battery use is Restricted, its folder is out of reach, or a screen lock would stop the recorder - that one fixed with a tap. A call that came out wrong? *Copy a report* in Diagnostics says how it was recorded, for an issue on GitHub. → [more](docs/ARCHITECTURE.md#after-the-call-and-when-something-is-wrong) |
 | **Answering machine** | Off until you switch it on. Answers a phone call you have not taken after 5 to 30 seconds - after two rings when Do Not Disturb would silence the caller - plays the greeting you recorded and keeps the message, by the same rules as recording. Take the call or hang up from its notification while they speak. It stands down for a day after you call an emergency number. A test call tells you whether it works on your phone. → [more](docs/ARCHITECTURE.md#the-answering-machine) |
 | **Open your banking app** | Some banking apps won't open while Developer options or debugging is on. Turning Joseph off can hide Developer options too, or switch all debugging off; turning it on puts back what it switched off - away from Wi-Fi too, with *Start without Wi-Fi*. Settings → When Joseph is off. → [more](docs/ARCHITECTURE.md#off-and-debugging-with-it) |
@@ -195,7 +197,7 @@ where any file manager or music app can open them - or in a folder you choose.
 | | Phone calls | Messenger calls |
 | --- | :---: | :---: |
 | **Android 12 and 13** | ✓ | — Android does not allow it |
-| **Android 14 and newer** | ✓ | ✓ WhatsApp, Telegram, Viber, Google Meet, Instagram, Messenger |
+| **Android 14 and newer** | ✓ | ✓ WhatsApp, Telegram, Viber, Google Meet, Instagram, Messenger, imo, Google Voice, Zoom, WeChat |
 
 Google Meet was tested on the Honor: calls both ways and a meeting. Signal,
 Instagram and Messenger take the same path as the other messengers and have
@@ -260,7 +262,7 @@ Honor - so the answering machine's settings hold its own checks and a test call.
   you allowed over a cable neither - until you turn it off in Settings; Start
   fresh and uninstalling put Android's timeout back - the recorder does it,
   so only while it runs. With *Start
-  without Wi-Fi* on, debugging port 5555 is open as well, to every network the
+  without Wi-Fi* on, Joseph's own debugging port (or the one a computer or another app opened) is open as well, to every network the
   phone joins, and announced there by the phone's serial number: a computer
   that reaches it, or an app on the phone, can ask to debug the phone, and the
   phone asks you - allow only one you expect.
