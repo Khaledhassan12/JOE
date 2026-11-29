@@ -615,7 +615,6 @@
     <string name="recordprompt_asked_at_the_start_of">Asked at the start of a call when automatic recording is off</string>
     <string name="recordprompt_call_in_progress">%1$s call in progress.</string>
     <string name="recordprompt_incoming_call_in_progress">Incoming call in progress.</string>
-    <string name="recordprompt_messenger">Messenger</string>
     <string name="recordprompt_outgoing_call_in_progress">Outgoing call in progress.</string>
 
     <!-- recordthiscalldialog -->

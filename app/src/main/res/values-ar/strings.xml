@@ -616,7 +616,6 @@
     <string name="recordprompt_asked_at_the_start_of">بيتسأل في أول المكالمة لما التسجيل التلقائي مقفول</string>
     <string name="recordprompt_call_in_progress">مكالمة %1$s شغّالة.</string>
     <string name="recordprompt_incoming_call_in_progress">مكالمة واردة شغّالة.</string>
-    <string name="recordprompt_messenger">تطبيق مراسلة</string>
     <string name="recordprompt_outgoing_call_in_progress">مكالمة صادرة شغّالة.</string>
 
     <!-- recordthiscalldialog -->
