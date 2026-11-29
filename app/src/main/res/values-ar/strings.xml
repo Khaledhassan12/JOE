@@ -1132,7 +1132,12 @@
     <string name="update_download_failed">التحميل مبدأش. جرّب تاني.</string>
     <string name="update_download_title">Joseph %1$s</string>
     <string name="update_downloading">بيحمّل %1$s%%</string>
+    <string name="update_failed_incomplete">الملف ماكملش تحميل. اضغط جرّب تاني.</string>
+    <string name="update_failed_network">التحميل وقف لأن النت قطع. اتأكد إنك متصل وبعدين اضغط جرّب تاني.</string>
+    <string name="update_failed_server">التحميل مش متاح دلوقتي. جرّب تاني بعد شوية.</string>
+    <string name="update_failed_storage">مفيش مساحة كفاية على موبايلك عشان يتحفظ التحديث. فضّي مساحة وبعدين اضغط جرّب تاني.</string>
     <string name="update_failed_text">التحميل وقف. اضغط عشان تجرّب تاني</string>
+    <string name="update_failed_unknown">التحميل معرفش يكمّل. اضغط جرّب تاني.</string>
     <string name="update_install">ثبّت Joseph</string>
     <string name="update_signature_differs">النسخة دي متوقّعة بمفتاح مختلف عن اللي على موبايلك، فأندرويد مش هيثبّتها فوق الحالية. شيل جوزيف الحالي الأول (الإعدادات، التطبيقات، جوزيف، إلغاء التثبيت)، وبعدين ثبّت النسخة الجديدة. التسجيلات هتفضل في فولدر التسجيلات، لكن الإعدادات والربط هيبدأوا من الأول.</string>
     <string name="update_install_failed">المثبّت مفتحش. جرّب تاني.</string>

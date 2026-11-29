@@ -78,7 +78,7 @@ import java.util.Locale
  * ONE BUTTON FOR THE WHOLE THING, as asked: Install Joseph starts the download,
  * the same button with the same words finishes it, and its label says what it
  * is doing in between rather than turning into a second control. The bar under
- * it is the download's own progress, read from DownloadManager, so a download
+ * it is the download's own progress, read from the download itself, so a download
  * that was interrupted and carried on shows where it really is.
  *
  * IT NEVER LIES ABOUT STATE. Three different silences look alike from outside
@@ -147,7 +147,7 @@ internal fun UpdateSheet(state: UiState, vm: MainViewModel) {
             }
             val note = when (update.phase) {
                 UpdatePhase.CANCELLED -> R.string.update_cancelled_note
-                UpdatePhase.ERROR -> R.string.update_download_error
+                UpdatePhase.ERROR -> UpdateWords.failure(update.download?.failure)
                 UpdatePhase.DONE -> R.string.update_status_done
                 else -> null
             }
@@ -334,7 +334,7 @@ private fun Waiting() {
  * The download inside the sheet: a bar that moves with the real bytes, a
  * shimmer running along what is filled, the percentage counting up, the size,
  * and a line of words that changes as it goes (starting, early, halfway,
- * almost, waiting for a connection). Every number here is DownloadManager's;
+ * almost, waiting for a connection). Every number here is the download's own;
  * nothing is invented to look busy, and the bar has no end only while the size
  * is not yet known.
  */

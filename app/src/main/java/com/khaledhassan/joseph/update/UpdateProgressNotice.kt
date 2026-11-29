@@ -18,7 +18,7 @@ import com.khaledhassan.joseph.language.Strings
  *
  * NEVER A STALE PROMISE. The progress notice carries a short timeout that the
  * progress loop keeps pushing forward. If Android ends Joseph's process while
- * the download carries on (DownloadManager is the system's), nothing refreshes
+ * the download carries on (it runs on its own thread), nothing refreshes
  * the notice and it removes itself a few seconds later, instead of freezing at
  * a number that is no longer true. The download is still there when Joseph is
  * opened again.
