@@ -91,6 +91,16 @@ enum class UpdatePhase { IDLE, DOWNLOADING, MINIMIZED, CANCELLED, DONE, ERROR }
 /** The words under the bar, by where the download is: which of them is up is
  *  a plain function of the progress, so it can be checked without a screen. */
 internal object UpdateWords {
+    /** Why the download stopped, in words a person can act on. */
+    @StringRes
+    fun failure(reason: UpdateDownload.Failure?): Int = when (reason) {
+        UpdateDownload.Failure.NETWORK -> R.string.update_failed_network
+        UpdateDownload.Failure.SERVER -> R.string.update_failed_server
+        UpdateDownload.Failure.STORAGE -> R.string.update_failed_storage
+        UpdateDownload.Failure.INCOMPLETE -> R.string.update_failed_incomplete
+        UpdateDownload.Failure.UNKNOWN, null -> R.string.update_failed_unknown
+    }
+
     @StringRes
     fun status(progress: UpdateDownload.State?): Int = when {
         progress == null || (progress.status == UpdateDownload.Status.RUNNING && progress.done <= 0) ->
@@ -127,7 +137,7 @@ internal fun savedUpdate(app: Application): SavedUpdate {
  * to Android's installer.
  *
  * THE NETWORK IS NEVER ON THIS THREAD. Every call into update/ that could
- * block - GitHub, DownloadManager's query - goes out on IO, and what comes
+ * block - GitHub, the download's state - goes out on IO, and what comes
  * back lands in the state the sheet draws. A look asked for twice (a tap, and
  * the sheet opening behind it) runs once.
  */
@@ -296,7 +306,7 @@ internal class UpdateController(
     }
 
     /**
-     * The download's progress, while one is going: asked of DownloadManager a
+     * The download's progress, while one is going: asked of the download a
      * few times a second and put in the state, so the sheet's bar moves. The
      * loop ends with the download - done, failed, or its record gone - and
      * with the sheet.

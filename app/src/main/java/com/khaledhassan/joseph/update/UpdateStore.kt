@@ -39,7 +39,7 @@ internal object UpdateStore {
      *  announced twice. */
     private const val KEY_TOLD = "update_told"
 
-    /** The DownloadManager download in flight or finished, and the version it
+    /** The download in flight or finished (its id is the version code), and the version it
      *  is for. */
     private const val KEY_DOWNLOAD = "update_download"
     private const val KEY_DOWNLOAD_CODE = "update_download_code"

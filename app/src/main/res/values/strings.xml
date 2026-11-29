@@ -1094,12 +1094,14 @@
     <string name="update_checking">Checking…</string>
     <string name="update_done_text">Tap to install</string>
     <string name="update_done_title">Joseph %1$s is downloaded</string>
-    <string name="update_download_description">Downloading the new version</string>
-    <string name="update_download_error">The download stopped. Tap Try again.</string>
     <string name="update_download_failed">The download did not start. Try again.</string>
-    <string name="update_download_title">Joseph %1$s</string>
     <string name="update_downloading">Downloading %1$s%%</string>
+    <string name="update_failed_incomplete">The file did not finish downloading. Tap Try again.</string>
+    <string name="update_failed_network">The download stopped because the internet connection dropped. Check your connection and tap Try again.</string>
+    <string name="update_failed_server">The download is not available right now. Try again in a few minutes.</string>
+    <string name="update_failed_storage">There is not enough free space on your phone to save the update. Free up some space and tap Try again.</string>
     <string name="update_failed_text">The download stopped. Tap to try again</string>
+    <string name="update_failed_unknown">The download could not finish. Tap Try again.</string>
     <string name="update_install">Install Joseph</string>
     <string name="update_signature_differs">This version is signed with a different key than the one on your phone, so Android will not install it over the current one. Remove the current Joseph first (Settings, Apps, Joseph, Uninstall), then install the new version. Your recordings stay in the Recordings folder, but settings and pairing start again.</string>
     <string name="update_install_failed">The installer did not open. Try again.</string>
