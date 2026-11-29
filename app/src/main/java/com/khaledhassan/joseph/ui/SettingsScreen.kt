@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.calls.CallRules
+import com.khaledhassan.joseph.calls.VoipApps
 import com.khaledhassan.joseph.language.Language
 import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.playback.PlayThrough
@@ -1154,7 +1155,8 @@ fun WhoseCallsScreen(
 
 /**
  * Messenger calls (see VoipApps): one switch per supported app that is
- * installed, all off until turned on, and caller names from their call
+ * installed, all off until turned on - with a line under it where the app's
+ * own code shows why a recording may fail - and caller names from their call
  * notifications - which needs notification access, said plainly.
  */
 @Composable
@@ -1162,7 +1164,7 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
     Column(modifier) {
         if (!state.voipSupported) {
             Text(
-                stringResource(R.string.settings_whatsapp_telegram_signal_viber_and_google),
+                Strings.get(R.string.settings_whatsapp_telegram_signal_viber_and_google, VoipApps.names(Strings.get(R.string.voip_names_and))),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -1170,7 +1172,7 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
         }
         if (state.voipInstalled.isEmpty()) {
             Text(
-                stringResource(R.string.settings_none_of_whatsapp_telegram_signal_viber),
+                Strings.get(R.string.settings_none_of_whatsapp_telegram_signal_viber, VoipApps.names(Strings.get(R.string.voip_names_or))),
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
@@ -1182,6 +1184,7 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
                 row {
                     SwitchRow(
                         title = app.settingsName,
+                        summary = app.note?.let { Strings.get(it) },
                         checked = app.pkg in state.voipEnabled,
                         onCheckedChange = { vm.setVoipApp(app.pkg, it) },
                         leading = { AppIcon(app.pkg) },

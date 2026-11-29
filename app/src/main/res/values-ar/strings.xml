@@ -731,7 +731,7 @@
     <string name="settings_no_pairing_is_forgotten_nor">مفيش اقتران بيتنسى، ولا كمبيوتر سمحت له بتصحيح USB. لما تقفله، اللي أقدم من حد أندرويد بيتشال فورًا</string>
     <string name="settings_none">ولا واحد</string>
     <string name="settings_none_of_the_supported_apps">مفيش ولا تطبيق من المدعومين متسطّب</string>
-    <string name="settings_none_of_whatsapp_telegram_signal_viber">مفيش ولا واحد من WhatsApp أو Telegram أو Signal أو Viber أو Google Meet على التليفون ده.</string>
+    <string name="settings_none_of_whatsapp_telegram_signal_viber">مفيش ولا واحد من %1$s على التليفون ده.</string>
     <string name="settings_not_saving_to_yet">لسه مش بنحفظ في %1$s</string>
     <string name="settings_not_shown_display_over_other_apps">مش ظاهر: «العرض فوق التطبيقات الأخرى» مقفول لـ Joseph في إعدادات Android. اقفل الخيار ده وافتحه تاني علشان تسمح بيه</string>
     <string name="settings_notifications_and_shortcuts">الإشعارات والاختصارات</string>
@@ -799,7 +799,7 @@
     <string name="settings_turns_on_when_the_recorder">بيتشغّل لما المسجّل يشتغل تاني</string>
     <string name="settings_usb_debugging_stays_on_for_recording">تصحيح USB بيفضل شغّال علشان التسجيل، فأي كمبيوتر سمحت له ممكن يتوصّل بالكابل</string>
     <string name="settings_use_default">استخدم الافتراضي</string>
-    <string name="settings_whatsapp_telegram_signal_viber_and_google">مكالمات WhatsApp وTelegram وSignal وViber وGoogle Meet مينفعش تتسجّل على التليفون ده: نسخة Android فيه مش بتسمح للمسجّل ينسخ صوت مكالمات التطبيقات التانية. Android بيسمح بده من النسخة 14.</string>
+    <string name="settings_whatsapp_telegram_signal_viber_and_google">مكالمات %1$s مينفعش تتسجّل على التليفون ده: نسخة Android فيه مش بتسمح للمسجّل ينسخ صوت مكالمات التطبيقات التانية. Android بيسمح بده من النسخة 14.</string>
     <string name="settings_update_ready">النسخة %1$s جاهزة</string>
     <string name="settings_up_to_date">عندك أحدث نسخة</string>
     <string name="settings_when_joseph_is_off">لما Joseph يكون مقفول</string>
@@ -1170,4 +1170,10 @@
     <string name="settings_debugging_port_5555_is_open_2">%1$s مفتوح لأي شبكة الموبايل بيدخلها. كمبيوتر أو تطبيق تاني فتحه: بيفضل مفتوح لحد إعادة التشغيل، وJoseph بيشتغل من خلاله من غير واي فاي</string>
     <string name="settings_port_words_number">منفذ التصحيح %1$d</string>
     <string name="settings_port_words_generic">منفذ التصحيح</string>
+    <string name="voip_names_and">و</string>
+    <string name="voip_names_or">أو</string>
+    <string name="voip_note_imo_bluetooth">مع سماعات البلوتوث، imo ساعات بيشغّل المكالمة كصوت ميديا، وده مش بيتسجّل</string>
+    <string name="voip_note_imo_lite">imo Lite ممكن يشغّل المكالمة كصوت ميديا، وده مش بيتسجّل</string>
+    <string name="voip_note_zoom">ممكن ما يتسجّلش لو خيار «الصوت الأصلي للموسيقيين» (Original sound) شغّال</string>
+    <string name="voip_note_wechat">بعد ما WeChat يشارك صوت التليفون، في بث مباشر أو مشاركة شاشة، بيتسجّل صوتك إنت بس لحد ما التليفون يتعاد تشغيله</string>
 </resources>
