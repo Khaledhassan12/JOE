@@ -43,6 +43,7 @@
     <string name="aftercall_greeting_failed">The answering machine answered a call, but could not play your greeting, so it hung up. Run the test call in Settings, Answering machine.</string>
     <string name="aftercall_in_parts">" in %1$s parts"</string>
     <string name="aftercall_incoming_call">Incoming call</string>
+    <string name="aftercall_joseph_keeps_up_to_unsaved">Joseph keeps up to %2$s recordings it could not save. To make room it removed the oldest ones from the recorder (%1$s). Free some space or choose the save folder again, so new recordings are saved.</string>
     <string name="aftercall_keep">Keep</string>
     <string name="aftercall_last_call_recorded_but_silent">Last call recorded, but silent</string>
     <string name="aftercall_length_message">%1$s message</string>
@@ -52,6 +53,7 @@
     <string name="aftercall_no_audio">No call audio came through. Some phones do not allow calls to be recorded.</string>
     <string name="aftercall_no_sound_came_through_in">" No sound came through in what was recorded."</string>
     <string name="aftercall_no_sound_came_through_this">%1$s, %2$s%3$s. No sound came through. This happens on calls over Wi-Fi calling, and on some phones always. Run the self-test to check this phone.</string>
+    <string name="aftercall_oldest_unsaved_recordings_removed">Oldest unsaved recordings removed</string>
     <string name="aftercall_open_joseph_to_delete_this">Open Joseph to delete this recording.</string>
     <string name="aftercall_outgoing_call">Outgoing call</string>
     <string name="aftercall_part_not_saved">Part of a call not saved</string>
@@ -60,6 +62,8 @@
     <string name="aftercall_recorded_about_s_between_them">Recorded%1$s, %2$s; about %3$s s between them not recorded</string>
     <string name="aftercall_recorded_it_stopped_about_s">%1$s, %2$s recorded%3$s. It stopped about %4$s s before the call ended: the recorder was ended, or the call\'s sound could not be taken.%5$s</string>
     <string name="aftercall_recording_problems">Recording problems</string>
+    <string name="aftercall_recordings_not_saved_yet">Recordings not saved yet: %1$s. Joseph keeps them safe on the recorder and does not delete them. Usually the storage on the phone is full, or the save folder is gone. Free some space, or choose the folder again in Settings, and they save by themselves.</string>
+    <string name="aftercall_recordings_waiting_to_be_saved">Recordings waiting to be saved</string>
     <string name="aftercall_short_seconds">%1$s s</string>
     <string name="aftercall_the_recording_of_the_call">The recording of the call that just ended, with Play, Share and Delete</string>
     <string name="aftercall_when_a_call_goes_unrecorded">When a call goes unrecorded, or something stops Joseph recording</string>

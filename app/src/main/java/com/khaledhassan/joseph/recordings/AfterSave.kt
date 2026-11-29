@@ -57,7 +57,7 @@ internal object AfterSave {
         /** Saved, or settled one way or another: no longer failing. */
         CLEAR,
 
-        /** Failed again: noted, and given up on after a week of it. */
+        /** Failed again: noted and kept, never given up on by time (RecordingSaver.failedAgain). */
         COUNT,
     }
 

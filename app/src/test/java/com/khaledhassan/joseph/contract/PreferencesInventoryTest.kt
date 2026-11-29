@@ -170,7 +170,7 @@ class PreferencesInventoryTest {
             "name_callers", "name_directions", "name_starts", "names", "not_recorded_for", "notifications_off_dismissed", "off_mode", "old_pages_done_in", "pairing_code", "port_close_failed_boot",
             "part_recordings", "port_failed_boot", "port_opened_boot", "prompt_ticket", "play_through", "qs_tile_added", "recorder_down_alerted",
             "recorder_down_cause", "recorder_down_since", "recorder_enabled", "recording_mode", "recording_quality",
-            "recordings_tree_uri", "rules_chosen", "rules_contacts", "rules_other_numbers", "save_failing", "save_journal", "save_write_failed",
+            "recordings_tree_uri", "rules_chosen", "rules_contacts", "rules_other_numbers", "save_failing", "save_journal", "save_kept_told", "save_write_failed",
             "select_hint_seen", "setup_background_asked", "setup_battery_asked", "setup_complete", "setup_dev_options_confirmed", "setup_paired",
             "start_without_wifi", "tracked_calls",
             "update_apk", "update_check_auto", "update_checked_at", "update_code", "update_download", "update_download_code",

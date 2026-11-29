@@ -1509,7 +1509,10 @@ class RecordingSaverTest {
         assertTrue(logged("reconcile: $hungUp - hung up during the greeting"))
     }
 
-    @Test fun aFileThatKeepsFailingIsGivenUpOnAfterAWeekOfFailing() {
+    /** The recorder's copy is the call's only one: no length of time ends a
+     *  failing file's retries, or deletes it (the user's call: never lose
+     *  one because time passed). */
+    @Test fun aFileThatKeepsFailingIsKeptWhateverTheTime() {
         val file = recfile()
         fakes.listing = listOf(file)
         fakes.unreachable = true
@@ -1517,36 +1520,75 @@ class RecordingSaverTest {
         assertEquals(setOf("$file|$now"), Prefs.of(context).getStringSet("save_failing", emptySet()))
         assertTrue(logged("reconcile: left $file for later (The recorder could not be reached.)"))
 
-        // Six days on: still trying.
-        RecordingSaver.clock = { now + 6 * DAY }
-        reconcile()
-        assertTrue(fakes.deleted.isEmpty())
+        for (days in listOf(6, 8, 30, 365)) {
+            RecordingSaver.clock = { now + days * DAY + 1 }
+            reconcile()
+            assertTrue("deleted after $days days", fakes.deleted.isEmpty())
+            assertEquals(setOf("$file|$now"), Prefs.of(context).getStringSet("save_failing", emptySet()))
+        }
+        assertFalse(logs().any { "giving up" in it })
 
-        // A week and a moment after the first failure.
-        RecordingSaver.clock = { now + 7 * DAY + 1 }
+        // Mended, it is saved as it always was, the week or the year after.
+        fakes.unreachable = false
+        fakes.files[file] = stream(10)
         reconcile()
         assertEquals(listOf(file), fakes.deleted)
-        assertTrue(logged("reconcile: giving up on $file (The recorder could not be reached.)"))
         assertTrue(Prefs.of(context).getStringSet("save_failing", emptySet())!!.isEmpty())
     }
 
-    /** A file given up on leaves the files "Call not recorded" is about:
-     *  no save would ever take it out, and the alert stayed up after the
-     *  one it showed was saved (review round 18). */
-    @Test fun aFileGivenUpOnLeavesTheAlertsFiles() {
+    private fun postedTitle(id: Int) =
+        shadowOf(context.getSystemService(NotificationManager::class.java)).getNotification(id)
+            ?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+
+    private fun postedText(id: Int) =
+        shadowOf(context.getSystemService(NotificationManager::class.java)).getNotification(id)
+            ?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+
+    /** A recording that waits a day is said to wait, with what to mend; it
+     *  goes when the recording is saved. */
+    @Test fun aRecordingThatWaitsADayIsSaidToWaitAndTheNoticeGoesWhenItIsSaved() {
         val file = recfile()
-        val other = recfile(at = t + 600_000)
-        Prefs.of(context).edit { putStringSet("not_recorded_for", setOf(file, other)) }
         fakes.listing = listOf(file)
         fakes.unreachable = true
         reconcile()
-        RecordingSaver.clock = { now + 7 * DAY + 1 }
+        assertNull("not at the first failure", postedTitle(40))
+
+        RecordingSaver.clock = { now + DAY + 1 }
         reconcile()
-        assertTrue(logged("reconcile: giving up on $file (The recorder could not be reached.)"))
-        assertEquals(setOf(other), Prefs.of(context).getStringSet("not_recorded_for", null))
+        assertEquals("Recordings waiting to be saved", postedTitle(40))
+        assertTrue(postedText(40)!!.startsWith("Recordings not saved yet: 1. Joseph keeps them safe on the recorder"))
+        assertTrue("Free some space" in postedText(40)!!)
+
+        fakes.unreachable = false
+        fakes.files[file] = stream(10)
+        reconcile()
+        assertNull(postedTitle(40))
     }
 
-    /** ...and so does one dropped, never to be saved - its retry found it
+    /** The cap: past it the oldest are removed from the recorder, and the
+     *  user is told so, never silently. They leave the alert's files too. */
+    @Test fun pastTheCapTheOldestAreRemovedAndTheUserIsTold() {
+        val cap = RecordingSaver.MAX_UNSAVED_KEPT
+        val files = (0..cap).map { recfile(at = t - (cap - it) * 60_000L) }
+        // Failing since a minute apart, the first the oldest.
+        Prefs.of(context).edit {
+            putStringSet("save_failing", files.mapIndexed { i, f -> "$f|${now - (cap - i) * 60_000L}" }.toSet())
+            putStringSet("not_recorded_for", setOf(files.first(), files.last()))
+        }
+        val newest = files.last()
+        fakes.listing = listOf(newest)
+        fakes.unreachable = true
+        reconcile()
+
+        assertEquals(listOf(files.first()), fakes.deleted)
+        assertEquals(cap, RecordingSaver.unsaved(context).size)
+        assertTrue(RecordingSaver.unsaved(context).none { it.first == files.first() })
+        assertEquals("Oldest unsaved recordings removed", postedTitle(41))
+        assertTrue(postedText(41)!!.contains("up to $cap recordings"))
+        assertEquals(setOf(newest), Prefs.of(context).getStringSet("not_recorded_for", null))
+    }
+
+    /** A file dropped, never to be saved - its retry found it
      *  empty (review round 19). */
     @Test fun aFileDroppedLeavesTheAlertsFiles() {
         val file = recfile()

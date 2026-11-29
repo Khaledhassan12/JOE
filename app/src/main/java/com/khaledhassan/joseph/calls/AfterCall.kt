@@ -600,6 +600,12 @@ internal object AfterCall {
      *  out later. */
     private const val NOT_RECORDED_ID = 31
 
+    /** Recordings kept on the recorder that could not be saved yet. */
+    private const val UNSAVED_KEPT_ID = 40
+
+    /** Kept recordings removed to stay at the cap. */
+    private const val UNSAVED_REMOVED_ID = 41
+
     /** Why an answered call kept nothing: the greeting would not play. */
     val GREETING_FAILED: String get() = Strings.get(R.string.aftercall_greeting_failed)
 
@@ -647,8 +653,8 @@ internal object AfterCall {
         if (left.isEmpty()) cancelProblem(context, NOT_RECORDED_ID)
     }
 
-    /** [recfile] will never be saved: given up after a week of failing
-     *  (RecordingSaver.failedAgain, review round 18), or dropped - empty,
+    /** [recfile] will never be saved: removed to stay at the cap on kept
+     *  recordings (RecordingSaver.failedAgain), or dropped - empty,
      *  left out, never answered, hung up during the greeting (AfterSave.react,
      *  round 19). No save would take it out of the files the alert is about,
      *  which then stayed up after the one it shows was saved. It leaves them;
@@ -658,6 +664,41 @@ internal object AfterCall {
         val prefs = com.khaledhassan.joseph.Prefs.of(context)
         val now = prefs.getStringSet(KEY_NOT_RECORDED_FOR, emptySet()).orEmpty()
         if (recfile in now) prefs.edit { putStringSet(KEY_NOT_RECORDED_FOR, now - recfile) }
+    }
+
+    /** Recordings that could not be saved yet and wait on the recorder, kept
+     *  and not deleted: what to mend, said plainly (RecordingSaver.failedAgain). */
+    fun postUnsavedKept(context: Context, count: Int) {
+        runCatching {
+            val tap = PendingIntent.getActivity(context, 0, DeepLink.home(context), PendingIntent.FLAG_IMMUTABLE)
+            notifyProblem(
+                context, UNSAVED_KEPT_ID,
+                problem(
+                    context, Strings.get(R.string.aftercall_recordings_waiting_to_be_saved),
+                    Strings.get(R.string.aftercall_recordings_not_saved_yet, count), tap,
+                ).build(),
+                "monitor",
+            )
+        }.onFailure { Log.w(TAG, "monitor: could not report the recordings kept", it) }
+    }
+
+    /** The waiting recordings are saved, or gone: the notice goes. */
+    fun cancelUnsavedKept(context: Context) = cancelProblem(context, UNSAVED_KEPT_ID)
+
+    /** The oldest of the kept recordings were removed from the recorder to stay
+     *  at its [cap]: said, not done silently. */
+    fun postUnsavedRemoved(context: Context, removed: Int, cap: Int) {
+        runCatching {
+            val tap = PendingIntent.getActivity(context, 0, DeepLink.home(context), PendingIntent.FLAG_IMMUTABLE)
+            notifyProblem(
+                context, UNSAVED_REMOVED_ID,
+                problem(
+                    context, Strings.get(R.string.aftercall_oldest_unsaved_recordings_removed),
+                    Strings.get(R.string.aftercall_joseph_keeps_up_to_unsaved, removed, cap), tap,
+                ).build(),
+                "monitor",
+            )
+        }.onFailure { Log.w(TAG, "monitor: could not report the recordings removed", it) }
     }
 
     /** "Call not recorded", with [reason]: from the call service at a hang-up,

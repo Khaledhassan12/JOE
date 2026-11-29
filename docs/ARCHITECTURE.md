@@ -107,7 +107,7 @@ a few seconds after the last call. Both go through one saver, and what each
 does after a save is one table, so where the two differ it is written down:
 only the call service tells you at once of a recording that came out empty or
 could not be saved; only a later collection keeps trying a file that fails,
-and gives it up after a week, deleting the recorder's copy. The missed-call check runs after both: after a
+and keeps it: time never ends it, as the recorder's copy is the call's only one. What stops a save for days, the storage full or the folder gone, is the user's to mend, and a day on a notice says so (*Recordings waiting to be saved*). At most 50 such files are kept, a count as the recorder cannot say how large its files are; past that the oldest are removed from the recorder, with a notice that says so. The missed-call check runs after both: after a
 call the call service saved, and after each of the keep-alive's collections.
 
 - A recording is noted as saved before the recorder's copy is deleted, so a

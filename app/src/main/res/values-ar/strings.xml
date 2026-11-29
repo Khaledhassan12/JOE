@@ -42,6 +42,7 @@
     <string name="aftercall_greeting_failed">الرد الآلي ردّ على مكالمة بس ماقدرش يشغّل الترحيب بتاعك، فقفل الخط. جرّب مكالمة الاختبار من الإعدادات، الرد الآلي.</string>
     <string name="aftercall_in_parts">" في %1$s أجزاء"</string>
     <string name="aftercall_incoming_call">مكالمة واردة</string>
+    <string name="aftercall_joseph_keeps_up_to_unsaved">جوزيف بيحتفظ بحد أقصى %2$s تسجيل ما قدرش يحفظهم. عشان يفضّي مكان مسح أقدمهم من المسجّل (%1$s). فضّي مساحة أو اختار مجلد الحفظ تاني عشان التسجيلات الجديدة تتحفظ.</string>
     <string name="aftercall_keep">احتفاظ</string>
     <string name="aftercall_last_call_recorded_but_silent">آخر مكالمة اتسجلت بس من غير صوت</string>
     <string name="aftercall_length_message">رسالة %1$s</string>
@@ -51,6 +52,7 @@
     <string name="aftercall_no_audio">مفيش صوت للمكالمة اتسجل. بعض الموبايلات مابتسمحش بتسجيل المكالمات.</string>
     <string name="aftercall_no_sound_came_through_in">" مفيش صوت في اللي اتسجل."</string>
     <string name="aftercall_no_sound_came_through_this">%1$s، %2$s%3$s. مفيش صوت اتسجل. ده بيحصل في المكالمات عبر الواي فاي، وفي بعض الموبايلات دايمًا. شغّل الفحص الذاتي علشان تتأكد من الموبايل ده.</string>
+    <string name="aftercall_oldest_unsaved_recordings_removed">اتمسحت أقدم تسجيلات ما اتحفظتش</string>
     <string name="aftercall_open_joseph_to_delete_this">افتح Joseph علشان تحذف التسجيل ده.</string>
     <string name="aftercall_outgoing_call">مكالمة صادرة</string>
     <string name="aftercall_part_not_saved">جزء من مكالمة ما اتحفظش</string>
@@ -59,6 +61,8 @@
     <string name="aftercall_recorded_about_s_between_them">اتسجلت%1$s، %2$s؛ وحوالي %3$s ث بينهم ما اتسجلتش</string>
     <string name="aftercall_recorded_it_stopped_about_s">%1$s، %2$s اتسجلت%3$s. التسجيل وقف قبل نهاية المكالمة بحوالي %4$s ث: يا إما المسجّل اتقفل، يا إما مقدرناش ناخد صوت المكالمة.%5$s</string>
     <string name="aftercall_recording_problems">مشاكل التسجيل</string>
+    <string name="aftercall_recordings_not_saved_yet">تسجيلات لسه ما اتحفظتش: %1$s. جوزيف شايلها في أمان على المسجّل وما بيمسحهاش. غالبًا مساحة الموبايل مليانة أو مجلد الحفظ اتمسح. فضّي مساحة أو اختار المجلد تاني من الإعدادات وهتتحفظ لوحدها.</string>
+    <string name="aftercall_recordings_waiting_to_be_saved">تسجيلات مستنية تتحفظ</string>
     <string name="aftercall_short_seconds">%1$s ث</string>
     <string name="aftercall_the_recording_of_the_call">تسجيل المكالمة اللي لسه خلصت، مع تشغيل ومشاركة وحذف</string>
     <string name="aftercall_when_a_call_goes_unrecorded">لما مكالمة ماتتسجلش، أو حاجة توقّف Joseph عن التسجيل</string>

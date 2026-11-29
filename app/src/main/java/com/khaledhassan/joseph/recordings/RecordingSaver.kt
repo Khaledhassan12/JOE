@@ -980,8 +980,8 @@ object RecordingSaver {
 
         // Tagged, unless writing this file has failed before: a work copy and
         // then the copy into place need its size free twice, where writing
-        // into place needs it once, and a file that cannot be saved is given
-        // up on after a week. Untagged, it is saved as it always was; its
+        // into place needs it once, and a file that cannot be saved is kept
+        // until the cause is mended. Untagged, it is saved as it always was; its
         // marks are in the preferences still, and only a reinstall loses them.
         // Only a write's failure: a recorder out of reach, or a transfer cut
         // short, says nothing of the room, and its file was saved untagged
@@ -1199,9 +1199,10 @@ object RecordingSaver {
      *  first: asked this many times, a second apart. */
     private const val IDENTIFY_TRIES = 8
 
-    /** A file that still cannot be saved after this long is given up on. A
-     *  week is far past any transient cause; what is left is a file that
-     *  cannot be read, retried at every start forever. */
+    /** A place that has not said what it holds for this long, for a save cut
+     *  short while publishing: the recorder's copy is saved again where saving
+     *  goes now, and nothing is deleted. (A file that fails to save is not
+     *  given up on by time: failedAgain.) */
     private const val GIVE_UP_MS = 7L * 24 * 60 * 60 * 1000
 
     /** A reconcile left everything because a call was up: the next call's
@@ -1349,22 +1350,83 @@ object RecordingSaver {
     /** Saving [recfile] came right, or to an end: it is no longer failing. */
     internal fun noLongerFailing(context: Context, recfile: String) {
         failingSince(context, recfile, clear = true)
+        keptTold(context, drop = recfile)
+        if (unsaved(context).isEmpty()) AfterCall.cancelUnsavedKept(context)
     }
 
-    /** Saving [recfile] failed again, for [reason]: noted, and given up on -
-     *  the recorder's copy deleted - a week after the first time. */
+    /** Saving [recfile] failed again, for [reason]: noted, and kept. Time
+     *  alone never ends it: the recorder's copy is the only one of the call,
+     *  and what stops a save for days - the storage full, the folder gone -
+     *  is the user's to mend, after which the next collection saves it.
+     *  What is kept is capped ([MAX_UNSAVED_KEPT]), and the user is told of
+     *  it ([AfterCall.postUnsavedKept]), and of any removed to stay under it. */
     internal suspend fun failedAgain(context: Context, recfile: String, failed: Outcome.Failed) {
         val reason = failed.reason
         if (failed.writing) noteWriteFailed(context, recfile)
-        if (clock() - failingSince(context, recfile) > GIVE_UP_MS) {
-            Log.w(TAG, "reconcile: giving up on $recfile ($reason)")
-            daemon.delete(context, recfile)
-            failingSince(context, recfile, clear = true)
-            AfterCall.neverSaved(context, recfile)
-        } else {
-            Log.w(TAG, "reconcile: left $recfile for later ($reason)")
-        }
+        failingSince(context, recfile)
+        Log.w(TAG, "reconcile: left $recfile for later ($reason)")
+        makeRoomAndTell(context)
     }
+
+    /** The cap, then the notice: the oldest beyond [MAX_UNSAVED_KEPT] are
+     *  removed from the recorder - each told of by one notice, not silently -
+     *  and the user told once that recordings wait, when one has waited
+     *  [KEPT_NOTICE_AFTER_MS]. */
+    private suspend fun makeRoomAndTell(context: Context) {
+        val all = unsaved(context)
+        val over = all.sortedBy { it.second }.take((all.size - MAX_UNSAVED_KEPT).coerceAtLeast(0))
+        var removed = 0
+        for ((file, _) in over) {
+            // Only once the recorder has let it go: a copy it still holds is
+            // collected, and counted, again.
+            if (!daemon.delete(context, file)) continue
+            Log.w(TAG, "reconcile: removed $file from the recorder: $MAX_UNSAVED_KEPT recordings it could not save are kept already")
+            failingSince(context, file, clear = true)
+            keptTold(context, drop = file)
+            AfterCall.neverSaved(context, file)
+            removed++
+        }
+        if (removed > 0) AfterCall.postUnsavedRemoved(context, removed, MAX_UNSAVED_KEPT)
+        val waiting = unsaved(context)
+        val now = clock()
+        val due = waiting.filter { now - it.second >= KEPT_NOTICE_AFTER_MS }.map { it.first }
+        if (due.isEmpty()) return
+        val told = keptTold(context)
+        if (due.all { it in told }) return
+        AfterCall.postUnsavedKept(context, waiting.size)
+        keptTold(context, add = due)
+    }
+
+    /** The files failing to save, each with when it first failed. */
+    internal fun unsaved(context: Context): List<Pair<String, Long>> =
+        com.khaledhassan.joseph.Prefs.of(context).getStringSet(KEY_FAILING, emptySet()).orEmpty()
+            .filterNot { it.startsWith(SILENT) }
+            .mapNotNull { entry ->
+                entry.substringAfter('|').toLongOrNull()?.let { entry.substringBefore('|') to it }
+            }
+
+    /** The files the "recordings are waiting" notice has been said of. */
+    @Synchronized
+    private fun keptTold(context: Context, add: List<String> = emptyList(), drop: String? = null): Set<String> {
+        val prefs = com.khaledhassan.joseph.Prefs.of(context)
+        val now = prefs.getStringSet(KEY_KEPT_TOLD, emptySet()).orEmpty()
+        val next = (now + add).let { if (drop != null) it - drop else it }
+        if (next != now) prefs.edit { if (next.isEmpty()) remove(KEY_KEPT_TOLD) else putStringSet(KEY_KEPT_TOLD, next) }
+        return next
+    }
+
+    /** The most recordings that failed to save the recorder keeps for the
+     *  user to mend the cause. A recording is about 12 MB an hour at the
+     *  default quality (docs/ARCHITECTURE.md, Quality and size), so fifty
+     *  are a few hundred MB for ordinary calls. The recorder cannot be asked
+     *  how large its files are, so the cap counts files, not bytes. */
+    internal const val MAX_UNSAVED_KEPT = 50
+
+    /** How long a recording must have failed to save before the user is told
+     *  it waits: the first failure has said "Call not recorded" already. */
+    private const val KEPT_NOTICE_AFTER_MS = 24L * 60 * 60 * 1000
+
+    private const val KEY_KEPT_TOLD = "save_kept_told"
 
     private const val KEY_FAILING = "save_failing"
 
