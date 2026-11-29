@@ -847,39 +847,54 @@ internal fun rulesSentence(state: UiState): RulesSummary {
  * that did not take (StartWithoutWifi.closeFailedThisBoot), in red: the port
  * stays open until a restart, which no other text would say.
  *
- * Switched off with a port JemRec did not open - a computer's `adb tcpip`,
- * or Tasker's ADB Wifi, which its guide sets up that way - it says that port
- * too, the port's state first as the other lines do. JemRec leaves it to
- * whoever opened it (StartWithoutWifi.portStep), but it is open to every
- * network all the same, and JemRec starts over it with no Wi-Fi (Revive:
- * overPort). Before 1.10 this said the plain off text, as if the port were
- * shut, while When JemRec is off said "Back on: anywhere" for the same port
- * (the Honor, 2026-11-26, discussion #144).
+ * A port JemRec did not open - a computer's `adb tcpip`, or Tasker's ADB
+ * Wifi, which its guide sets up that way - is said too, the switch on or off,
+ * the port's state first as the other lines do. JemRec leaves it to whoever
+ * opened it (StartWithoutWifi.portStep), but it is open to every network all
+ * the same, and JemRec starts over it with no Wi-Fi (Revive: overPort).
+ * Before 1.10 this said the plain off text, as if the port were shut, while
+ * When JemRec is off said "Back on: anywhere" for the same port (the Honor,
+ * 2026-11-26, discussion #144).
+ *
+ * Every line names the port's own number ([UiState.portNumber]): since 1.11
+ * JemRec's is one picked for this phone, not 5555, and someone else's can be
+ * any. Before a port exists, no number: "a debugging port".
  */
-internal fun startWithoutWifiSummary(state: UiState): String = when {
-    !state.startWithoutWifi && state.portSet && state.portOurs && state.portCloseFailed ->
-        if (state.debuggingOff) {
-            Strings.get(R.string.settings_this_phone_would_not_close)
-        } else {
-            Strings.get(R.string.settings_this_phone_would_not_close_2)
-        }
-    !state.startWithoutWifi && state.portSet && state.portOurs && state.debuggingOff ->
-        Strings.get(R.string.settings_debugging_port_5555_is_closed)
-    !state.startWithoutWifi && state.portSet && state.portOurs ->
-        Strings.get(R.string.settings_debugging_port_5555_is_still)
-    !state.startWithoutWifi && state.portSet && state.debuggingOff ->
-        Strings.get(R.string.settings_debugging_port_5555_is_closed_3)
-    !state.startWithoutWifi && state.portSet ->
-        Strings.get(R.string.settings_debugging_port_5555_is_open_2)
-    !state.startWithoutWifi ->
-        Strings.get(R.string.settings_turn_joseph_back_on_with)
-    state.portSet && state.debuggingOff ->
-        Strings.get(R.string.settings_debugging_port_5555_is_closed_2)
-    state.portSet ->
-        Strings.get(R.string.settings_debugging_port_5555_is_open)
-    state.portFailed -> Strings.get(R.string.settings_this_phone_would_not_open)
-    else -> Strings.get(R.string.settings_opens_debugging_port_5555_the)
+internal fun startWithoutWifiSummary(state: UiState): String {
+    val port = portWords(state.portNumber)
+    val portFirst = port.replaceFirstChar { it.uppercase() }
+    val theirs = state.portSet && !state.portOurs
+    return when {
+        !state.startWithoutWifi && state.portSet && state.portOurs && state.portCloseFailed ->
+            if (state.debuggingOff) {
+                Strings.get(R.string.settings_this_phone_would_not_close, port)
+            } else {
+                Strings.get(R.string.settings_this_phone_would_not_close_2, port)
+            }
+        !state.startWithoutWifi && state.portSet && state.portOurs && state.debuggingOff ->
+            Strings.get(R.string.settings_debugging_port_5555_is_closed, portFirst)
+        !state.startWithoutWifi && state.portSet && state.portOurs ->
+            Strings.get(R.string.settings_debugging_port_5555_is_still, portFirst)
+        theirs && state.debuggingOff ->
+            Strings.get(R.string.settings_debugging_port_5555_is_closed_3, portFirst)
+        theirs ->
+            Strings.get(R.string.settings_debugging_port_5555_is_open_2, portFirst)
+        !state.startWithoutWifi ->
+            Strings.get(R.string.settings_turn_joseph_back_on_with)
+        state.portSet && state.debuggingOff ->
+            Strings.get(R.string.settings_debugging_port_5555_is_closed_2, portFirst)
+        state.portSet ->
+            Strings.get(R.string.settings_debugging_port_5555_is_open, portFirst)
+        state.portFailed ->
+            Strings.get(R.string.settings_this_phone_would_not_open, portWords(state.ownPort))
+        else -> Strings.get(R.string.settings_opens_debugging_port_5555_the)
+    }
 }
+
+/** A port as the lines name it: by its number, or - none known - "the
+ *  debugging port". */
+internal fun portWords(number: Int?): String =
+    number?.let { Strings.get(R.string.settings_port_words_number, it) } ?: Strings.get(R.string.settings_port_words_generic)
 
 /** The summaries said as an error: switched on and the port not opened, or
  *  switched off and JemRec's port not closed. */

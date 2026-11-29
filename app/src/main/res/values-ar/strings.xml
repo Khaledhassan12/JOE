@@ -677,10 +677,10 @@
     <string name="settings_could_not_turn_this_on_2">ماقدرناش نشغّل ده: أندرويد رفض.</string>
     <string name="settings_date_and_time">التاريخ والوقت</string>
     <string name="settings_debugging">التصحيح</string>
-    <string name="settings_debugging_port_5555_is_closed">منفذ التصحيح 5555 مقفول طول ما التصحيح مقفول. بيتفتح مع التصحيح، وبعدين بيتقفل لما Joseph يبقى على واي فاي بيسمح بالتصحيح اللاسلكي</string>
-    <string name="settings_debugging_port_5555_is_closed_2">منفذ التصحيح 5555 مقفول طول ما التصحيح مقفول. تشغيل Joseph بيفتحه تاني، بواي فاي أو من غيره</string>
-    <string name="settings_debugging_port_5555_is_open">منفذ التصحيح 5555 مفتوح لأي شبكة الموبايل بيتصل بيها. بعد إعادة التشغيل، Joseph محتاج واي فاي مرة واحدة</string>
-    <string name="settings_debugging_port_5555_is_still">منفذ التصحيح 5555 لسه مفتوح. بيتقفل المرة الجاية اللي Joseph يبقى فيها على واي فاي بيسمح بالتصحيح اللاسلكي، أو لما الموبايل يتعاد تشغيله</string>
+    <string name="settings_debugging_port_5555_is_closed">%1$s مقفول طول ما التصحيح مقفول. بيتفتح مع التصحيح، وبعدين بيتقفل لما Joseph يبقى على واي فاي بيسمح بالتصحيح اللاسلكي</string>
+    <string name="settings_debugging_port_5555_is_closed_2">%1$s مقفول طول ما التصحيح مقفول. تشغيل Joseph بيفتحه تاني، بواي فاي أو من غيره</string>
+    <string name="settings_debugging_port_5555_is_open">%1$s مفتوح لأي شبكة الموبايل بيتصل بيها. بعد إعادة التشغيل، Joseph محتاج واي فاي مرة واحدة</string>
+    <string name="settings_debugging_port_5555_is_still">%1$s لسه مفتوح. بيتقفل المرة الجاية اللي Joseph يبقى فيها على واي فاي بيسمح بالتصحيح اللاسلكي، أو لما الموبايل يتعاد تشغيله</string>
     <string name="settings_diagnostics">التشخيص</string>
     <string name="settings_each_ear_hears_the_whole_call">كل ودن بتسمع المكالمة كاملة</string>
     <string name="settings_each_recording_labelled_with_the_contact">كل تسجيل يظهر عليه اسم جهة الاتصال وصورتها، أو الرقم، وتنبيه لو مكالمة عدّت من غير تسجيل. محتاج سجل المكالمات وجهات الاتصال. وبينطبق على التسجيلات اللي عندك دلوقتي.</string>
@@ -745,7 +745,7 @@
     <string name="settings_only_numbers_not_in_your">الأرقام اللي مش في جهات اتصالك بس</string>
     <string name="settings_only_when_a_recording_comes_out">بس لما التسجيل يطلع صامت</string>
     <string name="settings_only_while_record_every_call_is">بس وقت ما «سجّل كل مكالمة» تكون مقفولة</string>
-    <string name="settings_opens_debugging_port_5555_the">بيفتح منفذ التصحيح 5555 المرة الجاية اللي Joseph يشتغل فيها على واي فاي</string>
+    <string name="settings_opens_debugging_port_5555_the">بيفتح منفذ تصحيح المرة الجاية اللي Joseph يشتغل فيها على واي فاي</string>
     <string name="settings_play_recordings">تشغيل التسجيلات</string>
     <string name="settings_playing">التشغيل</string>
     <string name="settings_priya_raman_447700900123_20261020165705_ogg">Priya Raman@+447700900123_20261020165705.ogg</string>
@@ -787,12 +787,12 @@
     <string name="settings_theme">السمة</string>
     <string name="settings_these_are_not_phone_calls">دي مش مكالمات هاتف، فـ Joseph ماببحثش عنها في سجل المكالمات؛ بس إشعار مكالمة التطبيق نفسه هو اللي بيقول مين كان. قراءته بتحتاج الوصول للإشعارات، وأندرويد بيدّيه لكل الإشعارات، وJoseph بيحتفظ باسم المتصل بس، من إشعارات مكالمات التطبيقات دي.</string>
     <string name="settings_this_phone_and_how_its_last">التليفون ده وإزاي اتسجّلت آخر مكالمة، علشان تبعته لما تبلّغ عن مشكلة. مفيهوش أرقام ولا أسماء</string>
-    <string name="settings_this_phone_would_not_close">الموبايل ده ماقفلش منفذ التصحيح 5555. وهو مقفول طول ما التصحيح مقفول، بيفتح معاه لحد ما الموبايل يتعاد تشغيله</string>
-    <string name="settings_this_phone_would_not_close_2">الموبايل ده ماقفلش منفذ التصحيح 5555. بيفضل مفتوح لحد ما الموبايل يتعاد تشغيله</string>
-    <string name="settings_this_phone_would_not_open">الموبايل ده ماقدرش يفتح المنفذ 5555. Joseph هيطلبه تاني بعد إعادة التشغيل</string>
+    <string name="settings_this_phone_would_not_close">الموبايل ده ماقفلش %1$s. وهو مقفول طول ما التصحيح مقفول، بيفتح معاه لحد ما الموبايل يتعاد تشغيله</string>
+    <string name="settings_this_phone_would_not_close_2">الموبايل ده ماقفلش %1$s. بيفضل مفتوح لحد ما الموبايل يتعاد تشغيله</string>
+    <string name="settings_this_phone_would_not_open">الموبايل ده ماقدرش يفتح %1$s. Joseph هيطلبه تاني بعد إعادة التشغيل</string>
     <string name="settings_troubleshooting">حل المشاكل</string>
     <string name="settings_turn_both_off">اقفل الاتنين</string>
-    <string name="settings_turn_joseph_back_on_with">شغّل Joseph تاني من غير واي فاي. بيفتح منفذ التصحيح 5555 لأي شبكة الموبايل بيتصل بيها</string>
+    <string name="settings_turn_joseph_back_on_with">شغّل Joseph تاني من غير واي فاي. بيفتح منفذ تصحيح لأي شبكة الموبايل بيتصل بيها</string>
     <string name="settings_turn_off_the_answering_machine_too">تقفل الرد الآلي كمان؟</string>
     <string name="settings_turn_recording_on_and_off_from">شغّل التسجيل واقفله من اللوحة. اضغط علشان تضيفها.</string>
     <string name="settings_turns_off_when_the_recorder">بيتقفل لما المسجّل يشتغل تاني</string>
@@ -1023,7 +1023,7 @@
     <!-- whenoff -->
     <string name="whenoff_anywhere">في أي مكان</string>
     <string name="whenoff_back_on_slow">%1$s، حوالي 15 ثانية. مفيش رد آلي لحد وقتها</string>
-    <string name="whenoff_debugging_port_5555_stays_open">منفذ التصحيح 5555 بيفضل مفتوح لحد ما الموبايل يتعاد تشغيله، حتى وJoseph مقفول، إلا لو «إيقاف كل التصحيح» راح معاه.</string>
+    <string name="whenoff_debugging_port_5555_stays_open">%1$s بيفضل مفتوح لحد ما الموبايل يتعاد تشغيله، حتى وJoseph مقفول، إلا لو «إيقاف كل التصحيح» راح معاه.</string>
     <string name="whenoff_developer_options">خيارات المطوّر</string>
     <string name="whenoff_developer_options_and_usb">خيارات المطوّر، تصحيح USB</string>
     <string name="whenoff_hide_developer_options">إخفاء خيارات المطوّر</string>
@@ -1038,7 +1038,7 @@
     <string name="whenoff_to_turn_back_on_away">علشان تشغّله بعيد عن الواي فاي بعد «إيقاف كل التصحيح»، شغّل «التشغيل من غير واي فاي» في الإعدادات، تحت «التصحيح».</string>
     <string name="whenoff_turn_all_debugging_off">إيقاف كل التصحيح</string>
     <string name="whenoff_wireless_debugging_is_off_while">التصحيح اللاسلكي مقفول وJoseph شغّال: Joseph بيشغّله بس كام ثانية علشان يبدأ المسجّل. لو شغّلته بنفسك، آخر اختيارين بيقفلوه كمان.</string>
-    <string name="whenoff_with_start_without_wi_fi">مع تشغيل «التشغيل من غير واي فاي»، منفذ التصحيح 5555 بيفضل مفتوح وJoseph مقفول، إلا لو «إيقاف كل التصحيح» راح معاه.</string>
+    <string name="whenoff_with_start_without_wi_fi">مع تشغيل «التشغيل من غير واي فاي»، %1$s بيفضل مفتوح وJoseph مقفول، إلا لو «إيقاف كل التصحيح» راح معاه.</string>
 
     <!-- Language and hand-written entries -->
     <string name="settings_language">اللغة</string>
@@ -1166,6 +1166,8 @@
     <string name="setup_wireless_debugging_answers_but_turns">التصحيح اللاسلكي بيرد، بس بيرفض Joseph، زي ما بيحصل لما الاقتران يتمسح. اقترن تاني، ومفيش حاجة تانية بتضيع.</string>
     <string name="setup_wireless_debugging_is_on_but_2">التصحيح اللاسلكي شغال، بس مفيش حاجة في الموبايل بتبقى بترد كتصحيح لاسلكي. من الإعدادات، اقفل التصحيح اللاسلكي وافتحه تاني، وتأكد إن تصحيح USB شغال - Joseph بيتوصل وانت هناك - وبعدين ارجع.</string>
     <string name="setup_both_switches_are_on_but_2">الاتنين شغالين، بس مفيش حاجة في الموبايل بتبقى بترد كتصحيح لاسلكي. من الإعدادات، اقفل التصحيح اللاسلكي وافتحه تاني - Joseph بيتوصل وانت هناك - وبعدين ارجع.</string>
-    <string name="settings_debugging_port_5555_is_closed_3">منفذ التصحيح 5555 مقفول طول ما التصحيح مقفول. كمبيوتر أو تطبيق تاني فتحه: بيفتح مع التصحيح لحد إعادة التشغيل، فـ Joseph بيشتغل تاني بواي فاي أو من غيره</string>
-    <string name="settings_debugging_port_5555_is_open_2">منفذ التصحيح 5555 مفتوح لأي شبكة الموبايل بيدخلها. كمبيوتر أو تطبيق تاني فتحه: بيفضل مفتوح لحد إعادة التشغيل، وJoseph بيشتغل من خلاله من غير واي فاي</string>
+    <string name="settings_debugging_port_5555_is_closed_3">%1$s مقفول طول ما التصحيح مقفول. كمبيوتر أو تطبيق تاني فتحه: بيفتح مع التصحيح لحد إعادة التشغيل، فـ Joseph بيشتغل تاني بواي فاي أو من غيره</string>
+    <string name="settings_debugging_port_5555_is_open_2">%1$s مفتوح لأي شبكة الموبايل بيدخلها. كمبيوتر أو تطبيق تاني فتحه: بيفضل مفتوح لحد إعادة التشغيل، وJoseph بيشتغل من خلاله من غير واي فاي</string>
+    <string name="settings_port_words_number">منفذ التصحيح %1$d</string>
+    <string name="settings_port_words_generic">منفذ التصحيح</string>
 </resources>

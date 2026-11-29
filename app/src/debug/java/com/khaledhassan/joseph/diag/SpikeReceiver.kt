@@ -44,6 +44,7 @@ import com.khaledhassan.joseph.diag.ops.PressActionOp
 import com.khaledhassan.joseph.diag.ops.ProbeOp
 import com.khaledhassan.joseph.diag.ops.RefuseGrantOp
 import com.khaledhassan.joseph.diag.ops.RepageOp
+import com.khaledhassan.joseph.diag.ops.StandInOp
 import com.khaledhassan.joseph.diag.ops.ReviveLaterOp
 import com.khaledhassan.joseph.diag.ops.SeekCheckOp
 import com.khaledhassan.joseph.diag.ops.SelfTestOp
@@ -151,6 +152,7 @@ class SpikeReceiver : BroadcastReceiver() {
                     "callbutton" -> CallButtonOp.run(appContext, intent)
                     "pressaction" -> PressActionOp.run(appContext, intent)
                     "refusegrant" -> RefuseGrantOp.run(appContext, intent)
+                    "standin" -> StandInOp.run(appContext, intent)
                     "disconnect" -> DisconnectOp.run(appContext, intent)
                     "grantlistener" -> GrantListenerOp.run(appContext, intent)
                     "armtest" -> ArmTestOp.run(appContext, intent)

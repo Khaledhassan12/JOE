@@ -676,10 +676,10 @@
     <string name="settings_could_not_turn_this_on_2">Could not turn this on: Android refused it.</string>
     <string name="settings_date_and_time">Date and time</string>
     <string name="settings_debugging">Debugging</string>
-    <string name="settings_debugging_port_5555_is_closed">Debugging port 5555 is closed while debugging is off. It opens with debugging, then closes once Joseph is on a Wi-Fi that allows Wireless debugging</string>
-    <string name="settings_debugging_port_5555_is_closed_2">Debugging port 5555 is closed while debugging is off. Turning Joseph on opens it again, with or without Wi-Fi</string>
-    <string name="settings_debugging_port_5555_is_open">Debugging port 5555 is open to any network the phone joins. After a restart, Joseph needs Wi-Fi once</string>
-    <string name="settings_debugging_port_5555_is_still">Debugging port 5555 is still open. It closes the next time Joseph is on a Wi-Fi that allows Wireless debugging, or the phone restarts</string>
+    <string name="settings_debugging_port_5555_is_closed">%1$s is closed while debugging is off. It opens with debugging, then closes once Joseph is on a Wi-Fi that allows Wireless debugging</string>
+    <string name="settings_debugging_port_5555_is_closed_2">%1$s is closed while debugging is off. Turning Joseph on opens it again, with or without Wi-Fi</string>
+    <string name="settings_debugging_port_5555_is_open">%1$s is open to any network the phone joins. After a restart, Joseph needs Wi-Fi once</string>
+    <string name="settings_debugging_port_5555_is_still">%1$s is still open. It closes the next time Joseph is on a Wi-Fi that allows Wireless debugging, or the phone restarts</string>
     <string name="settings_diagnostics">Diagnostics</string>
     <string name="settings_each_ear_hears_the_whole_call">Each ear hears the whole call</string>
     <string name="settings_each_recording_labelled_with_the_contact">Each recording labelled with the contact\'s name and photo, or the number, and a warning if a call ever goes by unrecorded. Needs your call log and contacts. Applies to recordings you already have.</string>
@@ -744,7 +744,7 @@
     <string name="settings_only_numbers_not_in_your">Only numbers not in your contacts</string>
     <string name="settings_only_when_a_recording_comes_out">Only when a recording comes out silent</string>
     <string name="settings_only_while_record_every_call_is">Only while Record every call is off</string>
-    <string name="settings_opens_debugging_port_5555_the">Opens debugging port 5555 the next time Joseph starts on Wi-Fi</string>
+    <string name="settings_opens_debugging_port_5555_the">Opens a debugging port the next time Joseph starts on Wi-Fi</string>
     <string name="settings_play_recordings">Play recordings</string>
     <string name="settings_playing">Playing</string>
     <string name="settings_priya_raman_447700900123_20261020165705_ogg">Priya Raman@+447700900123_20261020165705.ogg</string>
@@ -786,12 +786,12 @@
     <string name="settings_theme">Theme</string>
     <string name="settings_these_are_not_phone_calls">These are not phone calls, so Joseph does not look them up in the call log; only the app\'s own call notification says who it was. Reading it takes notification access, which Android grants to all notifications - Joseph keeps just the caller\'s name, from these apps\' call notifications.</string>
     <string name="settings_this_phone_and_how_its_last">This phone and how its last call was recorded, to send when you report a problem. No numbers or names in it</string>
-    <string name="settings_this_phone_would_not_close">This phone would not close debugging port 5555. Shut while debugging is off, it opens with it until the phone restarts</string>
-    <string name="settings_this_phone_would_not_close_2">This phone would not close debugging port 5555. It stays open until the phone restarts</string>
-    <string name="settings_this_phone_would_not_open">This phone would not open port 5555. Joseph asks again after a restart</string>
+    <string name="settings_this_phone_would_not_close">This phone would not close %1$s. Shut while debugging is off, it opens with it until the phone restarts</string>
+    <string name="settings_this_phone_would_not_close_2">This phone would not close %1$s. It stays open until the phone restarts</string>
+    <string name="settings_this_phone_would_not_open">This phone would not open %1$s. Joseph asks again after a restart</string>
     <string name="settings_troubleshooting">Troubleshooting</string>
     <string name="settings_turn_both_off">Turn both off</string>
-    <string name="settings_turn_joseph_back_on_with">Turn Joseph back on with no Wi-Fi. Opens debugging port 5555 to any network the phone joins</string>
+    <string name="settings_turn_joseph_back_on_with">Turn Joseph back on with no Wi-Fi. Opens a debugging port to any network the phone joins</string>
     <string name="settings_turn_off_the_answering_machine_too">Turn off the answering machine too?</string>
     <string name="settings_turn_recording_on_and_off_from">Turn recording on and off from the panel. Tap to add it.</string>
     <string name="settings_turns_off_when_the_recorder">Turns off when the recorder is running again</string>
@@ -1022,7 +1022,7 @@
     <!-- whenoff -->
     <string name="whenoff_anywhere">anywhere</string>
     <string name="whenoff_back_on_slow">%1$s, about 15 s. No answering machine until then</string>
-    <string name="whenoff_debugging_port_5555_stays_open">Debugging port 5555 stays open until the phone restarts - while Joseph is off too, unless Turn all debugging off goes with it.</string>
+    <string name="whenoff_debugging_port_5555_stays_open">%1$s stays open until the phone restarts - while Joseph is off too, unless Turn all debugging off goes with it.</string>
     <string name="whenoff_developer_options">Developer options</string>
     <string name="whenoff_developer_options_and_usb">Developer options, USB debugging</string>
     <string name="whenoff_hide_developer_options">Hide Developer options</string>
@@ -1037,7 +1037,7 @@
     <string name="whenoff_to_turn_back_on_away">To turn back on away from Wi-Fi after Turn all debugging off, switch on Start without Wi-Fi in Settings, under Debugging.</string>
     <string name="whenoff_turn_all_debugging_off">Turn all debugging off</string>
     <string name="whenoff_wireless_debugging_is_off_while">Wireless debugging is off while Joseph runs: Joseph switches it on only for the few seconds it takes to start its recorder. If you switch it on yourself, the last two choices switch it off too.</string>
-    <string name="whenoff_with_start_without_wi_fi">With Start without Wi-Fi on, debugging port 5555 stays open while Joseph is off, unless Turn all debugging off goes with it.</string>
+    <string name="whenoff_with_start_without_wi_fi">With Start without Wi-Fi on, %1$s stays open while Joseph is off, unless Turn all debugging off goes with it.</string>
 
     <!-- Language and hand-written entries -->
     <string name="settings_language">Language</string>
@@ -1133,6 +1133,8 @@
     <string name="setup_wireless_debugging_answers_but_turns">Wireless debugging answers, but turns Joseph away, as it does once a pairing is deleted. Pair again; nothing else is lost.</string>
     <string name="setup_wireless_debugging_is_on_but_2">Wireless debugging is on, but nothing on this phone answers for Wireless debugging. In Settings, turn Wireless debugging off and on again, and check that USB debugging is on - Joseph connects while you are there - then come back.</string>
     <string name="setup_both_switches_are_on_but_2">Both switches are on, but nothing on this phone answers for Wireless debugging. In Settings, turn Wireless debugging off and on again - Joseph connects while you are there - then come back.</string>
-    <string name="settings_debugging_port_5555_is_closed_3">Debugging port 5555 is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so Joseph turns back on with or without Wi-Fi</string>
-    <string name="settings_debugging_port_5555_is_open_2">Debugging port 5555 is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and Joseph starts over it with no Wi-Fi</string>
+    <string name="settings_debugging_port_5555_is_closed_3">%1$s is closed while debugging is off. A computer or another app opened it: it opens with debugging until a restart, so Joseph turns back on with or without Wi-Fi</string>
+    <string name="settings_debugging_port_5555_is_open_2">%1$s is open to any network the phone joins. A computer or another app opened it: it stays open until a restart, and Joseph starts over it with no Wi-Fi</string>
+    <string name="settings_port_words_number">debugging port %1$d</string>
+    <string name="settings_port_words_generic">the debugging port</string>
 </resources>
