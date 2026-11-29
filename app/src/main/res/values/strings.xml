@@ -1143,4 +1143,7 @@
     <string name="voip_note_imo_lite">imo Lite may play a call as media sound, which isn\'t recorded</string>
     <string name="voip_note_zoom">May not be recorded with Original sound for musicians on</string>
     <string name="voip_note_wechat">After WeChat shares the phone\'s sound, in a live stream or a screen share, only your side is recorded until the phone restarts</string>
+    <string name="settings_phone_calls_in_mono">Phone calls in mono</string>
+    <string name="settings_phone_calls_in_mono_on">Both sides in one channel. Turn off if calls come out silent</string>
+    <string name="settings_phone_calls_in_mono_off">Turn on if phone calls come out with only your voice</string>
 </resources>

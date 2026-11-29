@@ -1176,4 +1176,7 @@
     <string name="voip_note_imo_lite">imo Lite ممكن يشغّل المكالمة كصوت ميديا، وده مش بيتسجّل</string>
     <string name="voip_note_zoom">ممكن ما يتسجّلش لو خيار «الصوت الأصلي للموسيقيين» (Original sound) شغّال</string>
     <string name="voip_note_wechat">بعد ما WeChat يشارك صوت التليفون، في بث مباشر أو مشاركة شاشة، بيتسجّل صوتك إنت بس لحد ما التليفون يتعاد تشغيله</string>
+    <string name="settings_phone_calls_in_mono">مكالمات التليفون مونو</string>
+    <string name="settings_phone_calls_in_mono_on">الصوتين في قناة واحدة. اقفله لو المكالمات بتطلع صامتة</string>
+    <string name="settings_phone_calls_in_mono_off">شغّله لو مكالمات التليفون بتطلع بصوتك إنت بس</string>
 </resources>

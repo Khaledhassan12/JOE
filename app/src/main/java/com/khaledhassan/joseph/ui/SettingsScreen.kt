@@ -594,6 +594,22 @@ fun SettingsScreen(
                     )
                 }
             }
+            // For a phone whose calls come out with only its owner's voice
+            // (issue #145): off is how every call was recorded before 1.13.
+            // See MonoCallsSetting for why it is a choice.
+            row {
+                SwitchRow(
+                    title = Strings.get(R.string.settings_phone_calls_in_mono),
+                    summary = if (state.monoCalls) {
+                        Strings.get(R.string.settings_phone_calls_in_mono_on)
+                    } else {
+                        Strings.get(R.string.settings_phone_calls_in_mono_off)
+                    },
+                    icon = SettingsIcons.CallMerge,
+                    checked = state.monoCalls,
+                    onCheckedChange = vm::setMonoCalls,
+                )
+            }
             row {
                 SettingsRow(
                     title = stringResource(R.string.settings_diagnostics),
