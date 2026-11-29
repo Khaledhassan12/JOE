@@ -121,9 +121,11 @@ class MainViewModelRecorderTest {
         // The Wi-Fi watch too, which opening the app (MainActivity) does not arm.
         assertEquals(setOf(PERIODIC, USB_WATCH, NOW, wifiWatch), armed())
         // The mode and the rest of pushMode, first thing, recorder up or not.
-        assertEquals(listOf("E", "V", "T", "Z", "GQ", "N"), recorder!!.heard.map { it.key }.take(6))
+        assertEquals(listOf("E", "V", "T", "Z", "f", "GQ", "N"), recorder!!.heard.map { it.key }.take(7))
         // The quality as its rate: Standard's 32 kbps.
         assertEquals("32000", String(recorder!!.heard.first { it.key == "Z" }.payload))
+        // Phone calls in stereo until Phone calls in mono is turned on.
+        assertEquals("stereo", String(recorder!!.heard.first { it.key == "f" }.payload))
     }
 
     @Test fun theSetupCheckWithJemRecOffArmsNothingAndStillTellsTheRecorder() {
@@ -200,7 +202,8 @@ class MainViewModelRecorderTest {
         // JemRec's port, the switch going off, and no revive able to close it:
         // here no Wi-Fi, on the Honor a connect that had only the port itself.
         Settings.Global.putInt(context.contentResolver, Settings.Global.BOOT_COUNT, 7)
-        StartWithoutWifi.noteOpened(context, true)
+        StartWithoutWifi.ensureOwnPort(context) { false }
+        StartWithoutWifi.noteArmed(context)
         vm.setStartWithoutWifi(false)
         fun revives() = TestPhone.reviveLog(context).count { it == "revive: start" }
         until("the second revive") { revives() == 2 }

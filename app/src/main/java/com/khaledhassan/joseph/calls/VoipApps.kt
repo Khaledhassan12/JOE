@@ -2,6 +2,7 @@ package com.khaledhassan.joseph.calls
 
 import android.content.Context
 import android.content.pm.PackageManager
+import androidx.annotation.StringRes
 import androidx.core.content.edit
 import com.khaledhassan.joseph.Prefs
 import com.khaledhassan.joseph.R
@@ -54,6 +55,9 @@ object VoipApps {
         val tag: String,
         val settingsName: String = label,
         val iconRes: Int? = null,
+        /** Why a recording may fail, under the app's switch in Settings -
+         *  only where the app's own code shows a reason (1.12). */
+        @StringRes val note: Int? = null,
     )
 
     /**
@@ -64,6 +68,19 @@ object VoipApps {
      * TMessagesProj_AppHockeyApp, read 2026-11-14). Each must be in the
      * manifest's <queries> too, or Android hides it from JemRec and Settings
      * calls it not installed.
+     *
+     * imo, Messenger, Google Voice, Zoom and WeChat came in 1.12 (#151,
+     * #135, #95, #99, and WeChat asked outside GitHub), read from their APKs
+     * on 2026-11-28 and not installed here (ARCHITECTURE, Messenger calls).
+     * imo, Messenger, Google Voice and Zoom set communication mode for a call
+     * and play it as voice-call audio, and none marks it uncapturable - the
+     * rule the daemon records by. Google Voice is also a user's measurement
+     * (#95: a Pixel, Android 17, incoming calls both sides). imo Lite and
+     * WeChat leave the kind of audio to their native engines, unread: listed
+     * as not tested, as Signal is. imo's builds share its label, so a
+     * notification calling any of them "imo" is the app talking, and are told
+     * apart in Settings, as Telegram's are. imo HD (com.imo.android.imoimhd),
+     * on imo's own download page, is the same build as imo by its APK.
      */
     val KNOWN = listOf(
         App("com.whatsapp", "WhatsApp", "whatsapp"),
@@ -75,13 +92,36 @@ object VoipApps {
         App("org.thoughtcrime.securesms", "Signal", "signal"),
         App("com.viber.voip", "Viber", "viber"),
         App("com.google.android.apps.tachyon", "Google Meet", "meet"),
+        App("com.imo.android.imoim", "imo", "imo", note = R.string.voip_note_imo_bluetooth),
+        App("com.imo.android.imoimhd", "imo", "imo", settingsName = "imo HD", note = R.string.voip_note_imo_bluetooth),
+        App("com.imo.android.imoimlite", "imo", "imo", settingsName = "imo Lite", note = R.string.voip_note_imo_lite),
         App("com.instagram.android", "Instagram", "instagram", iconRes = R.drawable.ic_instagram),
         App("com.facebook.orca", "Messenger", "messenger", iconRes = R.drawable.ic_messenger),
+        // "gvoice": the tag #95's own builds wrote, so their files read back.
+        App("com.google.android.apps.googlevoice", "Google Voice", "gvoice"),
+        App("us.zoom.videomeetings", "Zoom", "zoom", note = R.string.voip_note_zoom),
+        App("com.tencent.mm", "WeChat", "wechat", note = R.string.voip_note_wechat),
     )
 
+    /*
+     * Why a recording may fail, from each app's code (ARCHITECTURE, Messenger
+     * calls; read 2026-11-28). A call is copied only as voice-call audio, in
+     * communication mode, from an app that lets it be copied.
+     */
+
+    /*
+     * The reasons are in the string resources (voip_note_*): imo 2026.10 may
+     * play a call as media sound with Bluetooth headphones; imo Lite 9.8 may
+     * ask for the music stream; Zoom 7.2.5 with Original sound on keeps the
+     * phone out of communication mode; WeChat 8.0.80 marks the whole app
+     * uncapturable once it shares the phone's sound, until a restart.
+     */
+
     /** For a package not on the list, which should never be recording - but
-     *  a file the daemon made is saved whatever it is. */
-    private val OTHER = App("", "Messenger", "voip")
+     *  a file the daemon made is saved whatever it is. Called "Messenger"
+     *  until 1.12, when Meta's Messenger came on the list under that name:
+     *  the two would have shared a chip and a row label. */
+    private val OTHER = App("", "Other app", "voip")
 
     /** The tags a file name can carry, for reading names back. */
     internal val TAGS: Set<String> = (KNOWN + OTHER).map { it.tag }.toSet()
@@ -105,6 +145,15 @@ object VoipApps {
 
     /** "Viber", for a name's tag. */
     fun labelForTag(tag: String?): String? = (KNOWN + OTHER).firstOrNull { it.tag == tag }?.label
+
+    /** Every app on the list, each once and in the list's order, joined with
+     *  [last] before the final one: "WhatsApp, Telegram, ... and WeChat".
+     *  For a sentence about which apps there are, so a new app cannot be
+     *  left out of it - two were, until 1.12. */
+    fun names(last: String): String {
+        val all = KNOWN.map { it.tag }.distinct().mapNotNull(::labelForTag)
+        return all.dropLast(1).joinToString(", ") + " $last " + all.last()
+    }
 
     /**
      * Whether messenger calls can be recorded on this phone at all: whether

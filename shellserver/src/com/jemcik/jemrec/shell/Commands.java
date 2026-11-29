@@ -4,7 +4,6 @@ import com.genymobile.scrcpy.AsyncProcessor;
 import com.genymobile.scrcpy.FakeContext;
 import com.genymobile.scrcpy.audio.AudioCapture;
 import com.genymobile.scrcpy.audio.AudioCodec;
-import com.genymobile.scrcpy.audio.AudioDirectCapture;
 import com.genymobile.scrcpy.audio.AudioEncoder;
 import com.genymobile.scrcpy.device.Streamer;
 import com.genymobile.scrcpy.util.Ln;
@@ -97,21 +96,54 @@ final class Commands {
             // daemon writes them to a file (see Calls.beginRecording) - but the app's
             // self-test still records a short clip this way to prove the HAL will
             // hand over voice-call audio at all.
-            AudioCodec codec = RecordingSession.AUDIO_CODEC;
-            Ln.i("session: live capture, source=" + RecordingSession.AUDIO_SOURCE + " codec=" + codec);
-            AudioCapture capture = new AudioDirectCapture(RecordingSession.AUDIO_SOURCE);
-            capture.checkCompatibility();
-            ParcelFileDescriptor pfd = ParcelFileDescriptor.fromSocket(client);
+            // Never beside a call's recording: on a OnePlus 12 a second voice
+            // capture open beside one made the recording lose its owner's
+            // side, with no error anywhere (CallVault, A/B on real calls,
+            // 2026-08-23). Nor while a phone call is up unrecorded: Ask
+            // first's Record, tapped during the test, would start the call's
+            // capture beside it. Hung up on, the app reads nothing and says
+            // a call keeps the capture (SelfTest). And a call that begins
+            // while it runs ends it, its capture released, before the call's
+            // own opens (SideCapture, Calls.beginRecording, 1.13.1): the app,
+            // its stream cut short, says the same.
+            SideCapture side = new SideCapture("the self-test's capture");
+            if (!Calls.claimSideCapture(side)) {
+                Ln.i("session: live capture refused: a call is being recorded or is up");
+                return;
+            }
+            ParcelFileDescriptor pfd = null;
+            AsyncProcessor recorder = null;
             try {
+                // In the form phone calls are recorded in, as "the same path a
+                // call takes" says (README, the Self-test).
+                AudioCodec codec = RecordingSession.AUDIO_CODEC;
+                CallForm form = CallForm.current;
+                Ln.i("session: live capture, source=" + RecordingSession.AUDIO_SOURCE + " in " + form.wire
+                        + " codec=" + codec);
+                AudioCapture capture = new CallCapture(new java.util.concurrent.atomic.AtomicReference<>(form), null);
+                capture.checkCompatibility();
+                pfd = ParcelFileDescriptor.fromSocket(client);
+                if (side.ended()) {
+                    return;
+                }
                 Streamer streamer = new Streamer(pfd.getFileDescriptor(), codec, RecordingSession.SEND_CODEC_META, RecordingSession.SEND_FRAME_META);
-                AsyncProcessor recorder = new AudioEncoder(capture, streamer, Quality.bitRate, null, null);
+                recorder = new AudioEncoder(capture, streamer, Quality.bitRate, null, null);
                 CountDownLatch finished = new CountDownLatch(1);
                 recorder.start(fatalError -> finished.countDown());
+                side.stopWith(recorder::stop);
                 finished.await();
-                recorder.stop();
-                recorder.join();
             } finally {
-                Shell.closeQuietly(pfd);
+                // The encoder ended - interrupted or not - and with it its
+                // capture released, before the side says so: a call's
+                // recording waits on that.
+                if (recorder != null) {
+                    stopAndJoin(recorder);
+                }
+                side.released();
+                Calls.releaseSideCapture(side);
+                if (pfd != null) {
+                    Shell.closeQuietly(pfd);
+                }
             }
             return;
         }
@@ -239,6 +271,12 @@ final class Commands {
             Quality.bitRate = Quality.from(Wire.readName(client.getInputStream()), Quality.bitRate);
             Ln.i("recording: quality " + Quality.words(Quality.bitRate) + " from the app");
             Wire.reply(client.getOutputStream(), Wire.quality(Quality.bitRate));
+            return;
+        }
+        if (command == Wire.COMMAND_SET_CALL_FORM) {
+            CallForm.current = CallForm.from(Wire.readName(client.getInputStream()), CallForm.current);
+            Ln.i("recording: phone calls in " + CallForm.current.wire + " from the app");
+            Wire.reply(client.getOutputStream(), Wire.callForm(CallForm.current));
             return;
         }
         if (command == Wire.COMMAND_SET_TRACKING) {
@@ -462,6 +500,24 @@ final class Commands {
         }
     }
 
+    /** [processor] stopped and its threads ended, an interrupt meanwhile
+     *  kept for the caller rather than leaving them running. */
+    private static void stopAndJoin(AsyncProcessor processor) {
+        processor.stop();
+        boolean interrupted = false;
+        while (true) {
+            try {
+                processor.join();
+                break;
+            } catch (InterruptedException e) {
+                interrupted = true;
+            }
+        }
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     private static void reply(Socket client, String line) throws IOException {
         Wire.reply(client.getOutputStream(), line);
     }
@@ -479,7 +535,7 @@ final class Commands {
                 reply(client, Wire.greeting(Greeting.present() ? Greeting.FILE.length() : 0));
                 break;
             case 'R':
-                reply(client, Wire.take(Greeting.startTake()));
+                reply(client, Greeting.startTake());
                 break;
             case 'S':
                 reply(client, Wire.taken(Greeting.stopTake()));

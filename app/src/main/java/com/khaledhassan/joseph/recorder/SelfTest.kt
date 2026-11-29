@@ -11,6 +11,7 @@ import com.khaledhassan.joseph.calls.VoipApps
 import com.khaledhassan.joseph.calls.VoipCallNotes
 import com.khaledhassan.joseph.capture.CaptureDaemon
 import com.khaledhassan.joseph.capture.DebugNotificationCleaner
+import com.khaledhassan.joseph.recordings.MonoCallsSetting
 import com.khaledhassan.joseph.system.ShellGrant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -66,7 +67,12 @@ object SelfTest {
     private const val TAG = "JemRec"
 
     /** Enough to prove audio is flowing, short enough not to feel like a wait. */
-    private const val PACKETS_WANTED = 5
+    internal const val PACKETS_WANTED = 5
+
+    /** No capture, or one cut short: the recorder refused it, or ended it,
+     *  for a call (Commands, 'R'; its SideCapture). */
+    private const val DURING_A_CALL = "the capture did not start, or was stopped for a call. " +
+        "During a call this is expected: the call keeps the capture"
     private const val TIMEOUT_MS = 6_000L
 
     /** A recording with no call up may be one whose call ended a moment ago:
@@ -106,15 +112,34 @@ object SelfTest {
         if (!current) lines += "build:     ${answer.build}, older than this app"
 
         val outcome = timed(TIMEOUT_MS) {
-            AudioStream(CaptureDaemon.connect(context)).use { stream ->
+            // A recorder with a call up or being recorded hangs up at once
+            // rather than open a second call capture beside the call's (its
+            // Commands, 'R'): nothing at all arrives, and the stream says
+            // "nothing to read" as it opens. Its watch says whether that was
+            // the call; anything else is said as it was before.
+            val opened = try {
+                AudioStream(CaptureDaemon.connect(context))
+            } catch (e: java.io.EOFException) {
+                if (duringACall(CaptureDaemon.watch(context))) throw CallTookTheCapture()
+                error(e.message.orEmpty())
+            }
+            opened.use { stream ->
                 // The first packet carries the OpusHead. Without it there
                 // is no container to write, so a capture that cannot
                 // produce one cannot record a call either.
                 val config = stream.readPacket()
+                if (config == null && duringACall(CaptureDaemon.watch(context))) {
+                    // Cut before its first packet by a call that began.
+                    throw CallTookTheCapture()
+                }
                 require(config != null && config.isConfig) {
                     "no config packet; the capture did not start"
                 }
                 lines += "codec:     ${stream.codecId}"
+                // The form the recorder was asked for (MonoCallsSetting): a
+                // recorder that refuses mono records in stereo and says so
+                // in its own log, which this cannot see.
+                lines += "capture:   asked for in " + if (MonoCallsSetting.of(context)) "mono (Phone calls in mono)" else "stereo"
                 lines += "config:    ${config.data.size} bytes"
 
                 var packets = 0
@@ -125,7 +150,18 @@ object SelfTest {
                     packets++
                     bytes += packet.data.size
                 }
+                // Cut short: a call that began during the test ends its
+                // capture before the call's own opens (the recorder's
+                // Calls.beginRecording, 1.13.1). Said as the call's, as a
+                // test refused at a call's start is, never as a pass.
+                if (cutByACall(packets, if (packets < PACKETS_WANTED) CaptureDaemon.watch(context) else null)) {
+                    throw CallTookTheCapture()
+                }
                 require(packets > 0) { "the capture opened but produced no audio" }
+                // Short with no call: the capture stopped by itself, and a
+                // call recorded on it would stop the same way. Until 1.13.1
+                // this passed on whatever got through (its review).
+                require(packets == PACKETS_WANTED) { "the capture stopped after $packets of $PACKETS_WANTED packets" }
                 lines += "audio:     $packets packets, $bytes bytes"
             }
         }
@@ -147,6 +183,14 @@ object SelfTest {
                 },
             )
 
+            outcome.exceptionOrNull() is CallTookTheCapture -> return@withContext Result(
+                passed = false,
+                report = buildString {
+                    appendLine("FAIL - ${whyTheCallTookIt(context)}")
+                    appendLine()
+                    lines.forEach { appendLine(it) }
+                },
+            )
             outcome.isFailure -> {
                 Log.w(TAG, "self-test failed", outcome.exceptionOrNull())
                 return@withContext Result(
@@ -174,6 +218,44 @@ object SelfTest {
                 lines.forEach { appendLine(it) }
             },
         )
+    }
+
+    /** Whether the recorder's watch says a call is up or being recorded:
+     *  what a capture refused, or cut short, is put down to. */
+    internal fun duringACall(watch: CaptureDaemon.Watch?): Boolean =
+        watch != null && (watch.inCall || watch.recordingSince > 0)
+
+    /** Whether a test that read [packets] of the five it wants was cut
+     *  short by a call - [watch] read after the stream ended. */
+    internal fun cutByACall(packets: Int, watch: CaptureDaemon.Watch?): Boolean =
+        packets < PACKETS_WANTED && duringACall(watch)
+
+    /** The capture refused, or cut short, with the recorder's watch saying a
+     *  call is up (CallTookTheCapture). */
+    private class CallTookTheCapture : Exception("a call took the capture")
+
+    /**
+     * Why the recorder said a call took the capture: the call, if the phone
+     * has one. If it has none, the recorder may have lost a call's end -
+     * asked again after STUCK_RECHECK_MS, as watchProblem asks, so a call
+     * that ended a moment ago is not taken for one; still up, said in
+     * watchProblem's words (stuckWords). Until 1.13.1 every refusal read as
+     * "During a call", and a stuck call flag - which the recorder refuses on -
+     * could never reach watchProblem's own check (1.13.1's review).
+     */
+    private suspend fun whyTheCallTookIt(context: Context): String {
+        if (CaptureDaemon.callInProgress(context)) return DURING_A_CALL
+        delay(STUCK_RECHECK_MS)
+        val again = CaptureDaemon.watch(context)
+        if (again != null && duringACall(again) && !CaptureDaemon.callInProgress(context)) return stuckWords(again)
+        return "the capture did not start: a call had just ended. Run the self-test again"
+    }
+
+    /** A recorder that believes a call is up when the phone has none. */
+    private fun stuckWords(watch: CaptureDaemon.Watch): String = if (watch.recordingSince > 0) {
+        "a recording has run since ${at(watch.recordingSince)} with no call in progress. $RESTART"
+    } else {
+        "the recorder thinks a call is still going on, and none is. $RESTART"
     }
 
     /**
@@ -217,17 +299,13 @@ object SelfTest {
         // A daemon that believes a call is up when none is has lost the end of
         // one - unless it ended a moment ago and the daemon is still confirming
         // it, which takes about two seconds. So it is asked twice.
-        if ((watch.inCall || watch.recordingSince > 0) && !CaptureDaemon.callInProgress(context)) {
+        if (duringACall(watch) && !CaptureDaemon.callInProgress(context)) {
             delay(STUCK_RECHECK_MS)
             val again = CaptureDaemon.watch(context)
-            if (again != null && (again.inCall || again.recordingSince > 0) &&
+            if (again != null && duringACall(again) &&
                 !CaptureDaemon.callInProgress(context)
             ) {
-                return if (again.recordingSince > 0) {
-                    "a recording has run since ${at(again.recordingSince)} with no call in progress. $RESTART"
-                } else {
-                    "the recorder thinks a call is still going on, and none is. $RESTART"
-                }
+                return stuckWords(again)
             }
         }
 

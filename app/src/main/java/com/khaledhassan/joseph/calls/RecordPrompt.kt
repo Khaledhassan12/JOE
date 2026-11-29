@@ -76,7 +76,7 @@ object RecordPrompt {
      *  its app: the daemon cannot tell which way one went, so incoming is
      *  always false for those and would say "outgoing" of every one. */
     internal fun callText(incoming: Boolean, app: String?): String =
-        app?.let { Strings.get(R.string.recordprompt_call_in_progress, VoipApps.byPackage(it)?.label ?: Strings.get(R.string.recordprompt_messenger)) }
+        app?.let { Strings.get(R.string.recordprompt_call_in_progress, VoipApps.forPackage(it).label) }
             ?: if (incoming) Strings.get(R.string.recordprompt_incoming_call_in_progress) else Strings.get(R.string.recordprompt_outgoing_call_in_progress)
 
     /** Its channel, made at the app's start too (JemRecApp), so it is there

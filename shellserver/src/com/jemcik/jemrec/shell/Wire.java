@@ -229,6 +229,17 @@ final class Wire {
     static final int COMMAND_SET_OVERLAY = 'M';
 
     /**
+     * THE CALL'S FORM - Settings' Phone calls in mono (CallForm): a name
+     * frame holding "stereo" or "mono". It arrives in the environment at
+     * spawn too, and one that names no form keeps the form there was.
+     * Replies FORM and the form the next phone call starts with; a call
+     * under way keeps its own. Lower case: every capital letter is taken.
+     * An older recorder hangs up on it, records in stereo, and is replaced
+     * at the next revive.
+     */
+    static final int COMMAND_SET_CALL_FORM = 'f';
+
+    /**
      * What this recorder does that an older one does not, said after its
      * build in the answer to a ping - words an older app skips. Two so far:
      * a LIST ends with how many it sent (LIST_END, Checks.listEnd); and
@@ -334,6 +345,11 @@ final class Wire {
         return "QUALITY " + bps;
     }
 
+    /** COMMAND_SET_CALL_FORM's answer: the form the next phone call starts with. */
+    static String callForm(CallForm form) {
+        return "FORM " + form.wire;
+    }
+
     /** SKIP: "current", "next" or "cancelled". */
     static String skip(String what) {
         return "SKIP " + what;
@@ -393,6 +409,12 @@ final class Wire {
      *  another take's. */
     static String take(boolean recording) {
         return recording ? "TAKE recording" : "TAKE busy";
+    }
+
+    /** A take refused for a call that is up or being recorded (SideCapture,
+     *  1.13.1): said apart from busy, so the app need not guess why. */
+    static String takeDuringACall() {
+        return "TAKE call";
     }
 
     /** A take stopped: its length in bytes. */

@@ -28,6 +28,7 @@ import com.khaledhassan.joseph.playback.PlayThrough
 import com.khaledhassan.joseph.playback.PlayThroughSetting
 import com.khaledhassan.joseph.recorder.DaemonClient
 import com.khaledhassan.joseph.recordings.FileNames
+import com.khaledhassan.joseph.recordings.MonoCallsSetting
 import com.khaledhassan.joseph.recordings.QualitySetting
 import com.khaledhassan.joseph.recordings.RecordingQuality
 import com.khaledhassan.joseph.recordings.RecordingStore
@@ -402,6 +403,18 @@ internal class SettingsActions(
         actions.run(Action.TELL_RECORDER) {
             if (!CaptureDaemon.setQuality(app)) {
                 log.say(Strings.get(R.string.settingsactions_the_recorder_will_pick_up_3))
+            }
+        }
+    }
+
+    /** How the next phone call's sound is asked for, stereo or mono;
+     *  recordings already made keep theirs. The recorder is told at once. */
+    fun setMonoCalls(on: Boolean) {
+        MonoCallsSetting.set(app, on)
+        state.update { it.copy(monoCalls = on) }
+        actions.run(Action.TELL_RECORDER) {
+            if (!CaptureDaemon.setCallForm(app)) {
+                log.say("the recorder will pick up mono or stereo when it next restarts")
             }
         }
     }

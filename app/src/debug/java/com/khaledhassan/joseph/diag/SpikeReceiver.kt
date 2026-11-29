@@ -44,9 +44,11 @@ import com.khaledhassan.joseph.diag.ops.PressActionOp
 import com.khaledhassan.joseph.diag.ops.ProbeOp
 import com.khaledhassan.joseph.diag.ops.RefuseGrantOp
 import com.khaledhassan.joseph.diag.ops.RepageOp
+import com.khaledhassan.joseph.diag.ops.StandInOp
 import com.khaledhassan.joseph.diag.ops.ReviveLaterOp
 import com.khaledhassan.joseph.diag.ops.SeekCheckOp
 import com.khaledhassan.joseph.diag.ops.SelfTestOp
+import com.khaledhassan.joseph.diag.ops.TakeOp
 import com.khaledhassan.joseph.diag.ops.SettingsOp
 import com.khaledhassan.joseph.diag.ops.StatusOp
 import com.khaledhassan.joseph.diag.ops.StoreOp
@@ -151,6 +153,7 @@ class SpikeReceiver : BroadcastReceiver() {
                     "callbutton" -> CallButtonOp.run(appContext, intent)
                     "pressaction" -> PressActionOp.run(appContext, intent)
                     "refusegrant" -> RefuseGrantOp.run(appContext, intent)
+                    "standin" -> StandInOp.run(appContext, intent)
                     "disconnect" -> DisconnectOp.run(appContext, intent)
                     "grantlistener" -> GrantListenerOp.run(appContext, intent)
                     "armtest" -> ArmTestOp.run(appContext, intent)
@@ -175,6 +178,7 @@ class SpikeReceiver : BroadcastReceiver() {
                     "oldpages" -> OldPagesOp.run(appContext, intent)
                     "holdsave" -> HoldSaveOp.run(appContext, intent)
                     "clearnotes" -> ClearNotesOp.run(appContext, intent)
+                    "take" -> TakeOp.run(appContext, intent)
                     "seekcheck" -> SeekCheckOp.run(appContext, intent)
                     "decoderpause" -> DecoderPauseOp.run(appContext, intent)
                     "codecroom" -> CodecRoomOp.run(appContext, intent)

@@ -234,7 +234,6 @@ class LogLinesTest {
             val machineSays = "\"calltrack: answering machine - not answering: \${decision.why}\""
             val cable = listOf("\"cable: \${what ?: \"changed\"}; watching the recorder\"", "\"plugged in\" : \"unplugged\"")
             val swapped = "Ln.i(\"recording: \" + why + \" (audio mode \" + mode + \"); \""
-            val port = listOf("const val PORT = AdbTransport.LEGACY_TCP_PORT", "const val LEGACY_TCP_PORT = 5555")
             val keepalive = listOf("\"keepalive: \${if (forWifi) \"Wi-Fi run\" else \"run\"} (attempt \${runAttemptCount + 1})\"")
             val grant = "\"setup: grant -> \$outcome ("
             val greetingOn = "Ln.i(\"answer: the greeting on route \" + route + \" (\""
@@ -276,6 +275,32 @@ class LogLinesTest {
                 // port_opened_elsewhere: no close asked of adbd for a port JemRec
                 // did not open (PortChange.changePort).
                 "closing port" to listOf("\"revive: \${if (open) \"opening\" else \"closing\"} port \$port, adbd said \""),
+                // port_other_used: no ask for JemRec's own number over a port
+                // someone else opened (PortChange.changePort).
+                "opening port" to listOf("\"revive: \${if (open) \"opening\" else \"closing\"} port \$port, adbd said \""),
+                // port_number_own and port_other_used: Settings' line names the
+                // port by its number, its first word made a capital
+                // (startWithoutWifiSummary, portWords).
+                "port 5555" to listOf("debugging port %1\$d"),
+                "Debugging port" to listOf(
+                    "debugging port %1\$d",
+                    "port.replaceFirstChar { it.uppercase() }",
+                ),
+                // session_proof: a connect on the classic door let go
+                // (AdbTransport.connect's check, ConnectOp's report), and the
+                // proof's own line with its time (AdbTransport.prove).
+                "connect failed: the session on" to listOf(
+                    "\"connect failed: \${it.message}\"",
+                    "error(\"the session on \$port \$why\")",
+                ),
+                "connect: the session on" to listOf(
+                    "\"connect: \$where \$NOT_SHELL (\$ms ms); let go\"",
+                    "\"the session on \$port\"",
+                ),
+                "did not show itself as the phone's shell (" to listOf(
+                    "NOT_SHELL = \"did not show itself as the phone's shell\"",
+                    "\$NOT_SHELL (\$ms ms)",
+                ),
                 "on attempt 3" to listOf("\" on attempt \" + attempt", "WAKE_ATTEMPTS = 3"),
                 // And with its file's name, which early_end reads the mark in.
                 "wake: com.khaledhassan.joseph.CALL_ENDED (jemrec_rec_" to listOf(
@@ -298,6 +323,36 @@ class LogLinesTest {
                     "Ln.i(\"recording: quality \" + Quality.words(Quality.bitRate))",
                     "(bps / 1000) + \" kbps\"",
                 ),
+                // Phone calls in mono (1.13): the app's line with the
+                // recorder's reply in it, the recorder's at its spawn, a
+                // call's start, the self-test's capture, and the report's
+                // words for the call capture in each form.
+                "call form: daemon says FORM mono" to
+                    listOf("\"call form: daemon says \$reply\"", "\"FORM \" + form.wire", "MONO(\"mono\")"),
+                "call form: daemon says FORM stereo" to
+                    listOf("\"call form: daemon says \$reply\"", "\"FORM \" + form.wire", "STEREO(\"stereo\")"),
+                "kbps, the call capture in" to
+                    listOf("(bps / 1000) + \" kbps\"", "\", the call capture in \" + asked.wire"),
+                "recording: phone calls in mono" to
+                    listOf("Ln.i(\"recording: phone calls in \" + CallForm.current.wire)", "MONO(\"mono\")"),
+                // side_capture (1.13.1): the slot's end, named by its owner.
+                "recording: the greeting take ended - a call began" to listOf(
+                    "Ln.i(\"recording: \" + side.what + \" ended - a call began\"",
+                    "new SideCapture(\"the greeting take\")",
+                ),
+                "ms, ended for a call" to listOf("+ \" ms\"", "\", ended for a call\""),
+                "session: live capture, source=VOICE_CALL in mono" to listOf(
+                    "Ln.i(\"session: live capture, source=\" + RecordingSession.AUDIO_SOURCE + \" in \" + form.wire",
+                    "AUDIO_SOURCE = AudioSource.VOICE_CALL", "MONO(\"mono\")",
+                ),
+                "voice call; not silenced; from telephony; opened" to listOf(
+                    "case 4: return \"voice call\";", "\"not silenced\") + \"; from \" + device(device)",
+                    "case 18: return \"telephony\";", "line += \"; opened \" + opened.words();",
+                ),
+                "Hz mono" to listOf("rate + \" Hz \"", "channels == 1 ? \"mono\""),
+                // Copy a report's lines, each logged behind the debug op's
+                // name, which mono_capture strips to read the report whole.
+                "diag[callreport]" to listOf("\"diag[\$op] \$it\"", "\"callreport\" -> CallReportOp"),
                 "answering machine - not answering: whose calls to keep" to
                     listOf(machineSays, "whose calls to keep leaves this caller out"),
                 "not answering: paused after an emergency call" to
@@ -371,10 +426,6 @@ class LogLinesTest {
                 "setup: grant -> GRANTED" to listOf(grant, "Outcome.GRANTED"),
                 "keepalive: Wi-Fi run" to keepalive,
                 "keepalive: run (attempt" to keepalive,
-                "revive: port 5555 opened" to
-                    listOf("\"revive: port \$port \${if (opened) \"opened\" else ") + port,
-                "revive: connecting on port 5555, no Wi-Fi" to
-                    listOf("\"revive: connecting on port \${StartWithoutWifi.PORT}, no Wi-Fi\"") + port,
                 "backgroundkill: on open" to listOf("\"backgroundkill: \$where; \"", "checkOwnRecords(app, \"on open\")"),
                 "started stopped true" to
                     listOf("\"started stopped \${if (fromDaemon) \"not read (the recorder judged)\" else leftStopped}; \""),

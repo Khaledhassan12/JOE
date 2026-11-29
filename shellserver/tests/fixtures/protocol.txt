@@ -34,6 +34,7 @@ I	"WIRELESS already-off"	"WIRELESS already-off"	WIRELESS already-off
 I	"WIRELESS usb-off"	"WIRELESS usb-off"	WIRELESS usb-off
 I	"WIRELESS refused"	"WIRELESS refused"	WIRELESS refused
 Z	startsWith("QUALITY ")	"QUALITY "	QUALITY 32000
+f	startsWith("FORM ")	"FORM "	FORM mono
 U	startsWith("USB default ")	"USB default "	USB default 4
 U	"USB setting"	"USB setting"	USB setting
 U	"USB busy"	"USB busy"	USB busy
@@ -54,6 +55,7 @@ H	startsWith("HAND ")	"HAND none"	HAND none
 GQ	startsWith("GREETING ")	Wire.greeting(Greeting.present()	GREETING 96000
 GR	"TAKE recording"	"TAKE recording"	TAKE recording
 GR	"TAKE recording"	"TAKE busy"	TAKE busy
+GR	"TAKE call"	"TAKE call"	TAKE call
 GS	startsWith("TAKE ")	Wire.taken(Greeting.stopTake())	TAKE 96000
 GP	"GREETING ${pcm.size}"	Wire.greeting(Greeting.FILE.length())	GREETING 96000
 GD	-	Wire.greeting(0)	GREETING 0

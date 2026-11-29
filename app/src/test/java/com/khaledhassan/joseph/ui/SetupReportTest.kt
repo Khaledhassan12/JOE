@@ -26,7 +26,7 @@ class SetupReportTest {
         ),
         port = 0,
         failure = null,
-        legacy = "ConnectException: failed to connect to /127.0.0.1 (port 5555): ECONNREFUSED",
+        classic = listOf(AdbTransport.ClassicTry(5_555, "ConnectException: failed to connect to /127.0.0.1 (port 5555): ECONNREFUSED")),
     )
 
     private fun report(attempts: List<AdbTransport.Attempt>, finishFailed: String? = null) = SetupReport.text(
@@ -61,7 +61,7 @@ class SetupReportTest {
     @Test fun itsPhoneLineIsTheCallReportsToo() {
         val callReport = com.khaledhassan.joseph.capture.LastCallReport.text(
             "1.9", "motorola motorola edge 50 neo", "Android 15 (API 35), build V1UI35H.11-27-5",
-            emptyList(), tracking = false, answering = false, recorder = null,
+            emptyList(), tracking = false, answering = false, monoCalls = false, recorder = null,
         )
         assertEquals(callReport.lines()[1], report(emptyList()).lines()[1])
     }

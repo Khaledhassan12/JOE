@@ -82,19 +82,25 @@ fun WhenOffScreen(state: UiState, vm: MainViewModel, modifier: Modifier = Modifi
  * (StartWithoutWifi). Said with the switch on, and with it off while the port
  * is open all the same - a computer's `adb tcpip`, or a close that did not
  * take - where pointing at the switch would contradict the lines above,
- * which say Back on: anywhere. The choice applies at the next off: On puts
- * back what the last off switched off, whatever this says by then.
+ * which say Back on: anywhere; someone else's port the same way with the
+ * switch on, as it is not the switch's. Named by its number, as Settings
+ * names it. The choice applies at the next off: On puts back what the last
+ * off switched off, whatever this says by then.
  */
 internal fun whenOffFooter(state: UiState): List<String> = listOfNotNull(
     Strings.get(R.string.whenoff_some_banking_apps_won_t),
     Strings.get(R.string.whenoff_wireless_debugging_is_off_while),
     when {
-        state.startWithoutWifi ->
-            Strings.get(R.string.whenoff_with_start_without_wi_fi)
         // Not "is open": with all debugging off adbd is stopped, and nothing
-        // listens until On (as the Settings summary says).
-        state.portSet ->
-            Strings.get(R.string.whenoff_debugging_port_5555_stays_open)
+        // listens until On (as the Settings summary says). Someone else's
+        // port first: open until a restart whatever the switch says.
+        state.portSet && (!state.portOurs || !state.startWithoutWifi) ->
+            Strings.get(
+                R.string.whenoff_debugging_port_5555_stays_open,
+                portWords(state.portNumber).replaceFirstChar { it.uppercase() },
+            )
+        state.startWithoutWifi ->
+            Strings.get(R.string.whenoff_with_start_without_wi_fi, portWords(state.portNumber))
         else ->
             Strings.get(R.string.whenoff_to_turn_back_on_away)
     },

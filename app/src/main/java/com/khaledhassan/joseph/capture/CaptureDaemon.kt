@@ -77,8 +77,11 @@ object CaptureDaemon {
         context: Context,
         onWifi: Boolean = NetworkRevive.onWifi(context),
     ): StartWithoutWifi.PortStep? = PortChange.portChangeDue(context, onWifi)
-    internal fun portChangeOver(change: StartWithoutWifi.PortStep?, connectedPort: Int): StartWithoutWifi.PortStep? =
-        PortChange.portChangeOver(change, connectedPort)
+    internal fun portChangeOver(
+        change: StartWithoutWifi.PortStep?,
+        connectedPort: Int,
+        classic: List<Int>,
+    ): StartWithoutWifi.PortStep? = PortChange.portChangeOver(change, connectedPort, classic)
     internal fun wirelessDebuggingStep(
         cableStoppedAdbd: Boolean,
         on: Boolean,
@@ -117,6 +120,7 @@ object CaptureDaemon {
     suspend fun setVoipApps(context: Context): Boolean = DaemonClient.setVoipApps(context)
     suspend fun setTracking(context: Context): Boolean = DaemonClient.setTracking(context)
     suspend fun setQuality(context: Context): Boolean = DaemonClient.setQuality(context)
+    suspend fun setCallForm(context: Context): Boolean = DaemonClient.setCallForm(context)
     suspend fun allowListener(context: Context): Boolean? = DaemonClient.allowListener(context)
     suspend fun setAnswering(context: Context): Boolean = DaemonClient.setAnswering(context)
     suspend fun skipCall(context: Context, skip: Boolean): Boolean = DaemonClient.skipCall(context, skip)
@@ -124,7 +128,7 @@ object CaptureDaemon {
     suspend fun goAhead(context: Context, delayMs: Int, rangAt: Long): String? = DaemonClient.goAhead(context, delayMs, rangAt)
     suspend fun handOver(context: Context, talk: Boolean): Boolean = DaemonClient.handOver(context, talk)
     suspend fun greetingBytes(context: Context): Long? = DaemonClient.greetingBytes(context)
-    suspend fun startTake(context: Context): Boolean = DaemonClient.startTake(context)
+    suspend fun startTake(context: Context): DaemonClient.TakeStart = DaemonClient.startTake(context)
     suspend fun stopTake(context: Context): Long? = DaemonClient.stopTake(context)
     suspend fun fetchTake(context: Context): ByteArray? = DaemonClient.fetchTake(context)
     suspend fun uploadGreeting(context: Context, pcm: ByteArray): Boolean = DaemonClient.uploadGreeting(context, pcm)

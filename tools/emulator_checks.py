@@ -90,6 +90,16 @@ through the real app and daemon, checking what each one leaves behind:
   quality     three Quality choices, each the rate the recorder starts the
               next call at, and a new recorder taking the choice from its
               environment
+  mono-capture  Phone calls in mono switched on as a person does: the next
+              call recorded by the call capture in mono, as long as the call,
+              with sound, said so in its report, the self-test refused while
+              it records and passing in mono after, a new recorder taking
+              mono from its environment; switched off, the next call in
+              stereo again (issue #145)
+  side-capture  a greeting take on the recorder ended by a call that rings
+              in and is answered during it, its microphone let go before the
+              call's capture opens and the take kept as far as it got; no
+              take during the call; the call saved whole (1.13.1)
   background-playback  a recording played from its row goes on with the
               screen off, called only "Call recording" while the phone is
               locked and by its caller again once unlocked; a call ringing
@@ -181,6 +191,13 @@ through the real app and daemon, checking what each one leaves behind:
               (Android's own list of what each app may see: the manifest's
               <queries>, issue #93), and from Android 14 Settings' Messenger
               calls lists them as Telegram (telegram.org) and Telegram Beta
+  new-messengers  imo, imo HD, imo Lite, Messenger, Google Voice, Zoom and
+              WeChat - stand-ins of their package names, built here - are
+              visible to JemRec and, from Android 14, listed in Settings by
+              name, Zoom with its line on why a recording may fail; a
+              stand-in call as imo is recorded and tagged imo, and one played
+              as media and one that never sets the audio mode are not, with
+              Copy a report saying why
   newest-version  Settings' About shows the installed version, as the
               package says it, and Check Updates opens its sheet with an
               answer (a version to install, none, or no reach to GitHub)
@@ -287,10 +304,12 @@ import fcntl
 import hashlib
 import html
 import os
+import random
 import re
 import shlex
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
@@ -312,10 +331,26 @@ UA_DIALLED = "0501234567"  # a Ukrainian mobile number, as dialled there
 USB_GUARD = "jemrec_usb_guard"  # the snapshot usb_debugging comes back to
 
 serial = "emulator-5554"
+# The emulator's own serial, for its console (`adb emu`): [serial] is a tcp
+# one while a check follows adbd to a port other than 5555 (follow_port).
+home_serial = serial
 
 
 def adb(*args, check=False, text=True, input=None, timeout=120):
-    r = subprocess.run(["adb", "-s", serial, *args], capture_output=True, text=text, input=input, timeout=timeout)
+    if args and args[0] == "emu":
+        target = home_serial
+    else:
+        if _door:
+            # While adb follows adbd to another port (follow_port), the way a
+            # command would take can be gone: with Start without Wi-Fi on, a
+            # revive may move adbd at any moment. One did just after the
+            # Allow tap; the check's next read ran on the emulator's own
+            # transport, gone, until its time was up, and the cleanup's logcat
+            # hung its full 120 s (the Android 12 AVD, 2026-11-28). Every
+            # command goes by whichever way answers now.
+            wait_for(reach, 30, "adb to the emulator, by either way")
+        target = serial
+    r = subprocess.run(["adb", "-s", target, *args], capture_output=True, text=text, input=input, timeout=timeout)
     if check and r.returncode != 0:
         raise RuntimeError(f"adb {' '.join(args)}: {r.stderr or r.stdout}")
     return r.stdout if text else r.stdout
@@ -346,9 +381,11 @@ def wait_log(pattern, timeout, what):
 # --- refusing anything but an emulator ------------------------------------------
 
 def only_an_emulator():
+    # The serial given: a door followed (follow_left_open) is that emulator's
+    # own, forwarded by its console.
     qemu = sh("getprop ro.kernel.qemu").strip() or sh("getprop ro.boot.qemu").strip()
-    if not serial.startswith("emulator-") or qemu != "1":
-        sys.exit(f"{serial} is not an emulator - these checks place calls; refusing.")
+    if not home_serial.startswith("emulator-") or qemu != "1":
+        sys.exit(f"{home_serial} is not an emulator - these checks place calls; refusing.")
 
 
 # Every wait capped, as adb's are: a build that hangs would otherwise hold
@@ -450,11 +487,145 @@ def recorder_answers():
 
 def adb_ready():
     """This adb's connection to the emulator, which every adbd restart or
-    stop takes away for a moment or longer."""
+    stop takes away for a moment or longer - by whichever way answers, while
+    a check follows adbd to another port (follow_port)."""
+    if _door:
+        return reach()
     try:
         return adb("get-state", timeout=5).strip() == "device"
     except subprocess.TimeoutExpired:
         return False
+
+
+# adbd's classic door on a number other than 5555 - Start without Wi-Fi's own
+# since 1.11 (StartWithoutWifi), or another app's: adbd then listens on that
+# number alone (AOSP daemon/main.cpp), and the emulator's own adb transport,
+# its 5555, goes offline until adbd is back on 5555. The emulator's console
+# forwards a free port of the Mac's to the number, and adb connects there.
+# Measured on the Android 16 AVD, 2026-11-27: `adb tcpip 23456` took
+# emulator-5554 offline; `emu redir add tcp:23456:23456` and `adb connect
+# 127.0.0.1:23456` reached it; `adb usb` brought emulator-5554 back.
+_door = None
+
+
+def own_port_for_check():
+    """JemRec's own port in a check, in the range StartWithoutWifi picks it
+    from (61000-65535): this AVD's own number, the same at every run, so a
+    boot after a run cut short can follow adbd to it (follow_left_open). Set
+    by the check (set_prefs own_port) rather than read: once adbd is on it,
+    nothing on the Mac can ask the emulator which it is."""
+    name = avd or avd_name()
+    return 61_000 + int.from_bytes(hashlib.sha256(name.encode()).digest()[:4], "big") % 4_536
+
+
+def other_port_than(own):
+    """A number in the same range that is not [own]: someone else's port.
+    Opened by a computer's `adb tcpip`, it does not last past a boot."""
+    while (other := random.randint(61_000, 65_535)) == own:
+        pass
+    return other
+
+
+# Whether this run found adbd on its AVD's own number at the start
+# (follow_left_open), for set_up to close it once the switch is off.
+_left_open = False
+
+
+def follow_left_open():
+    """A run cut short in a port check leaves Start without Wi-Fi on with
+    this AVD's number set: the boot's first revive opens it, adbd listens
+    there alone, and the emulator's own transport is gone before set_up can
+    switch it off. Before, that AVD was lost to every run until it was
+    booted with --wipe (review round 1 of 1.11). The number is this AVD's
+    own (own_port_for_check), so it is followed here, at the start and after
+    every cold boot; set_up closes it once the switch is off
+    (close_left_open). A port opened only after this looks is not covered:
+    set_up fails, and its retry boots again and looks again."""
+    global _left_open
+    if not home_serial.startswith("emulator-"):
+        return  # only an emulator's console forwards a port; only_an_emulator says the rest
+    try:
+        wait_for(lambda: _state(home_serial) == "device", 20, "", step=1)
+        return
+    except TimeoutError:
+        pass
+    number = own_port_for_check()
+    print(f"{home_serial}: its own adb transport is gone: following adbd to this AVD's number, {number}, "
+          f"which a run cut short left open")
+    follow_port(number)
+    _left_open = True
+    wait_for(adb_ready, 60, f"adb to the emulator on {number}: none on its own transport or there - "
+                            f"boot it with --wipe")
+
+
+def close_left_open():
+    """The port follow_left_open found closed, as a computer's `adb usb`
+    does, and adb back on the emulator's own transport for the checks."""
+    global _left_open
+    adb("usb", timeout=30)
+    wait_for(lambda: _state(home_serial) == "device" and reach(), 60,
+             "the emulator's own adb transport back after adb usb")
+    unfollow_port()
+    _left_open = False
+    print(f"{home_serial}: the port left open closed, Start without Wi-Fi off; adb back on its own transport")
+
+
+def follow_port(*numbers):
+    """From now on, adb reaches the emulator on adbd's port - any of
+    [numbers] - whenever its own transport is gone (adb_ready, reach): a free
+    port of the Mac's forwarded to each by the emulator's console. More than
+    one where a check guards against adbd moving to another: following only
+    the one meant, a regression lost the AVD, and the cleanup with it (review
+    round 1 of 1.11). Until unfollow_port()."""
+    global _door
+    unfollow_port()
+    doors = []
+    for number in numbers:
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            host = s.getsockname()[1]
+        said = adb("emu", "redir", "add", f"tcp:{host}:{number}", timeout=15)
+        if "OK" not in said:
+            raise RuntimeError(f"the emulator's console would not forward {host} to {number}: {said.strip()}")
+        doors.append((number, f"127.0.0.1:{host}", host))
+        _door = doors
+
+
+def unfollow_port():
+    """The doors gone, and adb back on the emulator's own transport."""
+    global _door, serial
+    for _, away, host in _door or []:
+        quietly(subprocess.run, ["adb", "disconnect", away], capture_output=True, timeout=15)
+        quietly(adb, "emu", "redir", "del", f"tcp:{host}", timeout=15)
+    _door = None
+    serial = home_serial
+
+
+def _state(target):
+    try:
+        return subprocess.run(["adb", "-s", target, "get-state"], capture_output=True, text=True,
+                              timeout=5).stdout.strip()
+    except subprocess.TimeoutExpired:
+        return ""
+
+
+def reach():
+    """[serial] pointed at whichever way to the emulator answers now: its own
+    transport (adbd on 5555), or the door followed. True if one does."""
+    global serial
+    if _state(home_serial) == "device":
+        serial = home_serial
+        return True
+    for _, away, _ in _door or []:
+        if _state(away) != "device":
+            try:
+                subprocess.run(["adb", "connect", away], capture_output=True, timeout=10)
+            except subprocess.TimeoutExpired:
+                continue
+        if _state(away) == "device":
+            serial = away
+            return True
+    return False
 
 
 def connect_app():
@@ -569,6 +740,17 @@ def set_up(apk):
     # And stall_told's audio server held stopped: every recording in the run
     # after it would block (review round 12).
     quietly(su, "p=$(pidof audioserver) && kill -CONT $p")
+    # And the PIN of a lock check cut short (ask_button,
+    # usb_default_lock): kept across cold boots, it leaves the user locked
+    # after each one - no contacts provider, so set_up failed at add_contact
+    # on the Android 12 AVD, run after run, after a run stopped mid-check
+    # (2026-11-28). Cleared with the checks' own PIN and the lock screen put
+    # back off, as the checks leave it; the user unlocks only at the next
+    # boot, which the failed setup's retry makes.
+    if "RUNNING_LOCKED" in sh("dumpsys user | grep -m1 'State:'"):
+        quietly(sh, f"locksettings clear --old {LOCK_PIN}")
+        quietly(sh, "locksettings set-disabled true")
+        raise RuntimeError("the user was locked: a PIN left by a check cut short, cleared - boot again")
     print(f"installing {apk}")
     adb("install", "-r", apk, check=True)
     for permission in ("READ_CALL_LOG", "READ_CONTACTS", "POST_NOTIFICATIONS"):
@@ -597,6 +779,10 @@ def set_up(apk):
     # 16 AVD's next boot, whose first revive opened the port before
     # start_without_wifi was watching (2026-10-28).
     set_prefs(start_without_wifi=False)
+    # And a port a run cut short left open at this boot, closed now the
+    # switch is off (follow_left_open).
+    if _left_open:
+        close_left_open()
     # And the screenshots' invented calls off (tools/shoot.py, DemoRecordings):
     # left on, the waveforms are the invented ones and nothing is kept - the
     # waveform check failed on the Android 12 and 13 AVDs, 2026-10-23.
@@ -641,11 +827,24 @@ def set_up(apk):
 
 
 def add_contact(name, number):
-    """A contact, if this emulator has none with the number yet."""
-    if number in sh("content query --uri content://com.android.contacts/data/phones --projection data1"):
+    """A contact, if this emulator has none with the number yet. The
+    contacts provider is waited for, and so is the raw contact the insert
+    makes: on the Android 12 AVD booted next to another (2026-11-28), set_up
+    found none listed right after the insert, twice running, the provider
+    having said "user not unlocked" at boot - read so, not shown."""
+    def phones():
+        out = sh("content query --uri content://com.android.contacts/data/phones --projection data1")
+        return out if "Error while accessing provider" not in out and "Exception" not in out else ""
+
+    if number in wait_for(phones, 120, "the contacts provider to answer", step=2):
         return
-    sh("content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:")
-    raw = max(int(x) for x in re.findall(r"_id=(\d+)", sh("content query --uri content://com.android.contacts/raw_contacts --projection _id")))
+
+    def raw_contact():
+        sh("content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:")
+        ids = re.findall(r"_id=(\d+)", sh("content query --uri content://com.android.contacts/raw_contacts --projection _id"))
+        return max(int(x) for x in ids) if ids else None
+
+    raw = wait_for(raw_contact, 60, "the contacts provider to take a raw contact", step=3)
     sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{raw} "
        f"--bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:{name}")
     sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{raw} "
@@ -1989,6 +2188,162 @@ def _quality(said):
     spawned = re.search(r"recording: quality 128 kbps\s*$", sh("cat /data/local/tmp/jemrec-capture.out"), re.M)
     assert spawned, "the new recorder did not take 128 kbps from its environment"
     return "; ".join(said) + "; a new recorder at 128 kbps from its environment"
+
+
+MONO_ON = "Both sides in one channel. Turn off if calls come out silent"
+MONO_OFF = "Turn on if phone calls come out with only your voice"
+
+
+def mono_capture():
+    """Settings' Phone calls in mono reaches the recorder and the call (issue
+    #145). Switched on as a person switches it, the recorder is told mono;
+    the next phone call is recorded by the call capture in mono - the
+    recorder's log, and the call's report, which says the format Android
+    opened - the file as long as the call, stereo still (the recorder puts
+    the one channel in both), with sound in it; the self-test passes in mono;
+    a new recorder takes mono from its environment; switched off again, the
+    next call is stereo. The emulator's call capture gives one fixed signal
+    whichever way it is asked (tmp/issue-145 measurements), so whose voice
+    each form carries is for a phone to say, not this."""
+    set_prefs(phone_calls_mono=None)
+    start_recorder()
+    try:
+        return _mono_capture()
+    finally:
+        # Off for the checks after it, set first: the preference goes by a
+        # broadcast, which a force-stopped app does not take (quality).
+        quietly(set_prefs, phone_calls_mono=None)
+        sh(f"am force-stop {PKG}")
+        start_recorder_after()
+
+
+def side_capture():
+    """A greeting take - a capture of the recorder's own outside a call's
+    recording (its SideCapture) - ended by a call that begins during it,
+    its microphone let go before the call's capture opens, the take kept as
+    far as it got; none started during the call; and the call recorded whole
+    (1.13.1). A second capture beside a call's can cost the call a side
+    (CallVault, a OnePlus 12) - never seen on an emulator, so what is checked
+    is the order, from the recorder's own lines, and the call's length. The
+    self-test's capture is the same slot (Calls.endSideCapturesLocked), but
+    its 0.2 s cannot be met by a call on cue: its unit tests stand for it
+    (SideCaptureTest, SelfTestCallTest)."""
+    lines = len(sh("cat /data/local/tmp/jemrec-capture.out").splitlines())
+    # The recorder's own lines from here on.
+    capture_log = lambda: "\n".join(sh("cat /data/local/tmp/jemrec-capture.out").splitlines()[lines:])
+
+    took = diag("take", "--es", "step", "start")
+    assert "started true" in took, f"the take did not start:\n{took}"
+    try:
+        wait_for(lambda: "greeting: recording a take" in capture_log(), 10, "the take to record")
+        time.sleep(1)
+        rings, answers = count(r"callwatch: ringing"), count(r"off-hook \(")
+        adb("emu", "gsm", "call", STRANGER_IN)
+        wait_more(r"callwatch: ringing", rings, 15, f"{STRANGER_IN} to ring")
+        time.sleep(2)
+        sh("input keyevent KEYCODE_CALL")
+        wait_more(r"off-hook \(", answers, 15, f"the call from {STRANGER_IN} to be answered")
+        # Not anchored at the line's end: one that says the take did not let
+        # go in time matches too, and fails on its own words below.
+        wait_for(lambda: "recording: the greeting take ended - a call began" in capture_log(),
+                 10, "the take to be ended for the call")
+        wait_for(lambda: re.search(r"recording: started at \d+ kbps", capture_log()), 10, "the call's capture to open")
+        text = capture_log()
+        assert "did not let go" not in text, f"the take did not let go of the microphone:\n{text[-2000:]}"
+        ended = text.index("recording: the greeting take ended - a call began")
+        opened = re.search(r"recording: started at \d+ kbps", text)
+        assert opened.start() > ended, f"the call's capture opened before the take ended:\n{text[-2000:]}"
+        kept = re.search(r"greeting: take of (\d+) ms, ended for a call", text)
+        assert kept and int(kept.group(1)) > 0, f"the take was not kept as far as it got:\n{text[-2000:]}"
+        again = diag("take", "--es", "step", "start")
+        assert "started false: call" in again, f"a take started during the call, or was refused for another reason:\n{again}"
+        assert "greeting: no take during a call" in capture_log(), "the recorder did not say why it took none"
+        time.sleep(5)
+        hang_up()
+        # Before any cleanup below: its diag clears the log the save is read from.
+        whole = exact("_in_")
+    finally:
+        quietly(diag, "take", "--es", "step", "stop")
+        # A check that failed half way leaves no call up for the next one.
+        quietly(end_any_call)
+        quietly(no_call_left)
+    return f"a take ended after {int(kept.group(1)) / 1000:.1f} s for a call, before its capture opened; " \
+           f"none taken during it; {whole}"
+
+
+def _mono_call(form, self_test=False):
+    """A phone call recorded with the recorder in [form]: its seconds, and its
+    report as Diagnostics' Copy a report builds it. With [self_test], the
+    self-test run while the call records, refused: a second call capture
+    beside a recording's can cost it a side (CallVault, a OnePlus 12)."""
+    sh("logcat -c")
+    if self_test:
+        before = count(r"off-hook \(")
+        sh(f"am start -a android.intent.action.CALL -d tel:{STRANGER_OUT}")
+        wait_more(r"off-hook \(", before, 15, f"the call to {STRANGER_OUT} to go off-hook")
+        time.sleep(2)
+        adb("emu", "gsm", "accept", STRANGER_OUT)
+        wait_log(r"recording: started at", 15, "the call's recording to start")
+        test = diag("selftest")
+        assert "FAIL" in test and "During a call this is expected" in test, f"the self-test in a call:\n{test}"
+        assert re.search(r"session: live capture refused: a call is being recorded or is up",
+                         sh("cat /data/local/tmp/jemrec-capture.out")), "the recorder did not refuse the capture"
+        time.sleep(4)
+        hang_up()
+    else:
+        dial(STRANGER_OUT, ring_s=2, talk_s=8)
+    _, seconds, name = saved()
+    # The recorder's own file: the self-test's diag cleared logcat after it.
+    assert re.search(rf"recording: started at \d+ kbps, the call capture in {form}",
+                     sh("cat /data/local/tmp/jemrec-capture.out")), \
+        f"the recorder did not start the call in {form}"
+    data = adb("exec-out", f"cat '{RECORDINGS}/{name}'", text=False)
+    head = data.find(b"OpusHead")
+    assert head >= 0 and data[head + 9] == 2, f"{name}: not a stereo Opus file"
+    audio = ogg_pages(data)[2:]
+    length = audio[-1][1] / 48000
+    assert abs(length - seconds) < 1, f"{name}: ends at {length:.2f} s, saved as {seconds:.2f} s"
+    # One logcat line a line of the report, each behind logcat's own prefix:
+    # the report's lines as they are, for patterns across them.
+    report = diag("callreport")
+    return seconds, "\n".join(l.split("diag[callreport] ", 1)[1] for l in report.splitlines()
+                               if "diag[callreport] " in l)
+
+
+def _mono_capture():
+    sh("logcat -c")
+    open_settings_row("Phone calls in mono", MONO_ON, "Phone calls in mono switched on")
+    wait_log(r"call form: daemon says FORM mono\b", 15, "the recorder told mono")
+    sh("input keyevent KEYCODE_HOME")
+    seconds, report = _mono_call("mono", self_test=True)
+    level = re.search(r"the call capture in mono \(VOICE_CALL, 16 kHz\)(?:, audio mode \d+)?\n"
+                      r"\s+both channels \(mono\) (-[\d.]+) dB", report)
+    assert level and float(level.group(1)) > -40, f"no sound in the mono call capture:\n{report}"
+    opened = re.search(r"voice call; not silenced; from telephony; opened (\d+) Hz mono", report)
+    assert opened, f"the report does not say Android opened the call capture in mono:\n{report}"
+    said = [f"mono: {seconds:.1f} s at {level.group(1)} dB, opened {opened.group(1)} Hz mono, "
+            f"the self-test refused during it"]
+    test = diag("selftest")
+    assert "PASS" in test, f"the self-test in mono:\n{test}"
+    assert re.search(r"session: live capture, source=VOICE_CALL in mono", sh("cat /data/local/tmp/jemrec-capture.out")), \
+        "the self-test's capture was not in mono"
+    said.append("the self-test passes in mono")
+    # A recorder started now takes mono from its environment: its spawn
+    # line (Main), not the app's word after it (as quality).
+    sh("logcat -c")
+    start_recorder()
+    spawned = re.search(r"recording: phone calls in mono\s*$", sh("cat /data/local/tmp/jemrec-capture.out"), re.M)
+    assert spawned, "the new recorder did not take mono from its environment"
+    said.append("a new recorder in mono from its environment")
+    sh("logcat -c")
+    open_settings_row("Phone calls in mono", MONO_OFF, "Phone calls in mono switched off")
+    wait_log(r"call form: daemon says FORM stereo\b", 15, "the recorder told stereo")
+    sh("input keyevent KEYCODE_HOME")
+    seconds, report = _mono_call("stereo")
+    assert re.search(r"the call capture \(VOICE_CALL\)(?:, audio mode \d+)?\n\s+left (-[\d.]+) dB", report), \
+        f"the call after was not recorded in stereo:\n{report}"
+    said.append(f"off again: stereo, {seconds:.1f} s")
+    return "; ".join(said)
 
 
 # PlaybackState's states by number: Android 13 and older print the number
@@ -3466,7 +3821,7 @@ def _answer_questions(allow):
     raise RuntimeError("Android's Wi-Fi question would not go")
 
 
-def _refused_wifi_left_alone(port):
+def _refused_wifi_left_alone(port, own):
     """On a Wi-Fi Android has not allowed Wireless debugging on, with the
     switch on and the recorder up: the revive for the port asks once at most,
     and after Cancel no keep-alive asks again or opens the port - Android 12
@@ -3484,7 +3839,7 @@ def _refused_wifi_left_alone(port):
         diag("check", wait=120)
         time.sleep(2)
         assert not _questions(), "asked again after Cancel"
-        assert port() != "5555", "opened the port on a Wi-Fi Android refused"
+        assert port() != str(own), "opened the port on a Wi-Fi Android refused"
     sh("settings put global adb_wifi_enabled 1")
     wait_for(_questions, 15, "Android's question, to allow this Wi-Fi")
     _answer_questions(allow=True)
@@ -3810,10 +4165,10 @@ STANDIN_DIR = os.path.join(PROBE_DIR, "standin")
 STANDIN_CALL = "com.khaledhassan.joseph.standin.StandInCall"
 
 
-def standin_apk(into):
+def standin_apk(into, package=STANDIN):
     """The stand-in messenger (shellserver/probe/standin): an app named as
-    Telegram's telegram.org build, whose one activity holds a call as a
-    messenger's does - compiled here with javac and the SDK's d8."""
+    Telegram's telegram.org build - or [package] - whose one activity holds a
+    call as a messenger's does - compiled here with javac and the SDK's d8."""
     sdk = os.environ.get("ANDROID_HOME", os.path.expanduser("~/Library/Android/sdk"))
     tools = os.path.join(sdk, "build-tools", os.environ.get("BUILD_TOOLS", "36.0.0"))
     platform = os.path.join(sdk, "platforms", "android-36", "android.jar")
@@ -3828,7 +4183,7 @@ def standin_apk(into):
     subprocess.run([os.path.join(tools, "d8"), "--min-api", "31", "--lib", platform, "--output", into, *compiled],
                    check=True, capture_output=True, timeout=120)
     return stub_apk(
-        STANDIN, into,
+        package, into,
         application='<application android:label="Stand-in call">'
                     f'<activity android:name="{STANDIN_CALL}" android:exported="true"/></application>',
         permissions=("RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"),
@@ -3878,6 +4233,98 @@ def telegram_builds():
     finally:
         for package in installed:
             adb("uninstall", package)
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+# The messengers of 1.12, read from their APKs and never installed for real
+# (ARCHITECTURE, Messenger calls): package -> its name in Settings.
+NEW_MESSENGERS = {"com.imo.android.imoim": "imo", "com.imo.android.imoimhd": "imo HD",
+                  "com.imo.android.imoimlite": "imo Lite", "com.facebook.orca": "Messenger",
+                  "com.google.android.apps.googlevoice": "Google Voice", "us.zoom.videomeetings": "Zoom",
+                  "com.tencent.mm": "WeChat"}
+IMO = "com.imo.android.imoim"
+
+
+def new_messengers():
+    """1.12: imo, its HD and Lite builds, Messenger, Google Voice, Zoom and
+    WeChat. Stand-ins of each package name are visible to JemRec (the
+    manifest's <queries>); from Android 14, Settings' Messenger calls lists
+    each by its name, Zoom with its line on why a recording may fail. Then,
+    as imo: a stand-in call is recorded and tagged imo; one played as media
+    (imo on a Bluetooth route) and one that never sets the audio mode (Zoom
+    with Original sound) are not recorded, and Copy a report says why - the
+    call not taken, and which part of the rule it missed (NotTaken).
+    Removed after."""
+    sdk = int(sh("getprop ro.build.version.sdk").strip())
+    installed = []
+    workdir = tempfile.mkdtemp(prefix="jemrec-new-messengers-")
+    calls = sdk >= 34
+    try:
+        adb("install", "-r", "-g", standin_apk(workdir, IMO), check=True)
+        installed.append(IMO)
+        for package in NEW_MESSENGERS:
+            if package != IMO:
+                adb("install", "-r", stub_apk(package, workdir), check=True)
+                installed.append(package)
+        missing = set(NEW_MESSENGERS) - visible_to_jemrec()
+        assert not missing, f"hidden from JemRec: {sorted(missing)}"
+        if not calls:
+            return "visible to JemRec; messenger calls need Android 14, so Settings lists none here"
+        open_settings_row("Messenger calls", "Record calls in", "Messenger calls")
+        for name in NEW_MESSENGERS.values():
+            scroll_to(name)
+            assert on_screen(name), f"{name} not listed"
+        # A node's whole text, as Settings draws it (VoipApps' note for Zoom).
+        zoom_line = "May not be recorded with Original sound for musicians on"
+        scroll_to(zoom_line)
+        assert on_screen(zoom_line), "Zoom's line not under its switch"
+        said = "visible to JemRec, listed by name, Zoom's line shown"
+
+        set_prefs(voip_apps={IMO})
+        start_recorder()
+        sh("logcat -c")
+        sh(f"am start -n {IMO}/{STANDIN_CALL} --ei seconds 20")
+        wait_log(rf"voip: call in {IMO}(?! ended)", 20, "the stand-in's call taken as imo's")
+        wait_log(rf"voip: call in {IMO} ended", 40, "the stand-in's call to end")
+        _, _, name = saved()
+        assert re.search(r"_imo(?:_|\.| \()", name), f"saved as {name}, not tagged imo"
+        said += f"; a call recorded as {name}"
+
+        for media in (True, False):
+            what = "a call played as media" if media else "a call that never set the mode"
+            time.sleep(3)
+            sh("logcat -c")
+            sh(f"am start -n {IMO}/{STANDIN_CALL} --ei seconds 30 "
+               + ("--es usage media" if media else "--ez mode false"))
+            if media:
+                seen = wait_log(r"voip: a call not taken: (\S+) captured and played only (media)", 20,
+                                f"{what} said as not taken")
+            else:
+                seen = wait_log(r"voip: a call not taken: (\S+) played call audio and captured, "
+                                r"but the phone was not in a call's audio mode", 20, f"{what} said as not taken")
+            assert seen.group(1) == IMO, f"{what}: said of {seen.group(1)}"
+            assert not re.search(rf"voip: call in {IMO}", log()), f"{what} taken for a call"
+            report = diag("callreport")
+            assert "Last call not recorded: " in report, f"{what}: not in Copy a report:\n{report}"
+            if media:
+                why = re.search(r"(\S+) captured and played only (media)", report)
+            else:
+                why = re.search(r"(\S+) played call audio and captured, but the phone was not in a call's audio mode",
+                                report)
+            assert why and why.group(1) == IMO, f"{what}: Copy a report does not say why:\n{report}"
+            sh(f"am force-stop {IMO}")
+            said += f"; {what} not recorded, and Copy a report says why"
+        return said
+    except Exception as e:
+        raise RuntimeError(f"{e}\n{what_happened()}") from e
+    finally:
+        quietly(sh, f"am force-stop {IMO}")
+        if calls:
+            quietly(set_prefs, voip_apps=None)
+        for package in installed:
+            quietly(adb, "uninstall", package)
+        if calls:
+            start_recorder_after()
         shutil.rmtree(workdir, ignore_errors=True)
 
 
@@ -6120,21 +6567,25 @@ def wifi_back():
 
 
 def start_without_wifi():
-    """Start without Wi-Fi: on Wi-Fi, a revive has adbd open its classic port,
-    5555 (`tcpip:5555`, which sets service.adb.tcp.port - the property is what
-    is checked, since an emulator's adbd listens on 5555 whatever it says).
+    """Start without Wi-Fi: on Wi-Fi, a revive has adbd open its classic door
+    on JemRec's own number (`tcpip:N`, which sets service.adb.tcp.port - the
+    property is what is checked). Since 1.11 the number is JemRec's own,
+    picked once for the phone, not 5555; here it is set by the check
+    (own_port_for_check), and adb follows adbd to it (follow_port): on N,
+    adbd listens on N alone and the emulator's own transport is gone.
     Then, with Wi-Fi off, Turn all debugging off and back on (TurnOnLater, as
     in debugging_off) has the recorder started over that port; before 0.25
     that revive stopped at "not on Wi-Fi". Last, the switch off closes the
     port again on the next revive on Wi-Fi - over Wireless debugging only:
-    where the revive comes over 5555 itself, closing it would cut the only
-    line on a phone, so the port must be left open, and that is checked
-    instead. And first, where Android has not allowed Wireless debugging on
-    the AVD's Wi-Fi - on Android 12 always, its allowance taken back first
-    (_forget_wifi_allowed) - that a revive for the port alone does not ask
-    again once the question was cancelled, and leaves the port; then the
-    Wi-Fi is allowed for the rest. Guarded by the snapshot as debugging_off
-    is.
+    where the revive comes over the port itself, closing it would cut the
+    only line on a phone, so the port must be left open, and that is checked
+    instead (and then closed here, as a computer's `adb usb` would, for the
+    checks after). And first, where Android has not allowed Wireless
+    debugging on the AVD's Wi-Fi - on Android 12 always, its allowance taken
+    back first (_forget_wifi_allowed) - that a revive for the port alone does
+    not ask again once the question was cancelled, and leaves the port; then
+    the Wi-Fi is allowed for the rest. Guarded by the snapshot as
+    debugging_off is.
 
     Each revive here is the debug op "check", sent and not waited on: a
     kick to the keep-alive is not taken while it waits out a retry (as for
@@ -6142,8 +6593,12 @@ def start_without_wifi():
     any wait for the op's reply (diag_cut_off)."""
     if int(sh("getprop ro.build.version.sdk").strip()) < 33:
         _forget_wifi_allowed()
+    own = own_port_for_check()
     log_before = revive_log()
-    port = lambda: sh("getprop service.adb.tcp.port").strip()
+
+    def port():
+        wait_for(adb_ready, 30, "adb to the emulator, by either way")
+        return sh("getprop service.adb.tcp.port").strip()
 
     # Before the switch goes on: from then, any revive - the keep-alive's own
     # included - may open it, and rightly. One open already is an earlier
@@ -6151,10 +6606,9 @@ def start_without_wifi():
     # be lost with the guest's unwritten cache, and set_up's first revive
     # then opened the port before set_up switched it off (the 12 AVD,
     # 2026-10-28). Closed from here, as a computer's `adb usb` does.
-    if port() == "5555":
+    if port() not in ("", "0"):
         adb("usb", timeout=30)
-        adb("wait-for-device", timeout=60)
-        wait_for(lambda: adb_ready() and port() != "5555", 30, "an earlier run's port closed")
+        wait_for(lambda: adb_ready() and port() in ("", "0"), 60, "an earlier run's port closed")
     # Started before the switch goes on, and after any close above (adbd's
     # restart took the recorder). Opened with the switch on, JemRec has its
     # keep-alive open the port, restarting adbd under start_recorder's own
@@ -6162,95 +6616,107 @@ def start_without_wifi():
     # 4 s in, and took the bootstrap's broadcast with it (the 13, 16 and 17
     # AVDs, 2026-11-22). The port is opened below, by a revive asked for.
     start_recorder()
-    set_prefs(off_mode="ALL_DEBUGGING_OFF", start_without_wifi=True)
+    set_prefs(own_port=own, own_port_armed_boot=None, port_opened_boot=None, port_failed_boot=None,
+              port_close_failed_boot=None)
+    follow_port(own)
     try:
-        sh("settings put global development_settings_enabled 1")
-        # A revive on Wi-Fi opens the port - once Wi-Fi is joined, so one is
-        # asked for until it has, as for the close below. On a freshly booted
-        # Android 12 AVD, 2026-10-28, the revives three minutes after boot
-        # returned without opening it: Android had mobile data as its default
-        # network, and the app then took the joined Wi-Fi for none - fixed
-        # since (NetworkRevive.onWifi); the retries stay for a slow revive.
-        wait_wifi_connected()
-        # Asked of Android's list, not the switch: since 1.5 Wireless
-        # debugging is off between starts on an allowed Wi-Fi too.
-        refused = not _wifi_allowed()
-        if refused:
-            _refused_wifi_left_alone(port)
-
-        def opened():
-            diag_cut_off("check")
-            # adbd restarts for it, taking this adb connection a moment.
-            return wait_for(lambda: adb_ready() and port() == "5555", 30, "")
-
-        wait_for(lambda: _quietly(opened), 90, "adbd's classic port set", step=0)
-        wait_for(recorder_answers, 60, "the recorder back after adbd's restart")
-        # Not adbd's own answer, which its restart can cut off (on the Honor
-        # and the 17 AVD, 2026-10-28): the property read back after it.
-        assert "revive: port 5555 opened" in revive_since(log_before), \
-            "the app never opened the port"
-        before = daemon_pid()
-        wifi_on(False)
-        wait_wifi_off()
-        if "OK" not in adb("emu", "avd", "snapshot", "save", USB_GUARD):
-            raise RuntimeError("no snapshot to come back to; not switching debugging off")
+        set_prefs(off_mode="ALL_DEBUGGING_OFF", start_without_wifi=True)
         try:
-            diag_cut_off("switch", "--ez", "on", "false", "--ei", "back_after_s", "30")
-            time.sleep(5)
+            sh("settings put global development_settings_enabled 1")
+            # A revive on Wi-Fi opens the port - once Wi-Fi is joined, so one is
+            # asked for until it has, as for the close below. On a freshly booted
+            # Android 12 AVD, 2026-10-28, the revives three minutes after boot
+            # returned without opening it: Android had mobile data as its default
+            # network, and the app then took the joined Wi-Fi for none - fixed
+            # since (NetworkRevive.onWifi); the retries stay for a slow revive.
+            wait_wifi_connected()
+            # Asked of Android's list, not the switch: since 1.5 Wireless
+            # debugging is off between starts on an allowed Wi-Fi too.
+            refused = not _wifi_allowed()
+            if refused:
+                _refused_wifi_left_alone(port, own)
 
+            def opened():
+                diag_cut_off("check")
+                # adbd restarts for it, onto JemRec's number: adb follows.
+                return wait_for(lambda: adb_ready() and port() == str(own), 30, "")
+
+            wait_for(lambda: _quietly(opened), 90, "adbd's classic door on JemRec's number", step=0)
+            wait_for(recorder_answers, 60, "the recorder back after adbd's restart")
+            # Not adbd's own answer, which its restart can cut off (on the Honor
+            # and the 17 AVD, 2026-10-28): the property read back after it.
+            assert f"revive: port {own} opened" in revive_since(log_before), \
+                "the app never opened the port"
+            before = daemon_pid()
+            wifi_on(False)
+            wait_wifi_off()
+            if "OK" not in adb("emu", "avd", "snapshot", "save", USB_GUARD):
+                raise RuntimeError("no snapshot to come back to; not switching debugging off")
             try:
-                wait_for(lambda: adb_ready() and global_setting("adb_enabled") == "1", TURN_ON_LATER_S, "")
-            except TimeoutError:
-                back_from_snapshot("debugging never came back on")
+                diag_cut_off("switch", "--ez", "on", "false", "--ei", "back_after_s", "30")
+                time.sleep(5)
+
+                try:
+                    wait_for(lambda: adb_ready() and global_setting("adb_enabled") == "1", TURN_ON_LATER_S, "")
+                except TimeoutError:
+                    back_from_snapshot("debugging never came back on")
+            finally:
+                adb("emu", "avd", "snapshot", "delete", USB_GUARD)
+            after = wait_for(daemon_pid, 60, "a recorder process")
+            wait_for(recorder_answers, 30, "the recorder answering")
+            text = revive_since(log_before)
+            assert f"revive: connecting on port {own}, no Wi-Fi" in text, "the On did not come back over the port"
+            assert after != before, "the same recorder: it never went"
+            assert "Wi-Fi is disabled" in sh("dumpsys wifi | grep -m1 'Wi-Fi is'"), "Wi-Fi came back on during the check"
+            assert port() == str(own), "the port did not outlive debugging going off and on"
         finally:
-            adb("emu", "avd", "snapshot", "delete", USB_GUARD)
-        after = wait_for(daemon_pid, 60, "a recorder process")
-        wait_for(recorder_answers, 30, "the recorder answering")
-        text = revive_since(log_before)
-        assert "revive: connecting on port 5555, no Wi-Fi" in text, "the On did not come back over the port"
-        assert after != before, "the same recorder: it never went"
-        assert "Wi-Fi is disabled" in sh("dumpsys wifi | grep -m1 'Wi-Fi is'"), "Wi-Fi came back on during the check"
-        assert port() == "5555", "the port did not outlive debugging going off and on"
+            # Not in place of whatever failed the check: with adb gone, these
+            # would raise and hide it (as hide_developer_options guards its own).
+            try:
+                wifi_on(True)
+                quietly(set_prefs, off_mode=None, start_without_wifi=False)
+            except Exception as e:
+                print(f"     (Wi-Fi or the switch could not be put back afterwards: {e})")
+        # Switched off, the port it opened is closed at the next revive on Wi-Fi,
+        # or left open where that revive came over the port itself. Wi-Fi
+        # "connected" can come a moment before Android lists the network a revive
+        # looks for, and then that revive rightly leaves the port for a later one
+        # - so a revive is asked for again until one has decided.
+        wait_wifi_connected(what="Wi-Fi connected again")
+        log_close = revive_log()
+
+        def decided():
+            if not adb_ready():
+                return False
+            if port() == "0":
+                return "closed"
+            return "left" if "left open: connected over it" in revive_since(log_close) else False
+
+        def settled():
+            diag_cut_off("check")
+            return wait_for(decided, 30, "")
+
+        outcome = wait_for(lambda: _quietly(settled), 90, "the port closed, or left over its own connection", step=0)
+        wait_for(recorder_answers, 60, "the recorder up after the switch went off")
+        # That revive switched Wireless debugging on, on the Wi-Fi joined again,
+        # and the recorder off once it was up (1.5).
+        wait_for(lambda: adb_ready() and global_setting("adb_wifi_enabled") == "0", 30,
+                 "Wireless debugging off again after the last start")
+        first = ("on a Wi-Fi not allowed, asked no more after Cancel and left the port; allowed, "
+                 if refused else "")
+        if outcome == "left":
+            assert port() == str(own), "left open, yet the port is gone"
+            return (first + f"port {own} opened on Wi-Fi; with Wi-Fi off, all debugging off and back on over it; "
+                    "switched off, left open: the revive came over it (no Wireless debugging on this AVD's Wi-Fi)")
+        return (first + f"port {own} opened on Wi-Fi; with Wi-Fi off, all debugging off and back on over it; "
+                "closed when switched off")
     finally:
-        # Not in place of whatever failed the check: with adb gone, these
-        # would raise and hide it (as hide_developer_options guards its own).
-        try:
-            wifi_on(True)
-            quietly(set_prefs, off_mode=None, start_without_wifi=False)
-        except Exception as e:
-            print(f"     (Wi-Fi or the switch could not be put back afterwards: {e})")
-    # Switched off, the port it opened is closed at the next revive on Wi-Fi,
-    # or left open where that revive came over the port itself. Wi-Fi
-    # "connected" can come a moment before Android lists the network a revive
-    # looks for, and then that revive rightly leaves the port for a later one
-    # - so a revive is asked for again until one has decided.
-    wait_wifi_connected(what="Wi-Fi connected again")
-    log_close = revive_log()
-
-    def decided():
-        if not adb_ready():
-            return False
-        if port() == "0":
-            return "closed"
-        return "left" if "left open: connected over it" in revive_since(log_close) else False
-
-    def settled():
-        diag_cut_off("check")
-        return wait_for(decided, 30, "")
-
-    outcome = wait_for(lambda: _quietly(settled), 90, "the port closed, or left over its own connection", step=0)
-    wait_for(recorder_answers, 60, "the recorder up after the switch went off")
-    # That revive switched Wireless debugging on, on the Wi-Fi joined again,
-    # and the recorder off once it was up (1.5).
-    wait_for(lambda: adb_ready() and global_setting("adb_wifi_enabled") == "0", 30,
-             "Wireless debugging off again after the last start")
-    first = ("on a Wi-Fi not allowed, asked no more after Cancel and left the port; allowed, "
-             if refused else "")
-    if outcome == "left":
-        assert port() == "5555", "left open, yet the port is gone"
-        return (first + "port opened on Wi-Fi; with Wi-Fi off, all debugging off and back on over 5555; switched "
-                "off, left open: the revive came over 5555 itself (no Wireless debugging on this AVD's Wi-Fi)")
-    return first + "port opened on Wi-Fi; with Wi-Fi off, all debugging off and back on over 5555; closed when switched off"
+        # Never left on JemRec's number for the checks after: their adb is the
+        # emulator's own transport, on 5555.
+        if quietly(port) not in ("", "0", None):
+            quietly(adb, "usb", timeout=30)
+            quietly(wait_for, lambda: _state(home_serial) == "device", 60, "the emulator's own adb back")
+        unfollow_port()
 
 
 def port_opened_elsewhere():
@@ -6293,17 +6759,14 @@ def port_opened_elsewhere():
         return "theirs" if theirs in dump else "plain" if plain in dump else None
 
     # An earlier check's port, or an earlier run's, closed as a computer would -
-    # and JemRec's notes of it forgotten. start_without_wifi can pass with its
-    # port left open (the revive came over it), so JemRec still counts the
-    # port opened this boot as its own: a port set again after `adb usb` would
-    # be taken for JemRec's, said as such and closed (review round 1, 1.10;
-    # 2 of 34 passes of start_without_wifi ended that way). That a computer's
-    # `adb usb` then `adb tcpip` in one boot is taken for JemRec's port is a
-    # known limit (tmp/release-1.10/PLAN.md, out of scope), not checked here.
-    # The switch off first: left on (a cleanup that failed), the revive after
-    # the close's adbd restart would open the port again (review round 2).
+    # and JemRec's notes of it forgotten: a 5555 that 1.10 opened this boot
+    # (port_opened_boot) still counts as JemRec's until a restart. Since 1.11
+    # JemRec's own port is told by its number, and a computer's `adb usb` then
+    # `adb tcpip 5555` after it is checked in port_number_own. The switch off
+    # first: left on (a cleanup that failed), the revive after the close's
+    # adbd restart would open the port again (review round 2 of 1.10).
     set_prefs(start_without_wifi=False, off_mode="KEEP_DEBUGGING", port_opened_boot=None,
-              port_failed_boot=None, port_close_failed_boot=None)
+              own_port_armed_boot=None, port_failed_boot=None, port_close_failed_boot=None)
     if port() == "5555":
         close_port("an earlier port closed")
     start_recorder()
@@ -6348,6 +6811,222 @@ def port_opened_elsewhere():
     return ("adb tcpip 5555 with the switch off: JemRec left it, Settings said so "
             f"({'on the open screen, and reopened' if followed else 'reopened; the open screen kept the old line'}), "
             "When Joseph is off said anywhere; adb usb: the plain line again")
+
+
+def _start_without_wifi_line():
+    """Settings opened afresh, and what it shows down to the row below Start
+    without Wi-Fi, so that all of the switch's line is on screen."""
+    sh("input keyevent KEYCODE_WAKEUP")
+    sh("wm dismiss-keyguard")
+    sh(f"am force-stop {PKG}")
+    sh(f"am start -n {PKG}/.MainActivity")
+    tap_until("Settings", "Back", 30, "the Settings gear")
+    scroll_to("Hide the debugging notification")
+    return " ".join(html.unescape(t) for t in re.findall(r'text="([^"]*)"', ui()))
+
+
+def _port_checked_cleanly(port):
+    """Every port closed and every note of one forgotten, for a port check's
+    start - by `adb usb`, as a computer closes one."""
+    set_prefs(start_without_wifi=False, off_mode="KEEP_DEBUGGING", own_port_armed_boot=None,
+              port_opened_boot=None, port_failed_boot=None, port_close_failed_boot=None)
+    if port() not in ("", "0"):
+        adb("usb", timeout=30)
+        wait_for(lambda: adb_ready() and port() in ("", "0"), 60, "an earlier port closed")
+
+
+def _port_put_back(port):
+    """A port check's cleanup: the port closed, adb back on the emulator's own
+    transport, the switch off, the recorder up."""
+    if quietly(port) not in ("", "0", None):
+        quietly(adb, "usb", timeout=30)
+        quietly(wait_for, lambda: _state(home_serial) == "device", 60, "the emulator's own adb back")
+    unfollow_port()
+    quietly(wifi_on, True)
+    quietly(set_prefs, start_without_wifi=False, off_mode=None)
+    if not quietly(recorder_answers):
+        start_recorder_after()
+    quietly(sh, f"am force-stop {PKG}")
+
+
+def _revived_until_up(what):
+    """Revives asked for, each sent without waiting on its reply (adbd may be
+    restarting), until the recorder answers."""
+    def back():
+        diag_cut_off("check")
+        return wait_for(lambda: adb_ready() and recorder_answers(), 30, "")
+
+    wait_for(lambda: _quietly(back), 150, what, step=0)
+
+
+def port_number_own():
+    """1.11: whose port it is, told by its number. Start without Wi-Fi on, a
+    revive opens JemRec's own number N. Then, away from Wi-Fi - where the
+    switch turned off cannot close N yet - a computer's `adb usb` and
+    `adb tcpip 5555`, back to back. 1.10 kept a note per boot instead, took
+    that 5555 for its own, said so, and closed it at the next revive on Wi-Fi
+    (its review round 1). Now, back on Wi-Fi, JemRec leaves 5555, and
+    Settings says a computer or another app opened it. The number is set by
+    the check (own_port_for_check), adb following adbd to it (follow_port)."""
+    own = own_port_for_check()
+    theirs = "A computer or another app opened it"
+
+    def port():
+        wait_for(adb_ready, 30, "adb to the emulator, by either way")
+        return sh("getprop service.adb.tcp.port").strip()
+
+    _port_checked_cleanly(port)
+    set_prefs(own_port=own)
+    start_recorder()
+    allow_wifi()
+    follow_port(own)
+    try:
+        log_before = revive_log()
+        set_prefs(start_without_wifi=True)
+
+        def opened():
+            diag_cut_off("check")
+            return wait_for(lambda: adb_ready() and port() == str(own), 30, "")
+
+        wait_for(lambda: _quietly(opened), 90, "adbd on JemRec's own number", step=0)
+        wait_for(recorder_answers, 60, "the recorder back after adbd's restart")
+        assert f"revive: port {own} opened" in revive_since(log_before), "the app never opened its port"
+
+        # Away from Wi-Fi, switched off: nothing can be closed until Wi-Fi.
+        wifi_on(False)
+        wait_wifi_off()
+        set_prefs(start_without_wifi=False)
+        log_computer = revive_log()
+        # A computer's `adb usb` then `adb tcpip 5555`, back to back.
+        adb("usb", timeout=30)
+        wait_for(lambda: _state(home_serial) == "device", 60, "the emulator's own adb back after adb usb")
+        reach()
+        adb("tcpip", "5555", timeout=30)
+        wait_for(lambda: adb_ready() and port() == "5555", 60, "the port set by adb tcpip 5555")
+
+        # Back on Wi-Fi, where a port of JemRec's would be closed. No cable on
+        # an emulator to have the recorder looked at after adbd's restarts
+        # (CableWatch, on a phone): revives asked for until it is back, then
+        # two more on Wi-Fi with it up, where a close would be made. Sent
+        # without waiting for a reply: a close restarts adbd under the wait.
+        wifi_on(True)
+        wait_wifi_connected(what="Wi-Fi connected again")
+        _revived_until_up("the recorder back after adbd's restarts")
+        for _ in range(2):
+            diag_cut_off("check")
+            time.sleep(10)
+        wait_for(lambda: adb_ready() and recorder_answers(), 60, "the recorder up after the revives on Wi-Fi")
+        assert port() == "5555", "JemRec closed the port a computer opened"
+        assert "closing port" not in revive_since(log_computer), "JemRec asked adbd to close a port it did not open"
+        said = _start_without_wifi_line()
+        assert theirs in said and "port 5555" in said, f"Settings did not say whose port 5555 is: {said[:300]}"
+        return (f"JemRec's port {own} opened; away from Wi-Fi, switched off, a computer's adb usb and adb tcpip 5555 "
+                "back to back; on Wi-Fi again JemRec left 5555, and Settings said a computer or another app opened it")
+    finally:
+        _port_put_back(port)
+
+
+def port_other_used():
+    """1.11: a port someone else opened is used, not moved. Tasker's ADB Wifi
+    on a number of its own - here a computer's `adb tcpip P` - and then Start
+    without Wi-Fi switched on: before 1.11 JemRec asked adbd for 5555 at once
+    and moved the port, Tasker's gone; adbd listens on one at a time. Now
+    JemRec leaves P, Settings names P as someone else's, and with Wi-Fi off the
+    recorder starts over P."""
+    own = own_port_for_check()
+    other = other_port_than(own)
+
+    def port():
+        wait_for(adb_ready, 30, "adb to the emulator, by either way")
+        return sh("getprop service.adb.tcp.port").strip()
+
+    _port_checked_cleanly(port)
+    set_prefs(own_port=own)
+    start_recorder()
+    allow_wifi()
+    # JemRec's own number too: moved there by a regression, the AVD stays in
+    # reach, the assertion below says why, and the cleanup closes it.
+    follow_port(other, own)
+    try:
+        adb("tcpip", str(other), timeout=30)
+        wait_for(lambda: adb_ready() and port() == str(other), 60, f"the port set by adb tcpip {other}")
+        # No cable on an emulator to have the recorder looked at after adbd's
+        # restart (CableWatch, on a phone): revives asked for.
+        _revived_until_up("the recorder back after adbd's restart")
+        log_before = revive_log()
+        set_prefs(start_without_wifi=True)
+        # Revives on Wi-Fi, where JemRec's own would be opened - sent without
+        # waiting for a reply: an open restarts adbd under the wait.
+        for _ in range(2):
+            diag_cut_off("check")
+            time.sleep(10)
+        wait_for(lambda: adb_ready() and recorder_answers(), 60, "the recorder up after the revives on Wi-Fi")
+        assert port() == str(other), "JemRec moved a port someone else opened"
+        assert "opening port" not in revive_since(log_before), "JemRec asked adbd for its own port over another's"
+        said = _start_without_wifi_line()
+        assert f"Debugging port {other} is open" in said and "A computer or another app opened it" in said, \
+            f"Settings did not name the port in use: {said[:300]}"
+        # Away from Wi-Fi, the recorder lost: back over P.
+        wifi_on(False)
+        wait_wifi_off()
+        log_off = revive_log()
+        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        wait_for(lambda: not recorder_answers(), 15, "the recorder gone")
+        diag("check", wait=120)
+        wait_for(recorder_answers, 60, "the recorder back over the port, no Wi-Fi")
+        assert f"revive: connecting on port {other}, no Wi-Fi" in revive_since(log_off), \
+            "the revive did not go over the port someone else opened"
+        return (f"a computer's port {other} set first; switched on, JemRec left it and Settings named it; "
+                "with Wi-Fi off the recorder came back over it")
+    finally:
+        _port_put_back(port)
+
+
+def session_proof():
+    """1.11: every adb session JemRec makes shows it is the phone's shell
+    before anything goes over it (AdbTransport.prove, ShellProof): it reads
+    back a value JemRec has just written to its own external files folder,
+    which the phone's shell can read. The debug build's stand-in
+    (diag standin) answers as a session that is not the shell would: with it
+    on, a revive does not start the recorder, and its log says why. A connect
+    on the classic door - every start off Wi-Fi, and the reconnect after the
+    port changes - is let go the same way, and so is a session that answers
+    nothing, once the proof's time is up. With the stand-in off, the next
+    revive starts the recorder."""
+    start_recorder()
+    log_before = revive_log()
+    diag("standin", "--es", "as", "wrong")
+    # The session start_recorder made was proved when it was made, and a
+    # revive goes on using it: dropped, so that the next one is new (the
+    # Android 16 AVD, 2026-11-27, restarted the recorder over the old one).
+    diag("disconnect")
+    # The classic door adbd listens on: the port set, or an emulator's 5555.
+    set_port = sh("getprop service.adb.tcp.port").strip()
+    door = int(set_port) if set_port.isdigit() and int(set_port) > 0 else 5555
+    try:
+        sh("pkill -f '[c]om.jemcik.jemrec.shell.Main'")
+        wait_for(lambda: not recorder_answers(), 15, "the recorder gone")
+        diag("check", wait=120)
+        time.sleep(3)
+        assert not recorder_answers(), "the recorder was started over a session that did not show itself as the shell"
+        assert "did not show itself as the phone's shell" in revive_since(log_before), \
+            "the revive did not say why it started nothing"
+        said = diag("connect", "--ei", "port", str(door))
+        assert f"connect failed: the session on {door} did not show itself as the phone's shell" in said, said
+        # One that answers nothing: let go when the proof's time is up
+        # (AdbTransport.PROOF_MS, 10 s), and the line says how long it took.
+        diag("standin", "--es", "as", "silent")
+        said = diag("connect", "--ei", "port", str(door), wait=60)
+        assert "did not show itself as the phone's shell" in said, said
+        took = re.search(rf"connect: the session on {door} did not show itself as the phone's shell \((\d+) ms\)", log())
+        assert took and int(took.group(1)) >= 10_000, f"the silent session's proof: {took.group(0) if took else 'no line'}"
+    finally:
+        quietly(diag, "standin", "--es", "as", "none")
+    diag("check", wait=120)
+    wait_for(recorder_answers, 60, "the recorder back once sessions show themselves as the shell again")
+    return (f"with the debug stand-in, a revive started nothing and said why; a connect on {door} was let go, "
+            f"one answering wrong at once and one silent after {int(took.group(1)) / 1000:.1f} s; without it, "
+            "the next revive started the recorder")
 
 
 def background():
@@ -6429,7 +7108,7 @@ def self_test():
 CHECKS = [ringing, ringing_gap, unanswered, incoming, rules, succession, caller_id, number_names, self_test,
           answering, greeting_hangup, message_recorder_lost, answer_rules, answer_during_voip,
           answer_after_emergency, answer_takeover_ask_first, test_call_wifi, greeting_moves, app_call, mode_switch, app_call_in_front,
-          messenger_recorder_lost, waveform, decoder_pause, quality,
+          messenger_recorder_lost, waveform, decoder_pause, quality, mono_capture, side_capture,
           background_playback, both_ears, raise_to_listen, seek_preroll, one_window, process_death,
           recently_deleted, recently_deleted_folder, name_taken, looks, reinstall, cable, usb_debugging, adbd_stopped,
           hide_developer_options,
@@ -6437,15 +7116,18 @@ CHECKS = [ringing, ringing_gap, unanswered, incoming, rules, succession, caller_
           usb_default_lock, ask_button,
           refused_grant,
           listener_grant, keep_paired, pairing_card,
-          telegram_builds, newest_version, opus_valid, notifications_off, folder_lost,
+          telegram_builds, new_messengers, newest_version, opus_valid, notifications_off, folder_lost,
           killed_mid_save, early_end, doze,
           # Late, these three: they turn the emulator's Wi-Fi off and on, and
           # a simulated Wi-Fi that does not come back would fail every check
           # after them - so the checks after them start the recorder themselves.
           stopped_early, wifi_back, start_without_wifi,
-          # After it: it closes any port start_without_wifi left open, and has
-          # JemRec forget it opened one.
-          port_opened_elsewhere,
+          # After it, each closing any port and forgetting JemRec's notes
+          # first: a computer's 5555, then JemRec's own number and a
+          # computer's 5555 after it, then another's number used (1.11).
+          port_opened_elsewhere, port_number_own, port_other_used,
+          # Every session shown to be the phone's shell before use (1.11).
+          session_proof,
           # And after them, this one. Put here when wifi_back, then two checks
           # after it, saw a kick's 30 s retry come after 5 minutes on the
           # Android 16 and 17 AVDs (2026-11-17) and passed run alone - put
@@ -6855,13 +7537,20 @@ def avd_name():
 def cold_boot():
     """This emulator shut down and booted again from nothing, on its own port
     - or, crashed, booted again."""
+    global _left_open
+    # A door followed goes with the emulator: adb back on its own serial,
+    # which names the emulator and its port (a set_up that failed while
+    # following one, follow_left_open).
+    unfollow_port()
+    _left_open = False
     name = avd or avd_name()
     if not name:
         raise RuntimeError("the emulator did not say which AVD it is")
     emulator_binary()  # before shutting it down: none to boot it again with
-    shut_down(serial, name)
-    boot(name, int(serial.removeprefix("emulator-")))
+    shut_down(home_serial, name)
+    boot(name, int(home_serial.removeprefix("emulator-")))
     note_avd()
+    follow_left_open()
 
 
 def emulator_gone():
@@ -7168,7 +7857,7 @@ def run(checks, only):
 
 
 def main():
-    global serial, avd
+    global serial, avd, home_serial
     # Each line as it is printed, into a log file too: Python holds output
     # going to a file until it exits, and a run of an hour showed nothing of
     # where it was (2026-11-17).
@@ -7188,6 +7877,10 @@ def main():
         passed_on = (["--only", args.only] if args.only else []) + (["--no-retry"] if args.no_retry else [])
         sys.exit(check_avds(args.avds.split(","), args.apk or build_shrunk(), passed_on, wipe=args.wipe))
     serial = args.serial
+    home_serial = serial
+    # Before anything asks the emulator's shell: adbd may be on a port a run
+    # cut short left open.
+    follow_left_open()
     only_an_emulator()
     avd = avd_name()
     note_avd()
@@ -7197,7 +7890,7 @@ def main():
     watch_for_dialogs()
     apk = args.apk or build_shrunk()
     sdk = sh("getprop ro.build.version.sdk").strip()
-    print(f"{serial}: Android API {sdk}")
+    print(f"{home_serial}: Android API {sdk}")
     try:
         set_up(apk)
     except Exception as e:

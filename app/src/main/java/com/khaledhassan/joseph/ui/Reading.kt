@@ -23,6 +23,7 @@ import com.khaledhassan.joseph.recorder.RecorderHealth
 import com.khaledhassan.joseph.recorder.RecorderSwitch
 import com.khaledhassan.joseph.recorder.StartWithoutWifi
 import com.khaledhassan.joseph.recordings.FileNames
+import com.khaledhassan.joseph.recordings.MonoCallsSetting
 import com.khaledhassan.joseph.recordings.QualitySetting
 import com.khaledhassan.joseph.recordings.Recording
 import com.khaledhassan.joseph.recordings.RecordingLibrary
@@ -102,6 +103,7 @@ internal fun asSaved(app: Application, state: UiState): UiState = state.copy(
     voipEnabled = VoipApps.enabled(app),
     fileNames = FileNames.format(app),
     quality = QualitySetting.of(app),
+    monoCalls = MonoCallsSetting.of(app),
     tileAdded = RecorderTile.isAdded(app),
     selectHintSeen = SelectHint.seen(app),
     canReadCallLog = CallLogLookup.granted(app),
@@ -185,7 +187,9 @@ private val SETTINGS: List<Read> = listOf(
     // Android's pairing timeout, for Keep JemRec paired: a settings query.
     read(KeepPaired::timeoutMs) { copy(pairingKept = it == 0L, pairingDays = KeepPaired.days(it)) },
     read(StartWithoutWifi::readyForUser) { copy(portSet = it) },
-    read(StartWithoutWifi::openedThisBoot) { copy(portOurs = it) },
+    read({ StartWithoutWifi.isOurs(it) }) { copy(portOurs = it) },
+    read(StartWithoutWifi::portNumber) { copy(portNumber = it) },
+    read(StartWithoutWifi::ownPort) { copy(ownPort = it) },
     read(StartWithoutWifi::failedThisBoot) { copy(portFailed = it) },
     read(StartWithoutWifi::closeFailedThisBoot) { copy(portCloseFailed = it) },
     read({ CallLogLookup.anythingLeftToOffer(it) && !CallLogLookup.bannerDismissed(it) }) { copy(offerCallLog = it) },
