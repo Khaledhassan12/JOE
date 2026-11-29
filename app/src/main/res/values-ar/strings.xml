@@ -1127,10 +1127,7 @@
     <string name="update_checking">بيتحقق…</string>
     <string name="update_done_text">اضغط عشان تثبّت</string>
     <string name="update_done_title">Joseph %1$s اتحمّل</string>
-    <string name="update_download_description">بيحمّل النسخة الجديدة</string>
-    <string name="update_download_error">التحميل وقف. اضغط جرّب تاني.</string>
     <string name="update_download_failed">التحميل مبدأش. جرّب تاني.</string>
-    <string name="update_download_title">Joseph %1$s</string>
     <string name="update_downloading">بيحمّل %1$s%%</string>
     <string name="update_failed_incomplete">الملف ماكملش تحميل. اضغط جرّب تاني.</string>
     <string name="update_failed_network">التحميل وقف لأن النت قطع. اتأكد إنك متصل وبعدين اضغط جرّب تاني.</string>
