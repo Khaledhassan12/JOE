@@ -20,24 +20,24 @@ No root, no computer, no second app. The phone sets itself up.
 
 <table align="center">
 <tr>
-<td width="36%" align="center" valign="top">
+<td width="38%" align="center" valign="top">
 
 https://github.com/user-attachments/assets/8adb1132-0dc3-43de-953e-476fee7ee3c0
 
 <sub><b>See it in 70 seconds.</b><br>Tap play, and unmute for the voiceover.</sub>
 
 </td>
-<td width="64%" align="center" valign="middle">
+<td width="62%" align="center" valign="middle">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/home-dark.png"><img src="docs/screenshots/memo/home.png" width="31" alt="Memo: the recordings list"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/deck/home-dark.png"><img src="docs/screenshots/deck/home.png" width="31" alt="Deck: the recordings list"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/multitrack/home-dark.png"><img src="docs/screenshots/multitrack/home.png" width="31" alt="Multitrack: the recordings list"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/home-dark.png"><img src="docs/screenshots/memo/home.png" width="135" alt="Memo: the recordings list"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/deck/home-dark.png"><img src="docs/screenshots/deck/home.png" width="135" alt="Deck: the recordings list"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/multitrack/home-dark.png"><img src="docs/screenshots/multitrack/home.png" width="135" alt="Multitrack: the recordings list"></picture>
 
 <sub>Three looks, <b>Memo</b>, <b>Deck</b> and <b>Multitrack</b>, each light, dark or as the phone (Settings → Theme).</sub>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/calls-dark.png"><img src="docs/screenshots/memo/calls.png" width="31" alt="The calls tab"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/answering-dark.png"><img src="docs/screenshots/memo/answering.png" width="31" alt="The answering machine"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/settings-dark.png"><img src="docs/screenshots/memo/settings.png" width="31" alt="Settings"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/calls-dark.png"><img src="docs/screenshots/memo/calls.png" width="135" alt="The calls tab"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/answering-dark.png"><img src="docs/screenshots/memo/answering.png" width="135" alt="The answering machine"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/settings-dark.png"><img src="docs/screenshots/memo/settings.png" width="135" alt="Settings"></picture>
 
 <sub>The calls tab, the answering machine and Settings.</sub>
 
