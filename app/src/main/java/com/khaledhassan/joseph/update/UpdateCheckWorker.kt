@@ -25,9 +25,12 @@ import java.util.concurrent.TimeUnit
  * constraint, so Android runs it when there is a connection and holds it
  * otherwise - no wake-up that would only fail.
  *
- * SIX HOURLY, AND NEVER MORE OFTEN THAN ANDROID ALLOWS. WorkManager's floor is
- * fifteen minutes; six hours is what a release needs. Opening the app does not
- * reset the clock (KEEP), and the app's own check on the sheet is separate.
+ * EVERY FIFTEEN MINUTES, AND NEVER MORE OFTEN THAN ANDROID ALLOWS. That is
+ * WorkManager's floor for a periodic job. GitHub cannot push to a phone, and
+ * Joseph asks nobody but GitHub, so asking often is how a release is found
+ * soon after it is published; Doze and battery limits may still space the
+ * looks out. Opening the app starts one look of its own (JemRecApp), and the
+ * app's check on the sheet is separate.
  */
 class UpdateCheckWorker(
     context: Context,
@@ -49,16 +52,17 @@ class UpdateCheckWorker(
         private const val WORK = "jemrec.update.check"
 
         /** Called at every start of the process, and when the switch is turned
-         *  back on. Idempotent: KEEP leaves a job already scheduled alone, so
-         *  the six hours are not reset by opening the app. */
+         *  back on. Idempotent: UPDATE gives a job already scheduled the
+         *  current period - a phone that had the six-hour job from before
+         *  gets the new one - and leaves an unchanged one as it was. */
         fun arm(context: Context) {
-            val request = PeriodicWorkRequestBuilder<UpdateCheckWorker>(UpdateCheck.EVERY_HOURS, TimeUnit.HOURS)
+            val request = PeriodicWorkRequestBuilder<UpdateCheckWorker>(UpdateCheck.EVERY_MINUTES, TimeUnit.MINUTES)
                 .setConstraints(
                     Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build(),
                 )
                 .build()
             runCatching {
-                WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.KEEP, request)
+                WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request)
             }.onFailure { android.util.Log.w("JemRec", "update: the check was not scheduled - ${it.javaClass.simpleName}") }
         }
 

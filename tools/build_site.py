@@ -4462,7 +4462,7 @@ PRIVACY_BODY = f"""
   <p>The app holds the <code>INTERNET</code> permission for one purpose of its
      own: <em>Check Updates</em> in Settings asks this project&rsquo;s GitHub
      Releases page whether a newer version exists, by hand or in the background
-     every six hours while the phone is online (you can switch the background
+     every 15 minutes and when the app opens, while the phone is online (you can switch the background
      check off). The request carries no recordings, settings or identifiers.
      An update is downloaded only when you tap <em>Install Joseph</em>, and
      installed through Android&rsquo;s own installer. Apart from that, the

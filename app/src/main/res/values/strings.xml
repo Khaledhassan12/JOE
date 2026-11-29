@@ -216,7 +216,7 @@
     <string name="answeringmachine_the_pause_ends_by_itself">" The pause ends by itself on %1$s."</string>
     <string name="answeringmachine_the_same_delay">The same delay</string>
     <string name="answeringmachine_then_it_hangs_up">%1$s, then it hangs up</string>
-    <string name="answeringmachine_this_phone_and_what_the_tests">This phone and what the tests found, to paste into a report on GitHub</string>
+    <string name="answeringmachine_this_phone_and_what_the_tests">This phone and what was checked, to send when you report a problem</string>
     <string name="answeringmachine_wait_30_seconds">Wait 30 seconds</string>
     <string name="answeringmachine_waiting_for_someone_to_call">Waiting for someone to call, until %1$s</string>
     <string name="answeringmachine_waiting_for_the_recorder">Waiting for the recorder...</string>
@@ -649,7 +649,7 @@
     <string name="settings_answering_machine">Answering machine</string>
     <string name="settings_as_every_recording_was_before">%1$s, as every recording was before Joseph 1.2.</string>
     <string name="settings_as_set_no_call_will">As set, no call will be kept.</string>
-    <string name="settings_asks_github_for_a_newer_version">Asks GitHub for a newer version</string>
+    <string name="settings_asks_github_for_a_newer_version">Looks for a newer version</string>
     <string name="settings_asks_with_a_button_on_the">Asks with a button on the call screen instead of a pop-up</string>
     <string name="settings_asks_with_a_notification_when_a">Asks with a notification when a call starts. The opening seconds are not saved.</string>
     <string name="settings_auto_delete_old_recordings">Auto-delete old recordings</string>
@@ -667,11 +667,11 @@
     <string name="settings_check_updates">Check Updates</string>
     <string name="settings_check_updates_automatically">Check for updates automatically</string>
     <string name="settings_checking_for_updates">Checking for a new version…</string>
-    <string name="settings_checks_github_every_few_hours">Asks GitHub every six hours, when the phone is online. Nothing about you is sent.</string>
+    <string name="settings_checks_github_every_few_hours">Looks for a new version every 15 minutes and when Joseph opens, when the phone is online. Nothing about you is sent.</string>
     <string name="settings_choose_the_folder">Choose the folder</string>
     <string name="settings_copy_a_report">Copy a report</string>
     <string name="settings_could_not_change_this_android">Could not change this: Android refused it</string>
-    <string name="settings_could_not_check_updates">Could not reach GitHub</string>
+    <string name="settings_could_not_check_updates">Could not check for a newer version</string>
     <string name="settings_could_not_turn_this_on">Could not turn this on: the recorder did not answer. Try again once Joseph is ready to record.</string>
     <string name="settings_could_not_turn_this_on_2">Could not turn this on: Android refused it.</string>
     <string name="settings_date_and_time">Date and time</string>
@@ -785,7 +785,7 @@
     <string name="settings_the_two_sides_of_a">%1$s. The two sides of a call may blend into one.</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_these_are_not_phone_calls">These are not phone calls, so Joseph does not look them up in the call log; only the app\'s own call notification says who it was. Reading it takes notification access, which Android grants to all notifications - Joseph keeps just the caller\'s name, from these apps\' call notifications.</string>
-    <string name="settings_this_phone_and_how_its_last">This phone and how its last call was recorded, to paste into a report on GitHub. No numbers or names in it</string>
+    <string name="settings_this_phone_and_how_its_last">This phone and how its last call was recorded, to send when you report a problem. No numbers or names in it</string>
     <string name="settings_this_phone_would_not_close">This phone would not close debugging port 5555. Shut while debugging is off, it opens with it until the phone restarts</string>
     <string name="settings_this_phone_would_not_close_2">This phone would not close debugging port 5555. It stays open until the phone restarts</string>
     <string name="settings_this_phone_would_not_open">This phone would not open port 5555. Joseph asks again after a restart</string>

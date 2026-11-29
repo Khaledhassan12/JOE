@@ -69,6 +69,17 @@ class JemRecApp : Application() {
                 com.khaledhassan.joseph.update.UpdateNotice.ensureChannel(app)
                 com.khaledhassan.joseph.update.UpdateCheckWorker.arm(app)
             }.onFailure { Log.w("JemRec", "update: the check not scheduled", it) }
+            // A look now, so a release published since the last one is
+            // announced as Joseph starts, not at the job's next turn. Only
+            // with the switch on and the last look more than a few minutes
+            // old; a phone offline gets a failed look and nothing else.
+            runCatching {
+                if (com.khaledhassan.joseph.update.UpdateStore.automatic(app) &&
+                    com.khaledhassan.joseph.update.UpdateCheck.due(app)
+                ) {
+                    com.khaledhassan.joseph.update.UpdateCheck.run(app, notify = true)
+                }
+            }.onFailure { Log.w("JemRec", "update: the look at start failed", it) }
         }, "jemrec-startcheck").start()
     }
 }

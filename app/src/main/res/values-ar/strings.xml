@@ -215,7 +215,7 @@
     <string name="answeringmachine_the_pause_ends_by_itself">" التوقف بينتهي لوحده يوم %1$s."</string>
     <string name="answeringmachine_the_same_delay">نفس التأخير</string>
     <string name="answeringmachine_then_it_hangs_up">%1$s، وبعدين بيقفل</string>
-    <string name="answeringmachine_this_phone_and_what_the_tests">التليفون ده واللي طلعت بيه الاختبارات، علشان تلصقه في بلاغ على GitHub</string>
+    <string name="answeringmachine_this_phone_and_what_the_tests">التليفون ده واللي اتفحص، علشان تبعته لما تبلّغ عن مشكلة</string>
     <string name="answeringmachine_wait_30_seconds">استنى 30 ثانية</string>
     <string name="answeringmachine_waiting_for_someone_to_call">بنستنى حد يتصل، لحد %1$s</string>
     <string name="answeringmachine_waiting_for_the_recorder">بنستنى المسجّل...</string>
@@ -650,7 +650,7 @@
     <string name="settings_answering_machine">الرد الآلي</string>
     <string name="settings_as_every_recording_was_before">%1$s، زي كل التسجيلات قبل Joseph 1.2.</string>
     <string name="settings_as_set_no_call_will">بالضبط ده، مفيش مكالمة هتتحفظ.</string>
-    <string name="settings_asks_github_for_a_newer_version">بيسأل GitHub عن نسخة أحدث</string>
+    <string name="settings_asks_github_for_a_newer_version">بيدوّر على نسخة أحدث</string>
     <string name="settings_asks_with_a_button_on_the">بيسألك بزرار على شاشة المكالمة بدل النافذة المنبثقة</string>
     <string name="settings_asks_with_a_notification_when_a">بيسألك بإشعار لما المكالمة تبدأ. الثواني الأولى مش بتتحفظ.</string>
     <string name="settings_auto_delete_old_recordings">حذف التسجيلات القديمة تلقائيًا</string>
@@ -668,11 +668,11 @@
     <string name="settings_check_updates">تحقّق من التحديثات</string>
     <string name="settings_check_updates_automatically">تحقّق من التحديثات تلقائيًا</string>
     <string name="settings_checking_for_updates">بيتحقق من وجود نسخة جديدة…</string>
-    <string name="settings_checks_github_every_few_hours">بيسأل GitHub كل ست ساعات، لما يكون الموبايل متصل بالإنترنت. مفيش أي حاجة عنك بتتبعت.</string>
+    <string name="settings_checks_github_every_few_hours">بيدوّر على نسخة جديدة كل 15 دقيقة ولما Joseph يفتح، لما يكون الموبايل متصل بالإنترنت. مفيش أي حاجة عنك بتتبعت.</string>
     <string name="settings_choose_the_folder">اختار المجلد</string>
     <string name="settings_copy_a_report">نسخ تقرير</string>
     <string name="settings_could_not_change_this_android">ماقدرناش نغيّر ده: أندرويد رفض</string>
-    <string name="settings_could_not_check_updates">مش قادر يوصل لـ GitHub</string>
+    <string name="settings_could_not_check_updates">مش قادر يدوّر على نسخة أحدث</string>
     <string name="settings_could_not_turn_this_on">ماقدرناش نشغّل ده: المسجّل ماردّش. جرّب تاني لما Joseph يبقى جاهز للتسجيل.</string>
     <string name="settings_could_not_turn_this_on_2">ماقدرناش نشغّل ده: أندرويد رفض.</string>
     <string name="settings_date_and_time">التاريخ والوقت</string>
@@ -786,7 +786,7 @@
     <string name="settings_the_two_sides_of_a">%1$s. ممكن طرفين المكالمة يتخلطوا في صوت واحد.</string>
     <string name="settings_theme">السمة</string>
     <string name="settings_these_are_not_phone_calls">دي مش مكالمات هاتف، فـ Joseph ماببحثش عنها في سجل المكالمات؛ بس إشعار مكالمة التطبيق نفسه هو اللي بيقول مين كان. قراءته بتحتاج الوصول للإشعارات، وأندرويد بيدّيه لكل الإشعارات، وJoseph بيحتفظ باسم المتصل بس، من إشعارات مكالمات التطبيقات دي.</string>
-    <string name="settings_this_phone_and_how_its_last">التليفون ده وإزاي اتسجّلت آخر مكالمة، علشان تلصقه في بلاغ على GitHub. مفيهوش أرقام ولا أسماء</string>
+    <string name="settings_this_phone_and_how_its_last">التليفون ده وإزاي اتسجّلت آخر مكالمة، علشان تبعته لما تبلّغ عن مشكلة. مفيهوش أرقام ولا أسماء</string>
     <string name="settings_this_phone_would_not_close">الموبايل ده ماقفلش منفذ التصحيح 5555. وهو مقفول طول ما التصحيح مقفول، بيفتح معاه لحد ما الموبايل يتعاد تشغيله</string>
     <string name="settings_this_phone_would_not_close_2">الموبايل ده ماقفلش منفذ التصحيح 5555. بيفضل مفتوح لحد ما الموبايل يتعاد تشغيله</string>
     <string name="settings_this_phone_would_not_open">الموبايل ده ماقدرش يفتح المنفذ 5555. Joseph هيطلبه تاني بعد إعادة التشغيل</string>

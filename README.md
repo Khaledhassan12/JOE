@@ -239,8 +239,8 @@ Honor - so the answering machine's settings hold its own checks and a test call.
   report* in Diagnostics puts how the last call was recorded on the clipboard,
   with no number, name or sound in it, only when you tap it. *Check Updates*
   in Settings asks this project's GitHub Releases page whether a newer version
-  exists (by hand, or in the background every six hours while the phone is
-  online, unless you switch it off). It sends no recordings, settings or
+  exists (by hand, or in the background every 15 minutes and when Joseph
+  opens, while the phone is online, unless you switch it off). It sends no recordings, settings or
   identifiers, and downloads an update only when you tap *Install Joseph*.
 - **Calls and contacts only if you allow them** - to name callers, keep calls
   by who they were with, and notice a call that went unrecorded. Everything
