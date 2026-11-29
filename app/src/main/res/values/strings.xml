@@ -649,7 +649,7 @@
     <string name="settings_answering_machine">Answering machine</string>
     <string name="settings_as_every_recording_was_before">%1$s, as every recording was before Joseph 1.2.</string>
     <string name="settings_as_set_no_call_will">As set, no call will be kept.</string>
-    <string name="settings_asks_github_for_a_newer_version">Asks GitHub for a newer version</string>
+    <string name="settings_asks_github_for_a_newer_version">Looks for a newer version</string>
     <string name="settings_asks_with_a_button_on_the">Asks with a button on the call screen instead of a pop-up</string>
     <string name="settings_asks_with_a_notification_when_a">Asks with a notification when a call starts. The opening seconds are not saved.</string>
     <string name="settings_auto_delete_old_recordings">Auto-delete old recordings</string>
@@ -671,7 +671,7 @@
     <string name="settings_choose_the_folder">Choose the folder</string>
     <string name="settings_copy_a_report">Copy a report</string>
     <string name="settings_could_not_change_this_android">Could not change this: Android refused it</string>
-    <string name="settings_could_not_check_updates">Could not reach GitHub</string>
+    <string name="settings_could_not_check_updates">Could not check for a newer version</string>
     <string name="settings_could_not_turn_this_on">Could not turn this on: the recorder did not answer. Try again once Joseph is ready to record.</string>
     <string name="settings_could_not_turn_this_on_2">Could not turn this on: Android refused it.</string>
     <string name="settings_date_and_time">Date and time</string>

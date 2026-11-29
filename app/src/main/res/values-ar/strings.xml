@@ -650,7 +650,7 @@
     <string name="settings_answering_machine">الرد الآلي</string>
     <string name="settings_as_every_recording_was_before">%1$s، زي كل التسجيلات قبل Joseph 1.2.</string>
     <string name="settings_as_set_no_call_will">بالضبط ده، مفيش مكالمة هتتحفظ.</string>
-    <string name="settings_asks_github_for_a_newer_version">بيسأل GitHub عن نسخة أحدث</string>
+    <string name="settings_asks_github_for_a_newer_version">بيدوّر على نسخة أحدث</string>
     <string name="settings_asks_with_a_button_on_the">بيسألك بزرار على شاشة المكالمة بدل النافذة المنبثقة</string>
     <string name="settings_asks_with_a_notification_when_a">بيسألك بإشعار لما المكالمة تبدأ. الثواني الأولى مش بتتحفظ.</string>
     <string name="settings_auto_delete_old_recordings">حذف التسجيلات القديمة تلقائيًا</string>
@@ -672,7 +672,7 @@
     <string name="settings_choose_the_folder">اختار المجلد</string>
     <string name="settings_copy_a_report">نسخ تقرير</string>
     <string name="settings_could_not_change_this_android">ماقدرناش نغيّر ده: أندرويد رفض</string>
-    <string name="settings_could_not_check_updates">مش قادر يوصل لـ GitHub</string>
+    <string name="settings_could_not_check_updates">مش قادر يدوّر على نسخة أحدث</string>
     <string name="settings_could_not_turn_this_on">ماقدرناش نشغّل ده: المسجّل ماردّش. جرّب تاني لما Joseph يبقى جاهز للتسجيل.</string>
     <string name="settings_could_not_turn_this_on_2">ماقدرناش نشغّل ده: أندرويد رفض.</string>
     <string name="settings_date_and_time">التاريخ والوقت</string>
