@@ -236,6 +236,8 @@ class VoipTest {
                 "whatsapp", "telegram", "signal", "viber", "meet", "voip",
                 // 1.12
                 "imo", "messenger", "gvoice", "zoom", "wechat",
+                // Joseph
+                "instagram",
             ),
             VoipApps.TAGS,
         )

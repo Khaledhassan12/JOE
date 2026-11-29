@@ -281,9 +281,9 @@ class LogLinesTest {
                 // port_number_own and port_other_used: Settings' line names the
                 // port by its number, its first word made a capital
                 // (startWithoutWifiSummary, portWords).
-                "port 5555" to listOf("number?.let { \"debugging port \$it\" }"),
+                "port 5555" to listOf("debugging port %1\$d"),
                 "Debugging port" to listOf(
-                    "number?.let { \"debugging port \$it\" }",
+                    "debugging port %1\$d",
                     "port.replaceFirstChar { it.uppercase() }",
                 ),
                 // session_proof: a connect on the classic door let go
