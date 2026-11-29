@@ -667,7 +667,7 @@
     <string name="settings_check_updates">Check Updates</string>
     <string name="settings_check_updates_automatically">Check for updates automatically</string>
     <string name="settings_checking_for_updates">Checking for a new version…</string>
-    <string name="settings_checks_github_every_few_hours">Asks GitHub every 15 minutes and when Joseph opens, when the phone is online. Nothing about you is sent.</string>
+    <string name="settings_checks_github_every_few_hours">Looks for a new version every 15 minutes and when Joseph opens, when the phone is online. Nothing about you is sent.</string>
     <string name="settings_choose_the_folder">Choose the folder</string>
     <string name="settings_copy_a_report">Copy a report</string>
     <string name="settings_could_not_change_this_android">Could not change this: Android refused it</string>
