@@ -1146,4 +1146,6 @@
     <string name="settings_phone_calls_in_mono">Phone calls in mono</string>
     <string name="settings_phone_calls_in_mono_on">Both sides in one channel. Turn off if calls come out silent</string>
     <string name="settings_phone_calls_in_mono_off">Turn on if phone calls come out with only your voice</string>
+    <string name="answercontroller_not_during_a_call">Not during a call: the call keeps the microphone. Record it after the call.</string>
+    <string name="answercontroller_the_recorder_thinks_a_call">The recorder thinks a call is still going on, and none is. Run Diagnostics\' Self-test.</string>
 </resources>

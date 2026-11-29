@@ -48,6 +48,7 @@ import com.khaledhassan.joseph.diag.ops.StandInOp
 import com.khaledhassan.joseph.diag.ops.ReviveLaterOp
 import com.khaledhassan.joseph.diag.ops.SeekCheckOp
 import com.khaledhassan.joseph.diag.ops.SelfTestOp
+import com.khaledhassan.joseph.diag.ops.TakeOp
 import com.khaledhassan.joseph.diag.ops.SettingsOp
 import com.khaledhassan.joseph.diag.ops.StatusOp
 import com.khaledhassan.joseph.diag.ops.StoreOp
@@ -177,6 +178,7 @@ class SpikeReceiver : BroadcastReceiver() {
                     "oldpages" -> OldPagesOp.run(appContext, intent)
                     "holdsave" -> HoldSaveOp.run(appContext, intent)
                     "clearnotes" -> ClearNotesOp.run(appContext, intent)
+                    "take" -> TakeOp.run(appContext, intent)
                     "seekcheck" -> SeekCheckOp.run(appContext, intent)
                     "decoderpause" -> DecoderPauseOp.run(appContext, intent)
                     "codecroom" -> CodecRoomOp.run(appContext, intent)

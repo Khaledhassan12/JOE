@@ -1179,4 +1179,6 @@
     <string name="settings_phone_calls_in_mono">مكالمات التليفون مونو</string>
     <string name="settings_phone_calls_in_mono_on">الصوتين في قناة واحدة. اقفله لو المكالمات بتطلع صامتة</string>
     <string name="settings_phone_calls_in_mono_off">شغّله لو مكالمات التليفون بتطلع بصوتك إنت بس</string>
+    <string name="answercontroller_not_during_a_call">مينفعش وإنت في مكالمة: المكالمة ماسكة الميكروفون. سجّله بعد المكالمة.</string>
+    <string name="answercontroller_the_recorder_thinks_a_call">المسجّل شايف إن في مكالمة لسه شغالة، ومفيش. شغّل «اختبار ذاتي» من التشخيص.</string>
 </resources>
