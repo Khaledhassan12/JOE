@@ -2555,6 +2555,33 @@ class CallMonitorServiceTest {
         eventually("the service stands down after the warning") { stopped }
     }
 
+    @Test fun theBackgroundKillWakePutsTheStandingServiceBack() {
+        TestPhone.setUp(context)
+        wake("BACKGROUND_KILLED")
+        val started = generateSequence { shadowOf(context).nextStartedService }
+            .firstOrNull { it.component?.className == ReadyService::class.java.name }
+        assertNotNull("the standing service was started", started)
+        eventually("the service stands down after the warning") { stopped }
+    }
+
+    @Test fun theBackgroundKillWakeStartsNothingWhereJosephIsOff() {
+        TestPhone.setUp(context)
+        com.khaledhassan.joseph.recorder.RecorderSwitch.set(context, false)
+        wake("BACKGROUND_KILLED")
+        val started = generateSequence { shadowOf(context).nextStartedService }
+            .firstOrNull { it.component?.className == ReadyService::class.java.name }
+        assertNull("Off: nothing started", started)
+        eventually("the service stands down after the warning") { stopped }
+    }
+
+    @Test fun aBackgroundKillWakeWithAWrongTokenStartsNothing() {
+        TestPhone.setUp(context)
+        wake("BACKGROUND_KILLED", token = "forged")
+        val started = generateSequence { shadowOf(context).nextStartedService }
+            .firstOrNull { it.component?.className == ReadyService::class.java.name }
+        assertNull("a forged wake starts nothing", started)
+    }
+
     @Test fun aCallsOwnNotificationBeatsTheWarningWake() {
         wake("CALL_STARTED", recfile(start, true), incoming = true)
         wake("BACKGROUND_KILLED")

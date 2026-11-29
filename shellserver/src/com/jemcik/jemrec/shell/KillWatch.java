@@ -38,6 +38,8 @@ final class KillWatch {
      * from before the daemon began watching is not news - and any newer one is
      * reported once, keyed by its timestamp (Checks.newStop). The app dedups again its own way,
      * so a stop the app also notices on next open is not told twice.
+ * The app's side of that wake also puts the standing service (ReadyService) back,
+ * so the wake is how the daemon restarts the app after a kill.
      */
     static void watchBackgroundKill() {
         java.util.Set<String> told = new java.util.HashSet<>();

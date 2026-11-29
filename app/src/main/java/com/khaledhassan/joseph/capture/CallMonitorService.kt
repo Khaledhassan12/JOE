@@ -502,12 +502,21 @@ class CallMonitorService : Service() {
                     // On the service's IO scope: it asks the package manager
                     // and reads the exit records, binder calls all, and the
                     // main thread may be needed by a call's wake meanwhile.
-                    ACTION_BACKGROUND_KILLED -> warningJob = scope.launch {
-                        try {
-                            BackgroundKill.warnFromDaemon(this@CallMonitorService)
-                        } finally {
-                            warningOnly = false
-                            finishIfIdle(ending = coroutineContext[Job])
+                    ACTION_BACKGROUND_KILLED -> {
+                        // The phone killed the app, and this wake is the
+                        // daemon's way of bringing it back: this process is
+                        // up again now, so the standing service (ReadyService)
+                        // is put back with it. Not wanted - Off, or not set up
+                        // - and it starts nothing; a refusal by Android is
+                        // logged and left to the next keeper.
+                        ReadyService.start(this)
+                        warningJob = scope.launch {
+                            try {
+                                BackgroundKill.warnFromDaemon(this@CallMonitorService)
+                            } finally {
+                                warningOnly = false
+                                finishIfIdle(ending = coroutineContext[Job])
+                            }
                         }
                     }
                     else -> stopSelf()

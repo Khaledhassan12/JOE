@@ -385,6 +385,21 @@ is Wi-Fi (`NetworkRevive.onWifi`); the same emulator, with port 5555 blocked
 for the app so that only Wireless debugging over that Wi-Fi could do it, had
 the recorder back.
 
+When the phone kills the app instead, the daemon is what is left running, and
+it brings the app back. `KillWatch` looks every minute at Android's record of
+the app's exits; a kill by the system that cost something (the app working, or
+left stopped) wakes the app's call service with `am start-foreground-service`,
+as a call's start does, and that wake starts the standing service
+(`ReadyService`) again, where Joseph is set up and on, and shows the warning
+about the phone's setting. It does not bring the app back after the user's own
+Force stop (not counted as a kill), when Joseph is Off, or when the daemon is
+itself dead (nothing is then watching: the keep-alive jobs and the next open
+are what remain). It can come up to a minute after the kill, the look being
+every minute. A frozen app is not a case it needs: the wake is started by the
+system from the shell and does not depend on the app running; whether a given
+maker's ROM lets that start through is measured only on the Honor (kill, then
+the warning at once), not on every phone.
+
 When the daemon does die — a reboot kills it outright, unplugging the phone
 from a computer can (see the next section), and the system reclaims it
 eventually — it has to be started again, and starting it is the one operation
