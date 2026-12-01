@@ -1765,10 +1765,12 @@ SETUP = [
     ("p", "Files are named like `20260907_150909_out.ogg` — date, time, and `in` "
           "or `out` for the direction. They are ordinary Ogg Opus files that any "
           "player can open."),
-    ("p", "If your recording has only your own voice on it, that is the one thing "
-          "no app can fix: your phone's audio hardware does not hand the other "
-          "side to apps at all. **Settings → Diagnostics → Self-test** answers "
-          "that in about a second, without ringing anybody."),
+    ("p", "If your recording has only your own voice on it, switch on "
+          "**Settings → Troubleshooting → Phone calls in mono** and try another "
+          "call: on some phones that brings the other person back. If it still has "
+          "one side, your phone's audio hardware does not hand the other side to "
+          "apps at all, which no app can fix. **Copy a report** in Diagnostics "
+          "right after such a call says how it was recorded."),
 
     ("h2", "Where recordings go"),
     ("p", "The phone's standard **Recordings/Joseph** folder, which any file "
@@ -1899,14 +1901,32 @@ SETUP = [
 
     ("h2", "Messenger calls"),
     ("p", "**Messenger calls**, in Settings, records WhatsApp, Telegram, Signal, "
-          "Viber, Instagram and Messenger calls too, and Google Meet calls and "
+          "Viber, Instagram, Messenger, imo, Google Voice, Zoom and WeChat calls too, and Google Meet calls and "
           "meetings — both sides, "
           "you on the left channel and the other person on the right (up to "
           "Joseph 0.24, the other way round). Each app "
           "has its own switch, and all are off until you turn one on. The ones "
           "installed on your phone are listed. Telegram from telegram.org and "
           "Telegram Beta are apps of their own, each with its own switch: "
-          "*Telegram (telegram.org)* and *Telegram Beta*."),
+          "*Telegram (telegram.org)* and *Telegram Beta*; so are *imo HD* and "
+          "*imo Lite*."),
+    ("p", "Where an app's own code shows a way a recording can fail, a line under "
+          "its switch says so: imo may play a call over Bluetooth headphones as media "
+          "sound, which is not recorded, and imo Lite may play one so too; Zoom may not "
+          "be recorded with *Original sound for musicians* on; and after WeChat shares "
+          "the phone's sound, in a live stream or a screen share, only your side is "
+          "recorded until the phone restarts. If a call in an app you switched on is not "
+          "recorded at all, **Copy a report** in Diagnostics says why: what the app "
+          "played and captured, and which part of a call it missed."),
+    ("p", "Where an app's own code shows a way a recording can fail, a line under "
+          "its switch says so: imo may play a call over Bluetooth headphones as "
+          "media sound, which is not recorded, and imo Lite may play one so too; "
+          "Zoom may not be recorded with *Original sound for musicians* on; and after "
+          "WeChat shares the phone's sound, in a live stream or a screen share, "
+          "only your side is recorded until the phone restarts. If a call in an "
+          "app you switched on is not recorded at all, **Copy a report** in "
+          "Diagnostics says why: what the app played and captured, and which part "
+          "of a call it missed."),
     ("p", "It needs **Android 14 or newer**. Before it, Android does not let the "
           "recorder copy another app's call audio, and Settings says so instead "
           "of offering switches that would record nothing."),
@@ -1935,8 +1955,10 @@ SETUP = [
           "on - the last 60, deleted when you turn it off. Joseph's recorder grants it, so turning "
           "it on needs Joseph ready to record."),
     ("p", "Tested on an Honor with Viber, Telegram and WhatsApp, both directions, "
-          "and with Google Meet: calls both ways and a meeting. Signal, Instagram "
-          "and Messenger take the same path and have not been measured here."),
+          "and with Google Meet: calls both ways and a meeting. Signal, Instagram, imo, Messenger, "
+          "Zoom and WeChat take the same path and have not been tested by us: imo, Messenger, "
+          "Zoom and WeChat were read from their own code, never installed. Google Voice was "
+          "tested by a user on a Pixel: incoming calls over Wi-Fi, both sides, with the caller's name."),
 
     ("h2", "The answering machine"),
     ("p", "**Answering machine**, in Settings, answers the phone calls you do not "
@@ -2189,7 +2211,8 @@ SETUP = [
         ["**Hide Developer options**", "Developer options",
          "instantly, anywhere"],
         ["**Turn all debugging off**", "Developer options, USB debugging",
-         "needs Wi-Fi - or Start without Wi-Fi - about 15 "
+         "needs Wi-Fi - or a debugging port open (Start without Wi-Fi's, or a "
+         "computer's) - about 15 "
          "seconds; no answering machine until then"],
     ])),
     ("p", "Wireless debugging is off already while Joseph runs: Joseph switches "
@@ -2198,8 +2221,9 @@ SETUP = [
     ("p", "Try **Hide Developer options** first: USB debugging stays on, so the "
           "recorder keeps running and Joseph is back the moment you turn it on. "
           "If your bank still refuses, **Turn all debugging off** - which stops "
-          "the recorder too, so away from Wi-Fi Joseph asks before it does. "
-          "With **Start without Wi-Fi** on, the first leaves debugging port 5555 "
+          "the recorder too, so away from Wi-Fi Joseph asks before it does, "
+          "unless a debugging port is open. "
+          "With **Start without Wi-Fi** on, the first leaves its debugging port "
           "open while Joseph is off, which a bank may look for too; the second "
           "closes it. Turning Joseph back on puts back what it switched off. A "
           "new choice applies the next time you turn Joseph off."),
@@ -2208,7 +2232,11 @@ SETUP = [
     ("p", "Starting the recorder takes Wireless debugging, and Android allows that "
           "only on a Wi-Fi network the phone has joined - not on its own hotspot, "
           "not on mobile data. **Settings → Start without Wi-Fi** opens a second "
-          "way in: debugging port 5555, which works with no network at all. With "
+          "way in: a debugging port of Joseph's own, which works with no network "
+          "at all. Its number is picked once for your phone, between 61000 and "
+          "65535, and Settings shows it once the port is open - not the 5555 a "
+          "computer's `adb tcpip` opens, so that Joseph can tell its own port "
+          "from one someone else opened. With "
           "it on, turning Joseph back on after **Turn all debugging off** works "
           "anywhere, and so does every restart of the recorder - after a cable "
           "from a computer, say - until the phone restarts."),
@@ -2220,8 +2248,14 @@ SETUP = [
           "**Allow wireless debugging on this network?**: tap Allow, or the port "
           "waits for a Wi-Fi where it is allowed. A phone restart closes the "
           "port, and the first start after it needs Wi-Fi once, as before. "
-          "Switching it off closes the port the same way, the next time it can."),
-    ("p", "**What it costs:** port 5555 is open on every network the phone joins "
+          "Switching it off closes the port the same way, the next time it can - "
+          "the port Joseph opened, that is. One a computer or another app opened "
+          "(`adb tcpip`) is theirs: it stays open until the phone restarts, "
+          "Joseph starts over it all the same, and the switch's line names it. "
+          "With the switch on, Joseph then uses that port as it is rather than "
+          "open its own: the phone listens on one such port at a time, and "
+          "opening Joseph's would close theirs."),
+    ("p", "**What it costs:** the port is open on every network the phone joins "
           "- a hotel's Wi-Fi too - whenever USB debugging is on: while Joseph is "
           "on, and while it is off unless **Turn all debugging off** goes with it. "
           "**Hide Developer options** keeps USB debugging on, so with it the port "
@@ -2404,9 +2438,10 @@ SETUP = [
          "seconds with the recorder down or a folder you chose."),
         ("OFF", "SWITCH_ON", "You turned the switch off."),
         ("OFF", "SWITCH_ON_OVER_WIFI", "You turned the switch off with When Joseph "
-         "is off set to Turn all debugging off. Turning it on needs Wi-Fi - "
-         "unless Start without Wi-Fi has opened its port, and then the line is "
-         "the plain one above."),
+         "is off set to Turn all debugging off. Turning it on needs Wi-Fi, "
+         "unless a debugging port has been opened (by Start without Wi-Fi, "
+         "or by a computer or another app); then the line is the plain one "
+         "above."),
     ]),
     ("p", "Above the recordings, a card says so when Joseph's notifications are "
           "off (and what that costs), when its battery use is set to Restricted - "
@@ -2473,7 +2508,8 @@ SETUP = [
          "seconds; or *the rest of this call is not recorded* - its file could not "
          "be written. A message the answering machine is taking ends at either: "
          "it hangs up. And when the recorder itself ended, Joseph starts it again "
-         "during the call - over Wi-Fi, or Start without Wi-Fi's port - and it "
+         "during the call - over Wi-Fi, or a debugging port when one is open "
+         "- and it "
          "records the rest of the call as a recording of its own, so the call has "
          "two (in Ask first, a phone call goes on as you answered; a messenger "
          "call is asked about again, as Joseph cannot tell it from the next call "
@@ -2549,7 +2585,8 @@ SETUP = [
         "**Answering machine** — off until you turn it on; see The answering "
         "machine.",
         "**Messenger calls** — a switch for each supported messenger installed, "
-        "Google Meet included, and whether to show who called from their call "
+        "Google Meet included, with a line under one whose code shows how a "
+        "recording can fail, and whether to show who called from their call "
         "notifications.",
         "**Exact call tracking** — recordings start at the answer, and calls "
         "nobody answered are not kept. The answering machine needs it: with the "
@@ -2604,10 +2641,11 @@ SETUP = [
         "**When Joseph is off** — what else goes off when you turn Joseph off: "
         "nothing, Developer options, or all debugging; "
         "see Off, and debugging with it.",
-        "**Start without Wi-Fi** — opens debugging port 5555, so that the "
-        "recorder can start with no Wi-Fi until the phone restarts; it says "
-        "whether the port is open, and that it is open to every network the "
-        "phone joins. See Start without Wi-Fi.",
+        "**Start without Wi-Fi** — opens a debugging port of Joseph's own, so "
+        "that the recorder can start with no Wi-Fi until the phone restarts; it "
+        "names the port that is open, by its number - also when a computer or "
+        "another app opened it - and says it is open to every network the phone "
+        "joins. See Start without Wi-Fi.",
         "**Hide the debugging notification** — the answer to the question in "
         "step 1, changeable. USB debugging stays on either way while Joseph is "
         "on, and Wireless debugging is on only while Joseph starts its recorder; "
@@ -2627,11 +2665,21 @@ SETUP = [
         "allowed to start by themselves after a reboot, and not stopped in the "
         "background. The *Joseph was stopped in the background* notification "
         "opens Settings here.",
+        "**Phone calls in mono** — off unless turned on, for calls from then on. "
+        "On, Joseph asks the phone for a phone call in mono, as BCR and "
+        "ShizuCallRecorder do, both sides in one channel: for a phone whose "
+        "calls come out with only your voice, as some do in stereo. Off is "
+        "stereo, where a phone that keeps the two sides apart, as the Honor "
+        "does, gives each its own channel. If calls come out silent in mono, "
+        "turn it off. The self-test says which it asks for, and Copy a report "
+        "which way the last call was recorded.",
         "**Diagnostics** — whether the recorder is running, a self-test that "
         "proves a call would be recorded, a way to start the recorder by "
         "hand, and **Copy a report**: this phone and how its last call was "
         "recorded — which way, how loud each side came out, what was playing "
-        "— with no numbers or names in it. It is what a bug report wants.",
+        "— and, if the last call in a messenger you switched on was not "
+        "recorded, why, with no numbers or names in it. It is what a bug report "
+        "wants.",
         "**Start fresh** — hands back the permissions you allowed (Android 13 "
         "and later; on 12 Android lets no app do that, and says where to), turns "
         "Wireless debugging off, forgets the pairing and stops the recorder, so "
@@ -3434,7 +3482,7 @@ SCREENS = [
     ("theme", "Theme", "Three looks, each light or dark, and the one you pick, shown."),
     ("answering", "Answering machine", "Your greeting, when it answers, and a test call to prove it."),
     ("whenoff", "When Joseph is off", "For banking apps: what else goes off with Joseph."),
-    ("selftest", "Self-test", "Whether your phone hands over both sides, in a second."),
+    ("selftest", "Self-test", "Whether a call would be recorded, in a second."),
 ]
 
 # (title, text, section of the manual); FEATURE_ROWS sets them beside pictures.
@@ -3536,8 +3584,8 @@ PRIVACY_POINTS = [
      "While Wireless debugging is on, a computer you have paired can connect "
      "over the same Wi-Fi, so now and then check <em>Wireless debugging &rarr; "
      "Paired devices</em> &mdash; with <em>Keep Joseph paired</em> on, Android forgets "
-     "none by itself. With <em>Start without Wi-Fi</em> on, port 5555 is open "
-     "too, to every network the phone joins, and announced there by the "
+     "none by itself. With <em>Start without Wi-Fi</em> on, its debugging port "
+     "is open too, to every network the phone joins, and announced there by the "
      "phone&rsquo;s serial number."),
     ("adb", "Your Default USB configuration only at your tap",
      "Developer options&rsquo; <em>Default USB configuration</em> changes only "
@@ -3548,14 +3596,21 @@ PRIVACY_POINTS = [
 FAQ = [
     ("Does it really record both sides?",
      "Yes, where the phone&rsquo;s audio hardware hands both sides over &mdash; "
-     "which it did on every phone above. The Self-test tells you for yours in "
-     "about a second. In a messenger call each side has a channel of its own, "
+     "which it did on every phone above. One short call, played back, tells you "
+     "for yours. In a messenger call each side has a channel of its own, "
      "you on the left and the other person on the right; a phone call has them "
      "so where the phone keeps the two apart, as the Honor does, and on others "
      "&mdash; a Pixel, by one report &mdash; both channels carry the same mix. "
      "On speakerphone, a messenger call&rsquo;s other person is "
      "heard on your side too: your side is the plain microphone, without the "
-     "call app&rsquo;s echo cancellation. A call that still comes out with one "
+     "call app&rsquo;s echo cancellation. A phone call that comes out with only "
+     "your voice may come out whole with Settings &rarr; Troubleshooting &rarr; "
+     "<em>Phone calls in mono</em> switched on: then Joseph asks the phone for "
+     "the call in mono, as BCR and ShizuCallRecorder do. On a OnePlus and a "
+     "Galaxy, ShizuCallRecorder&rsquo;s users got both sides that way where "
+     "stereo had lost the other person. Other phones are the other way "
+     "round, so it is off unless you turn it on, and the Honor&rsquo;s two sides "
+     "apart become one channel with it. A call that still comes out with one "
      "side &mdash; over Wi-Fi Calling, say &mdash; is worth an issue on GitHub: "
      "tap <em>Copy a report</em> in Diagnostics right after it and paste that "
      "in. Played in Joseph, both sides are in both ears, so one earbud hears "
@@ -3569,6 +3624,22 @@ FAQ = [
      "Android&rsquo;s own call service, and up to 0.21 Joseph took them for "
      "phone calls and recorded every one, meetings included. Now a call is a "
      "phone call only when Android says the phone itself is in one."),
+    ("Does it record imo, Messenger, Google Voice, Zoom or WeChat?",
+     "On Android 14 or newer each has a switch under <em>Messenger calls</em>, off "
+     "until you turn it on &mdash; imo with its HD and Lite builds too. They came "
+     "in 1.12, asked for by their users, and we have not run them: each was read "
+     "from its own APK, never installed. What we could read of their code plays "
+     "and captures a call the way the recorder takes one; imo Lite and WeChat "
+     "leave the kind of call audio to parts we could not read. Google Voice was "
+     "tested by a user on a Pixel: incoming calls over Wi-Fi, both sides, with "
+     "the caller&rsquo;s name. Where an app&rsquo;s code shows a way a recording "
+     "can fail, Settings says so under its switch: imo may play a call over "
+     "Bluetooth headphones as media sound, which is not recorded; Zoom may not "
+     "be recorded with <em>Original sound for musicians</em> on; and after WeChat "
+     "shares the phone&rsquo;s sound, in a live stream or a screen share, only "
+     "your side is recorded until the phone restarts. If a call in an app you "
+     "switched on is not recorded, <em>Copy a report</em> in Diagnostics says "
+     "why &mdash; paste it into an issue on GitHub."),
     ("Will callers hear my greeting?",
      "On the two phones it has been tried on, yes. No app can play sound into a "
      "call, so the recorder does it as the shell: on the Honor, and on a Galaxy "
@@ -3613,7 +3684,7 @@ FAQ = [
      "a second recording. And if When Joseph is off is set to <em>Turn all debugging "
      "off</em>, turning Joseph back on needs Wi-Fi too. Settings &rarr; "
      "<em>Start without Wi-Fi</em> takes the Wi-Fi away from all of that until "
-     "the phone restarts: it opens debugging port 5555, which the recorder can "
+     "the phone restarts: it opens a debugging port of its own, which the recorder can "
      "be started over with no network at all. After a restart, the first start "
      "needs Wi-Fi once, as before. The cost is the open port, on every network "
      "the phone joins whenever USB debugging is on &mdash; unless <em>Turn all "
@@ -3694,14 +3765,15 @@ FAQ = [
      "debugging off too, and the recorder with it: turning Joseph back on then "
      "needs Wi-Fi and takes about 15 seconds, the answering machine is off until "
      "then, and away from Wi-Fi Joseph asks first &mdash; unless <em>Start "
-     "without Wi-Fi</em> is on (Settings &rarr; Debugging): then it comes back "
+     "without Wi-Fi</em> is on (Settings &rarr; Debugging), or a computer or "
+     "another app opened a debugging port: then it comes back "
      "anywhere, on mobile data or none, until the phone restarts. Try the "
      "first; if your bank "
      "still refuses, the second. Wireless debugging is off already while Joseph "
      "runs &mdash; Joseph switches it on only for the seconds it takes to start "
      "the recorder &mdash; and if you switched it on yourself, either choice "
      "switches it off too. With <em>Start without Wi-Fi</em> on, the first "
-     "leaves debugging port 5555 open while Joseph is off, which a bank may look "
+     "leaves its debugging port open while Joseph is off, which a bank may look "
      "for too; the second closes it. Turning Joseph back on puts back what it "
      "switched off. Our own banks open with debugging on, so we could not test "
      "one that refuses &mdash; if yours needed the second choice, or neither "
@@ -3711,7 +3783,7 @@ FAQ = [
      "Android forgets a debugging pairing 7 days after it is made, however "
      "often Joseph connects over Wireless debugging: those connections never "
      "renew it (ones in adb&rsquo;s older way do, over a cable or to "
-     "<em>Start without Wi-Fi</em>&rsquo;s port 5555, by Android&rsquo;s "
+     "<em>Start without Wi-Fi</em>&rsquo;s port, by Android&rsquo;s "
      "source). The recorder keeps recording, but the next time "
      "it has to start &mdash; after a restart, say &mdash; the phone turns "
      "Joseph away, and Joseph opens its pairing step and says why. Turn on "
@@ -3835,9 +3907,10 @@ INDEX_BODY = f"""
   </ol>
   {video_player(VIDEO_CAPTION)}
   <p class="after-steps">Then run <strong>Settings &rarr; Diagnostics &rarr;
-     Self-test</strong>: it answers, in about a second, whether your phone hands
-     over both sides of a call. <a href="setup.html">The full manual</a> says
-     what to do when a step misbehaves.</p>
+     Self-test</strong>: it checks in about a second that a call would be
+     recorded. One short call, played back, shows that both sides came
+     through. <a href="setup.html">The full manual</a> says what to do when a
+     step misbehaves.</p>
   <div class="note">
     <p><strong>Recording calls is your responsibility.</strong> Consent law
        differs by country and sometimes by state: one party, all parties, or a
@@ -3922,13 +3995,15 @@ INDEX_BODY = f"""
     </ul>
   </div>
   <p class="muted works-note">Google Meet was tested on the Honor: calls both ways
-     and a meeting. Signal, Instagram and Messenger take the same path as the
-     other messengers and have not been measured here.</p>
+     and a meeting. Signal, Instagram, imo, Messenger, Zoom and WeChat take the same
+     path as the other messengers and have not been tested by us; Google Voice was
+     tested by a user on a Pixel.</p>
   <div class="note info">
     <p><strong>Six is not a compatibility list.</strong> The one thing nobody
        can promise for a phone they have not held is its audio hardware: some
-       hand over both sides of the call, some one, some silence. The
-       <strong>Self-test</strong> answers it on yours in about a second.</p>
+       hand over both sides of the call, some one, some silence. One short
+       call, played back, answers it on yours; a phone that gives only your
+       voice can be asked for the call in mono instead, in Settings.</p>
     <p><strong>The answering machine</strong> has been tried on two phones: the
        Honor, on 2G calls (its carrier would not register it for VoLTE), and a
        Galaxy S23 over VoLTE and Wi-Fi Calling. Whether a phone
@@ -3972,8 +4047,7 @@ INDEX_BODY = f"""
   <img src="icon.png" alt="" width="72" height="72">
   <h2>Try it on your phone</h2>
   <p class="intro">Free, no account, about three minutes to set up &mdash; and
-     the Self-test tells you in a second whether your phone hands over both
-     sides.</p>
+     one short call tells you whether your phone hands over both sides.</p>
   {STORES}
 </section>
 """
@@ -4161,8 +4235,9 @@ HOW_BODY = f"""
   <p><em>Start without Wi-Fi</em>, off until you switch it on, takes that Wi-Fi
      away until the phone restarts. Android allows Wireless debugging only on a
      Wi-Fi network the phone has joined, but adbd has another way in, its
-     classic port, 5555, which listens with no network at all; Joseph asks adbd
-     to open it, once each boot, over Wireless debugging. The cost is that the
+     classic port, which listens with no network at all; Joseph asks adbd to
+     open it on a number of its own, picked once for the phone, once each boot,
+     over Wireless debugging. The cost is that the
      port is open on every network the phone joins whenever USB debugging is
      on &mdash; while Joseph is on, and while it is off unless all debugging goes
      with it &mdash; and announced there by the phone&rsquo;s serial number: a
@@ -4215,9 +4290,11 @@ HOW_BODY = f"""
   <h2>Will it work on your phone?</h2>
   <p>One thing cannot be worked around: whether your phone&rsquo;s audio hardware
      hands over the call at all. Some give both sides, some give one, some give
-     silence. Joseph answers it in about a second &mdash; Settings, Diagnostics,
-     <strong>Self-test</strong> &mdash; by opening a real capture down the same
-     path a call takes and telling you what came out.</p>
+     silence. One short call, played back, answers it. The
+     <strong>Self-test</strong> &mdash; Settings, Diagnostics &mdash; opens a
+     real capture down the same path a call takes and says, in about a second,
+     whether a call would be recorded; a phone that gives only your voice can
+     be asked for the call in mono instead (Settings, Troubleshooting).</p>
   <p class="muted">Both sides of the call have been recorded on six phones,
      across three very different Android builds: an Honor Magic&nbsp;8 Pro on
      MagicOS&nbsp;10 and 11, a Samsung Galaxy&nbsp;S20, a Galaxy&nbsp;S23, a
@@ -4298,6 +4375,19 @@ PRIVACY_DATA = [
      "no names, no sound. Kept by the recorder until the next call replaces it, "
      "and deleted with it when you uninstall. <em>Copy a report</em> in "
      "Diagnostics puts it on the clipboard, only when you tap it."),
+    ("A messenger call not recorded", "the recorder", "until the next one", "only with messenger calls on",
+     "When an app you switched on under <em>Messenger calls</em> looked to be in "
+     "a call that was not recorded: when, which apps were playing or capturing "
+     "sound then and how, and why it was not taken. No numbers, no names, no "
+     "sound. Kept by the recorder until the next such call replaces it, and "
+     "deleted with it when you uninstall. <em>Copy a report</em> in Diagnostics "
+     "puts it on the clipboard, only when you tap it."),
+    ("Setup&rsquo;s connects", "the app&rsquo;s memory", "until the app&rsquo;s process ends", "each connect to Wireless debugging",
+     "How Joseph&rsquo;s last five connects to the phone&rsquo;s own Wireless "
+     "debugging went: the ports it tried and what Android answered. No numbers, "
+     "no names, no addresses. In the app&rsquo;s memory only, gone when its "
+     "process ends; <em>Copy a report</em> on setup&rsquo;s cards puts them on "
+     "the clipboard, only when you tap it."),
     ("Android&rsquo;s pairing timeout", "the recorder", "until it is put back", "only if you keep Joseph paired",
      "Only once <em>Keep Joseph paired</em> turns Android&rsquo;s pairing "
      "timeout off: how long Android kept a pairing before, a number, so that "
@@ -4394,7 +4484,8 @@ PRIVACY_DATA = [
      "save, how to name files, whose calls to keep, which messengers&rsquo; "
      "calls to record, the auto-delete rules, the answering machine&rsquo;s, "
      "what turning Joseph off switches off besides, whether Start without "
-     "Wi-Fi is on, the recordings&rsquo; quality, whether both sides play in "
+     "Wi-Fi is on and the number of its debugging port, the recordings&rsquo; "
+     "quality, whether both sides play in "
      "both ears, which recordings you marked to keep (by file name), which "
      "folders Joseph has gone through to mend recordings made before 1.2 "
      "(the folder&rsquo;s address Android gave Joseph), whether Joseph "
@@ -4405,7 +4496,7 @@ PRIVACY_DATA = [
      "is back, and "
      "random tokens the app uses to talk to its own recorder and to its own "
      "notifications. And a few notes for the phone&rsquo;s current boot and "
-     "Wi-Fi: whether Joseph opened debugging port 5555, or could not open or "
+     "Wi-Fi: whether Joseph opened its debugging port, or could not open or "
      "close it, whether it switched Wireless debugging on, or off and on, "
      "there, and whether Android refused Wireless debugging on the Wi-Fi "
      "the phone is on - kept as the number Android gives that connection, "
@@ -4471,7 +4562,8 @@ PRIVACY_BODY = f"""
      pairing with its own Wireless debugging during setup, and talking to its
      recorder afterwards.</p>
   <p><em>Start without Wi-Fi</em>, off until you switch it on, has the
-     phone&rsquo;s own debugging service listen on port 5555 as well, so that the
+     phone&rsquo;s own debugging service listen on a port of Joseph&rsquo;s own
+     as well, its number picked once for the phone, so that the
      app can reach it at <code>127.0.0.1</code> with no Wi-Fi. The app still
      connects only to the phone itself, but whenever USB debugging is on
      &mdash; while Joseph is on, and while it is off unless <em>Turn all debugging

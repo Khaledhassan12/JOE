@@ -187,10 +187,12 @@ Call someone and talk for twenty seconds, with both of you speaking.
 Files are named like `20260907_150909_out.ogg` — date, time, and `in` or `out`
 for the direction. They are ordinary Ogg Opus files that any player can open.
 
-If your recording has only your own voice on it, that is the one thing no app
-can fix: your phone's audio hardware does not hand the other side to apps at
-all. **Settings → Diagnostics → Self-test** answers that in about a second,
-without ringing anybody.
+If your recording has only your own voice on it, switch on **Settings →
+Troubleshooting → Phone calls in mono** and try another call: on some phones
+that brings the other person back. If it still has one side, your phone's audio
+hardware does not hand the other side to apps at all, which no app can fix.
+**Copy a report** in Diagnostics right after such a call says how it was
+recorded.
 
 ## Where recordings go
 
@@ -320,12 +322,31 @@ to itself, and no other app can add one to its call history.
 ## Messenger calls
 
 **Messenger calls**, in Settings, records WhatsApp, Telegram, Signal, Viber,
-Instagram and Messenger calls too, and Google Meet calls and meetings — both
-sides, you on the left channel and the other person on the right (up to Joseph
-0.24, the other way round). Each app has its own switch, and all are off until
-you turn one on. The ones installed on your phone are listed. Telegram from
-telegram.org and Telegram Beta are apps of their own, each with its own switch:
-*Telegram (telegram.org)* and *Telegram Beta*.
+Instagram, Messenger, imo, Google Voice, Zoom and WeChat calls too, and Google
+Meet calls and meetings — both sides, you on the left channel and the other
+person on the right (up to Joseph 0.24, the other way round). Each app has its
+own switch, and all are off until you turn one on. The ones installed on your
+phone are listed. Telegram from telegram.org and Telegram Beta are apps of
+their own, each with its own switch: *Telegram (telegram.org)* and *Telegram
+Beta*; so are *imo HD* and *imo Lite*.
+
+Where an app's own code shows a way a recording can fail, a line under its
+switch says so: imo may play a call over Bluetooth headphones as media sound,
+which is not recorded, and imo Lite may play one so too; Zoom may not be
+recorded with *Original sound for musicians* on; and after WeChat shares the
+phone's sound, in a live stream or a screen share, only your side is recorded
+until the phone restarts. If a call in an app you switched on is not recorded
+at all, **Copy a report** in Diagnostics says why: what the app played and
+captured, and which part of a call it missed.
+
+Where an app's own code shows a way a recording can fail, a line under its
+switch says so: imo may play a call over Bluetooth headphones as media sound,
+which is not recorded, and imo Lite may play one so too; Zoom may not be
+recorded with *Original sound for musicians* on; and after WeChat shares the
+phone's sound, in a live stream or a screen share, only your side is recorded
+until the phone restarts. If a call in an app you switched on is not recorded
+at all, **Copy a report** in Diagnostics says why: what the app played and
+captured, and which part of a call it missed.
 
 It needs **Android 14 or newer**. Before it, Android does not let the recorder
 copy another app's call audio, and Settings says so instead of offering
@@ -358,8 +379,11 @@ it off. Joseph's recorder grants it, so turning it on needs Joseph ready to
 record.
 
 Tested on an Honor with Viber, Telegram and WhatsApp, both directions, and with
-Google Meet: calls both ways and a meeting. Signal, Instagram and Messenger
-take the same path and have not been measured here.
+Google Meet: calls both ways and a meeting. Signal, Instagram, imo, Messenger,
+Zoom and WeChat take the same path and have not been tested by us: imo,
+Messenger, Zoom and WeChat were read from their own code, never installed.
+Google Voice was tested by a user on a Pixel: incoming calls over Wi-Fi, both
+sides, with the caller's name.
 
 ## The answering machine
 
@@ -612,7 +636,7 @@ Joseph off, from the record button or the tile:
 |---|---|---|
 | **Keep debugging on** (the default) | nothing else | instantly, anywhere |
 | **Hide Developer options** | Developer options | instantly, anywhere |
-| **Turn all debugging off** | Developer options, USB debugging | needs Wi-Fi - or Start without Wi-Fi - about 15 seconds; no answering machine until then |
+| **Turn all debugging off** | Developer options, USB debugging | needs Wi-Fi - or a debugging port open (Start without Wi-Fi's, or a computer's) - about 15 seconds; no answering machine until then |
 
 Wireless debugging is off already while Joseph runs: Joseph switches it on only
 for the few seconds it takes to start its recorder. If you switched it on
@@ -621,19 +645,24 @@ yourself, either choice switches it off too.
 Try **Hide Developer options** first: USB debugging stays on, so the recorder
 keeps running and Joseph is back the moment you turn it on. If your bank still
 refuses, **Turn all debugging off** - which stops the recorder too, so away
-from Wi-Fi Joseph asks before it does. With **Start without Wi-Fi** on, the
-first leaves debugging port 5555 open while Joseph is off, which a bank may
-look for too; the second closes it. Turning Joseph back on puts back what it
-switched off. A new choice applies the next time you turn Joseph off.
+from Wi-Fi Joseph asks before it does, unless a debugging port is open. With
+**Start without Wi-Fi** on, the first leaves its debugging port open while
+Joseph is off, which a bank may look for too; the second closes it. Turning
+Joseph back on puts back what it switched off. A new choice applies the next
+time you turn Joseph off.
 
 ## Start without Wi-Fi
 
 Starting the recorder takes Wireless debugging, and Android allows that only on
 a Wi-Fi network the phone has joined - not on its own hotspot, not on mobile
-data. **Settings → Start without Wi-Fi** opens a second way in: debugging port
-5555, which works with no network at all. With it on, turning Joseph back on
-after **Turn all debugging off** works anywhere, and so does every restart of
-the recorder - after a cable from a computer, say - until the phone restarts.
+data. **Settings → Start without Wi-Fi** opens a second way in: a debugging
+port of Joseph's own, which works with no network at all. Its number is picked
+once for your phone, between 61000 and 65535, and Settings shows it once the
+port is open - not the 5555 a computer's `adb tcpip` opens, so that Joseph can
+tell its own port from one someone else opened. With it on, turning Joseph back
+on after **Turn all debugging off** works anywhere, and so does every restart
+of the recorder - after a cable from a computer, say - until the phone
+restarts.
 
 Joseph opens the port the next time it starts the recorder on Wi-Fi; switched
 on while on Wi-Fi, that is at once - after a call in progress, and, if When
@@ -642,9 +671,14 @@ recorder restarts for a few seconds. On a Wi-Fi Android has not allowed
 Wireless debugging on, Android first asks **Allow wireless debugging on this
 network?**: tap Allow, or the port waits for a Wi-Fi where it is allowed. A
 phone restart closes the port, and the first start after it needs Wi-Fi once,
-as before. Switching it off closes the port the same way, the next time it can.
+as before. Switching it off closes the port the same way, the next time it
+can - the port Joseph opened, that is. One a computer or another app opened
+(`adb tcpip`) is theirs: it stays open until the phone restarts, Joseph starts
+over it all the same, and the switch's line names it. With the switch on,
+Joseph then uses that port as it is rather than open its own: the phone listens
+on one such port at a time, and opening Joseph's would close theirs.
 
-**What it costs:** port 5555 is open on every network the phone joins - a
+**What it costs:** the port is open on every network the phone joins - a
 hotel's Wi-Fi too - whenever USB debugging is on: while Joseph is on, and while
 it is off unless **Turn all debugging off** goes with it. **Hide Developer
 options** keeps USB debugging on, so with it the port stays open while Joseph
@@ -814,7 +848,7 @@ The header is the honest indicator:
 | **Starting...** | Rebuilding the recorder. A few seconds. |
 | **Checking...** | Joseph has just opened and is looking at the recorder and your recordings. No mark is lit until it knows: a moment, or a few seconds with the recorder down or a folder you chose. |
 | **Off** · Tap the button to record calls | You turned the switch off. |
-| **Off** · Debugging off · turn on over Wi-Fi | You turned the switch off with When Joseph is off set to Turn all debugging off. Turning it on needs Wi-Fi - unless Start without Wi-Fi has opened its port, and then the line is the plain one above. |
+| **Off** · Debugging off · turn on over Wi-Fi | You turned the switch off with When Joseph is off set to Turn all debugging off. Turning it on needs Wi-Fi, unless a debugging port has been opened (by Start without Wi-Fi, or by a computer or another app); then the line is the plain one above. |
 
 In Memo's words; Deck and Multitrack word the header their own way.
 
@@ -847,7 +881,7 @@ problem opens Joseph where the problem is shown; its button does the fix:
 | **Part of a call not saved** | The recorder was started again during a call, so the call was recorded in two parts, and one of them could not be saved; the notification says why. The other part is saved, and Joseph keeps trying the one left for a week; the notification goes once it is saved. |
 | **Call not recorded** | A call was recorded but could not be saved, or no call audio came through - or the answering machine answered and could not play your greeting, so it hung up. The notification says which; for the greeting, run the answering machine's test call. One that could not be saved is tried again, and the notification goes once it is. |
 | **Not recording this call**, during a call | Ask first: the call's own notification, until you tap **Record** on it, on the prompt or on the button over the call. It stays there after Not now. |
-| **Recording stopped**, during a call | The call's own notification, silently: the recording stopped. *Trying again* - its capture failed more often than the recorder may start it again at once, so it tries every ten seconds, or nothing reached the recording for five seconds - and it says **Recording call** again once it has recorded for five seconds; or *the rest of this call is not recorded* - its file could not be written. A message the answering machine is taking ends at either: it hangs up. And when the recorder itself ended, Joseph starts it again during the call - over Wi-Fi, or Start without Wi-Fi's port - and it records the rest of the call as a recording of its own, so the call has two (in Ask first, a phone call goes on as you answered; a messenger call is asked about again, as Joseph cannot tell it from the next call in that app); a message being taken then is hung up on too, where Android has told Joseph which call it is - else the caller hears silence until they hang up - and kept as a message, its greeting at its start. |
+| **Recording stopped**, during a call | The call's own notification, silently: the recording stopped. *Trying again* - its capture failed more often than the recorder may start it again at once, so it tries every ten seconds, or nothing reached the recording for five seconds - and it says **Recording call** again once it has recorded for five seconds; or *the rest of this call is not recorded* - its file could not be written. A message the answering machine is taking ends at either: it hangs up. And when the recorder itself ended, Joseph starts it again during the call - over Wi-Fi, or a debugging port when one is open - and it records the rest of the call as a recording of its own, so the call has two (in Ask first, a phone call goes on as you answered; a messenger call is asked about again, as Joseph cannot tell it from the next call in that app); a message being taken then is hung up on too, where Android has told Joseph which call it is - else the caller hears silence until they hang up - and kept as a message, its greeting at its start. |
 | **Recording stopped early** | The recording of your last call ended well before the call did: its capture failed, or nothing reached it, and it never came back, its file could not be written - the phone full - or the recorder itself was ended. Phone and messenger calls alike; a recorder ended during a messenger call, a call waiting, or with call tracking off, cannot be told. One saved long after its call says which call, by its time. It is that call's one notification: it takes the place of the one after the call, with the same buttons, and stays until you clear it. A message cut short says so in the message's own notification. |
 | **Recording saved elsewhere** | Joseph can no longer reach the folder you chose, so a call was saved in the standard Recordings folder. Once; **Choose again** opens Android's folder picker. |
 | **Battery use is Restricted** | Joseph's battery use is set to Restricted, so Android lets nothing of it run in the background; the notification says what that costs. Once, while it lasts and Joseph is on, its words kept to what it costs now; gone once it is lifted or Joseph is turned off. Tapped, Joseph's card says the same; **Open App info** and allow its background use on its battery page. |
@@ -878,7 +912,8 @@ everything still works, with the time as each recording's headline.
   none) and numbers not in your contacts. Needs Show who called.
 - **Answering machine** — off until you turn it on; see The answering machine.
 - **Messenger calls** — a switch for each supported messenger installed, Google
-  Meet included, and whether to show who called from their call notifications.
+  Meet included, with a line under one whose code shows how a recording can
+  fail, and whether to show who called from their call notifications.
 - **Exact call tracking** — recordings start at the answer, and calls nobody
   answered are not kept. The answering machine needs it: with the machine on,
   turning it off asks whether to turn both off.
@@ -928,9 +963,10 @@ everything still works, with the time as each recording's headline.
 
 - **When Joseph is off** — what else goes off when you turn Joseph off:
   nothing, Developer options, or all debugging; see Off, and debugging with it.
-- **Start without Wi-Fi** — opens debugging port 5555, so that the recorder can
-  start with no Wi-Fi until the phone restarts; it says whether the port is
-  open, and that it is open to every network the phone joins. See Start without
+- **Start without Wi-Fi** — opens a debugging port of Joseph's own, so that the
+  recorder can start with no Wi-Fi until the phone restarts; it names the port
+  that is open, by its number - also when a computer or another app opened it -
+  and says it is open to every network the phone joins. See Start without
   Wi-Fi.
 - **Hide the debugging notification** — the answer to the question in step 1,
   changeable. USB debugging stays on either way while Joseph is on, and
@@ -950,10 +986,18 @@ everything still works, with the time as each recording's headline.
   allowed to start by themselves after a reboot, and not stopped in the
   background. The *Joseph was stopped in the background* notification opens
   Settings here.
+- **Phone calls in mono** — off unless turned on, for calls from then on. On,
+  Joseph asks the phone for a phone call in mono, as BCR and ShizuCallRecorder
+  do, both sides in one channel: for a phone whose calls come out with only
+  your voice, as some do in stereo. Off is stereo, where a phone that keeps the
+  two sides apart, as the Honor does, gives each its own channel. If calls come
+  out silent in mono, turn it off. The self-test says which it asks for, and
+  Copy a report which way the last call was recorded.
 - **Diagnostics** — whether the recorder is running, a self-test that proves a
   call would be recorded, a way to start the recorder by hand, and **Copy a
   report**: this phone and how its last call was recorded — which way, how loud
-  each side came out, what was playing — with no numbers or names in it. It is
+  each side came out, what was playing — and, if the last call in a messenger
+  you switched on was not recorded, why, with no numbers or names in it. It is
   what a bug report wants.
 - **Start fresh** — hands back the permissions you allowed (Android 13 and
   later; on 12 Android lets no app do that, and says where to), turns Wireless

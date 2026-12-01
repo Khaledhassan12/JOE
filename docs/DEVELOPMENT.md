@@ -370,7 +370,14 @@ the 17 AVD showed Joseph 0.9 for eight days that way, until 2026-10-28 (every
 run installed the current build first, so the results were for it).
 
 Any crash of the app during a check fails that check, whatever else it found,
-and so does an "isn't responding" of its own (Android's DropBox keeps both).
+and so does an "isn't responding" of its own (Android's DropBox keeps both), a
+native crash of the app (DropBox's `data_app_native_crash`), and a native crash
+of the recorder, read from the emulator's tombstones by its command line:
+DropBox keeps the recorder's on Android 12 but not on 17, whose UWB HAL crashes
+every few seconds and leaves that tag's entries "contents lost". Native crashes
+were not counted until 1.9.1: the app died of SIGSEGV in two full runs on the
+12 AVD that passed, found afterwards in DropBox (2026-11-25), and in a run on
+the 13 AVD on 2026-11-21, found in its tombstones five days later.
 
 A check that fails is not run again on a fresh boot: a failure is a FAIL,
 the run goes on, and it exits 1, the failure's evidence named - unless it
@@ -575,7 +582,15 @@ starts the next call at, the file's first audio page holding one packet and
 no other page longer than a second, every checksum good and its last
 position its length, the file's own rate within a fifth over the choice and
 the three in its order, Highest well over the rest, and a recorder started afterwards taking the choice from its
-environment; a recording played from its row going on with the
+environment; Phone calls in mono switched on in Settings, the recorder told,
+the next call recorded by the call capture in mono, as long as the call, with
+sound, and Copy a report saying so and the format Android opened, the
+self-test passing in mono, a recorder started afterwards taking mono from its
+environment, and switched off, the next call in stereo again (`mono_capture`,
+issue #145); a greeting take on the recorder ended by a call rung in and
+answered during it, its microphone let go before the call's capture opens and
+the take kept as far as it got, no take during the call, and the call saved
+whole (`side_capture`, 1.13.1); a recording played from its row going on with the
 screen off, named only "Call recording" while locked and by its caller again
 once unlocked, held back by a ringing call and playing on after it; a
 recording playing switched by its setting - the key Settings' switch writes,
@@ -714,6 +729,13 @@ Then Telegram's other builds (issue #93): stand-ins named
 script with the SDK's aapt2 and signed with the debug key - visible to Joseph
 in Android's own list (`dumpsys package queries`) and, from Android 14,
 listed in Messenger calls as *Telegram (telegram.org)* and *Telegram Beta*;
+removed after. Then the messengers of 1.12 (`new_messengers`): stand-ins named
+as imo, imo HD, imo Lite, Messenger, Google Voice, Zoom and WeChat, visible to
+Joseph and, from Android 14, listed by name, Zoom with its line under its
+switch; then, as imo, the stand-in call from `shellserver/probe/standin`
+recorded and tagged imo, and two it plays the rule's wrong way - its call as
+media (`--es usage media`) and the audio mode never set (`--ez mode false`) -
+not recorded, with Copy a report saying which part of the rule each missed;
 removed after. Then Settings' About: the installed version shown as the
 package has it, and *Newest version* handing GitHub's newest release to the
 browser (Android's record of the start). Then Wi-Fi coming back: with a kick of the keep-alive failed twice off Wi-Fi
@@ -722,11 +744,20 @@ the recorder back within 45 s, before that try - 10 s on the Android 17 AVD,
 where the build before had none, the kick's wait taking Wi-Fi's place
 (2026-10-31).
 Then Start without Wi-Fi: on Wi-Fi a revive has adbd
-open its classic port, 5555 (the property is what is checked: an emulator's
-adbd listens there anyway); with Wi-Fi off, Turn all debugging off and back
-on has the recorder started over that port; switched off, the port is closed
-again on Wi-Fi over Wireless debugging - or, where the revive came over 5555
-itself, left open, as it must be. And first, where the AVD's Wi-Fi has not
+open its classic port on Joseph's own number (since 1.11; the property is what
+is checked, and the number is set by the check, as nothing on the Mac can ask
+the emulator once adbd has left 5555); with Wi-Fi off, Turn all debugging off
+and back on has the recorder started over that port; switched off, the port is
+closed again on Wi-Fi over Wireless debugging - or, where the revive came over
+the port itself, left open, as it must be, and closed by the check for the
+checks after. On a number other than 5555 adbd listens on that number alone,
+and the Mac's adb loses the emulator, whose own transport is its 5555: the
+check follows adbd through a port of the Mac's that the emulator's console
+forwards to the number (`follow_port`; measured on the Android 16 AVD,
+2026-11-27). While it follows, every adb command goes by whichever way
+answers at that moment: once the switch is on, a revive may move adbd at any
+time (one did just after the Allow tap on the Android 12 AVD, 2026-11-28).
+And first, where the AVD's Wi-Fi has not
 been allowed for Wireless debugging - on Android 12 always, the check taking
 its allowance back first, as root with system_server stopped - that once the
 question is cancelled no revive for the port asks again or opens it; then
@@ -770,8 +801,9 @@ six checks passed with every wake of the app refused, saved by the backup
 collector.
 And, run before those Wi-Fi checks (they come late - stopped_early, wifi_back,
 start_without_wifi: they turn the emulator's Wi-Fi off and on, and only
-battery_restricted, audio_server_restart and stall_told, which start the
-recorder themselves, run after them), the daemon's watch for the phone
+port_opened_elsewhere, port_number_own, port_other_used, session_proof, battery_restricted,
+audio_server_restart and
+stall_told, which start the recorder themselves, run after them), the daemon's watch for the phone
 stopping Joseph in the background:
 that it runs and reads the device's own exit records; and on Android 15 and
 later, that the app reads its own start record - a Force stop, then an open,
