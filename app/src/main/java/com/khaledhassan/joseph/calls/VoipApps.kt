@@ -45,9 +45,13 @@ object VoipApps {
      * prompt, and as VoipCallNotes reads its call notifications, which drop
      * a text naming the app - its tag in file names, and its name in
      * Settings, where two builds of one app can be installed side by side
-     * and have to be told apart. [iconRes] is a supplied brand mark: unlike
-     * the others, read from the installed app, these stay the same in every
-     * look and theme, as a launcher icon does.
+     * and have to be told apart. [iconRes] is the app's real launcher art,
+     * supplied with Joseph: unlike the others, read from the installed app,
+     * these stay the same in every look and theme, as a launcher icon does.
+     * [fallbackIconRes] is the same real art for when the app is NOT
+     * installed and there is no icon to read: the dimmed list still shows
+     * what the app looks like (1.15.3, Khaled's report of nine blank
+     * squares), while an installed app keeps its own icon.
      */
     data class App(
         val pkg: String,
@@ -55,6 +59,7 @@ object VoipApps {
         val tag: String,
         val settingsName: String = label,
         val iconRes: Int? = null,
+        val fallbackIconRes: Int? = null,
         /** Why a recording may fail, under the app's switch in Settings -
          *  only where the app's own code shows a reason (1.12). */
         @StringRes val note: Int? = null,
@@ -83,24 +88,24 @@ object VoipApps {
      * on imo's own download page, is the same build as imo by its APK.
      */
     val KNOWN = listOf(
-        App("com.whatsapp", "WhatsApp", "whatsapp"),
-        App("com.whatsapp.w4b", "WhatsApp Business", "whatsapp"),
-        App("org.telegram.messenger", "Telegram", "telegram"),
-        App("org.telegram.messenger.web", "Telegram", "telegram", settingsName = "Telegram (telegram.org)"),
-        App("org.telegram.messenger.beta", "Telegram", "telegram", settingsName = "Telegram Beta"),
-        App("org.thunderdog.challegram", "Telegram X", "telegram"),
-        App("org.thoughtcrime.securesms", "Signal", "signal"),
-        App("com.viber.voip", "Viber", "viber"),
-        App("com.google.android.apps.tachyon", "Google Meet", "meet"),
-        App("com.imo.android.imoim", "imo", "imo", note = R.string.voip_note_imo_bluetooth),
-        App("com.imo.android.imoimhd", "imo", "imo", settingsName = "imo HD", note = R.string.voip_note_imo_bluetooth),
-        App("com.imo.android.imoimlite", "imo", "imo", settingsName = "imo Lite", note = R.string.voip_note_imo_lite),
-        App("com.instagram.android", "Instagram", "instagram", iconRes = R.drawable.ic_instagram),
-        App("com.facebook.orca", "Messenger", "messenger", iconRes = R.drawable.ic_messenger),
+        App("com.whatsapp", "WhatsApp", "whatsapp", fallbackIconRes = R.drawable.ic_real_whatsapp),
+        App("com.whatsapp.w4b", "WhatsApp Business", "whatsapp", fallbackIconRes = R.drawable.ic_real_whatsappbusiness),
+        App("org.telegram.messenger", "Telegram", "telegram", fallbackIconRes = R.drawable.ic_real_telegram),
+        App("org.telegram.messenger.web", "Telegram", "telegram", settingsName = "Telegram (telegram.org)", fallbackIconRes = R.drawable.ic_real_telegram),
+        App("org.telegram.messenger.beta", "Telegram", "telegram", settingsName = "Telegram Beta", fallbackIconRes = R.drawable.ic_real_telegram),
+        App("org.thunderdog.challegram", "Telegram X", "telegram", fallbackIconRes = R.drawable.ic_real_telegramx),
+        App("org.thoughtcrime.securesms", "Signal", "signal", fallbackIconRes = R.drawable.ic_real_signal),
+        App("com.viber.voip", "Viber", "viber", fallbackIconRes = R.drawable.ic_real_viber),
+        App("com.google.android.apps.tachyon", "Google Meet", "meet", fallbackIconRes = R.drawable.ic_real_googlemeet),
+        App("com.imo.android.imoim", "imo", "imo", note = R.string.voip_note_imo_bluetooth, fallbackIconRes = R.drawable.ic_real_imo),
+        App("com.imo.android.imoimhd", "imo", "imo", settingsName = "imo HD", note = R.string.voip_note_imo_bluetooth, fallbackIconRes = R.drawable.ic_real_imo),
+        App("com.imo.android.imoimlite", "imo", "imo", settingsName = "imo Lite", note = R.string.voip_note_imo_lite, fallbackIconRes = R.drawable.ic_real_imo),
+        App("com.instagram.android", "Instagram", "instagram", iconRes = R.drawable.ic_real_instagram),
+        App("com.facebook.orca", "Messenger", "messenger", iconRes = R.drawable.ic_real_messenger),
         // "gvoice": the tag #95's own builds wrote, so their files read back.
-        App("com.google.android.apps.googlevoice", "Google Voice", "gvoice"),
-        App("us.zoom.videomeetings", "Zoom", "zoom", note = R.string.voip_note_zoom),
-        App("com.tencent.mm", "WeChat", "wechat", note = R.string.voip_note_wechat),
+        App("com.google.android.apps.googlevoice", "Google Voice", "gvoice", fallbackIconRes = R.drawable.ic_real_googlevoice),
+        App("us.zoom.videomeetings", "Zoom", "zoom", note = R.string.voip_note_zoom, fallbackIconRes = R.drawable.ic_real_zoom),
+        App("com.tencent.mm", "WeChat", "wechat", note = R.string.voip_note_wechat, fallbackIconRes = R.drawable.ic_real_wechat),
     )
 
     /*

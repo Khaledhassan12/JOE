@@ -19,9 +19,11 @@ import kotlin.coroutines.CoroutineContext
 
 /**
  * A messenger's own icon, or null if none of the given packages is installed
- * or its icon cannot be read. The two marks supplied with Instagram and
- * Messenger (2026-11-27) are drawn from the app's resources instead: they are
- * fixed across looks and themes, and the package need not be installed here.
+ * or its icon cannot be read and no supplied art covers it. Instagram and
+ * Messenger are drawn from their real launcher art supplied with Joseph
+ * (2026-11-27): fixed across looks and themes, installed here or not. Every
+ * other app's supplied real art (1.15.3) is the FALLBACK, shown only when
+ * the app itself is not installed to be read.
  *
  * Read off the main thread and kept for the life of the process: a list row
  * is composed again each time it scrolls back into view, and asking the
@@ -36,10 +38,12 @@ internal fun rememberAppIcon(packages: List<String>, size: Dp): ImageBitmap? {
     val px = (size.value * LocalDensity.current.density).toInt()
     val key = "${packages.joinToString(",")}@$px"
     val supplied = packages.firstNotNullOfOrNull { VoipApps.byPackage(it)?.iconRes }
+    val fallback = packages.firstNotNullOfOrNull { VoipApps.byPackage(it)?.fallbackIconRes }
     return produceState(initialValue = icons[key], key) {
         value = icons[key] ?: withContext(iconsLoadOn) {
             (if (supplied != null) bitmapOf(context, supplied, px) else null)
                 ?: packages.firstNotNullOfOrNull { iconOf(context, it, px) }
+                ?: (if (fallback != null) bitmapOf(context, fallback, px) else null)
         }?.also { icons[key] = it }
     }.value
 }
