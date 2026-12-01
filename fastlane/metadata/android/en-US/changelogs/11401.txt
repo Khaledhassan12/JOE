@@ -1,0 +1,1 @@
+Calls over Wi-Fi Calling are now followed right on Android 14, there are no false stop warnings after the phone restarts, and recordings stay in step with the call even when the recorder hiccups.

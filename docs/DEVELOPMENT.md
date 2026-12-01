@@ -94,7 +94,7 @@ cannot. Dependabot proposes their updates, keeping both.
 
 ## Tests
 
-2885 JVM tests, no device needed - 2459 for the app and 426 for the daemon:
+3097 JVM tests, no device needed - 2590 for the app and 507 for the daemon:
 
     ./gradlew test
 
@@ -250,13 +250,88 @@ comment that quotes a line does not stand in for the line. Beside them,
 by hand in `shellserver/tests/fixtures/handshake.txt`, which the recorder's
 tests hold their side to too.
 
-Before a release, the same calls go through the real app and daemon on an
-emulator, for each Android version it claims (12, 13, 16 and 17 for 0.29 -
-16 is what the Galaxy phones of the issues run). The script boots each AVD
-itself, from nothing, two at a time, and shuts it down when its checks are
-done:
+The same calls go through the real app and daemon on an emulator, for every
+Android version JemRec supports: 12, 13, 14, 15, 16 and 17 (16 is what the
+Galaxy phones of the issues run; 14 and 15 since 2026-11-30). The script
+boots each AVD itself, from nothing, two at a time, and shuts it down when
+its checks are done. Which checks, and on which AVDs, follows what changed:
 
-    python3 tools/emulator_checks.py --avds jemrec-api31-0.14,jemrec-api33,jemrec-api36,jemrec-api37.2
+    python3 tools/emulator_checks.py --changed
+
+That is the ten core checks (`CORE`) and every check tagged for a file the
+branch changed against main (`TAGS`, by `FILE_TAGS`). It prints each file,
+its tags, and what each AVD runs.
+
+- **A change with no platform tag** (save, screens): its checks on the
+  Android 12 and 17 AVDs, the oldest and the newest.
+- **A change with a platform tag** (call, answer, messenger, play, revive,
+  debugging, ask, where the platform differs under the code): its checks in
+  depth on 12 and 16, and in breadth on 13, 14, 15 and 17 - the core checks
+  and those of its checks that take another path by Android version
+  (`VERSIONED`; the tests hold that table to the checks' own reads of the
+  version). 12, the oldest, is where a call missing on old Android fails;
+  16 has every path that starts at 14 or 15, and a quarter of 17's emulator
+  faults; 17 has real calls on the Honor before each release.
+- **Every check, that way:** for a build file (Gradle's, R8's rules, a
+  manifest) or a file no pattern maps. **Every check on all six:** for an SDK
+  change (compileSdk, targetSdk or minSdk in the app's or the root build
+  file, or the recorder's platform or `--min-api` in `shellserver/build.sh`;
+  the test-only builds no phone runs are not read). Read from where the
+  branch left main. A release's version bump alone takes nothing beyond the
+  core.
+- **The script itself:** the checks whose code a change touched, the new
+  ones, and those using a helper it changed (`script_checks`, on the code
+  without its docstrings and comments); every check when it reaches the
+  runner or set_up. One of them that takes another path by version
+  (`VERSIONED`) makes it a platform change, in depth and breadth: the 14 and
+  15 job line was such a change (2026-11-30).
+- **The core checks:** an outgoing call and one nobody answered, an incoming
+  one, the self-test, the answering machine, the file format, the three
+  looks, the app back after its process was killed, the revive, the trash.
+  About 4 minutes an AVD; a `--core` run on 12 and 17 took 6 minutes from
+  boot to shut-down (2026-11-29). A core check whose every assertion the
+  run's other checks make is left out of that run (`COVERED_BY`): answering
+  where reinstall runs, which begins with it; recently_deleted where
+  recently_deleted_folder runs; incoming where side_capture and succession
+  run; ringing where number_names runs. Not when a change to the script
+  reaches it or one of those (`uncovered`): then it runs in its own right.
+  The tests hold each coverer to reaching what its check calls.
+
+Each AVD runs its own list, the longest first, so the two at a time end about
+together: for a 1.13.1-sized call-path change, about 49 minutes in all,
+worked out from the run of 2026-11-30's times; about 62 under the rule
+before.
+
+`--core` runs the core checks alone, `--full` every check on all six - the
+weekly run, started by the session whose summary says it is due (7 days, or
+5 releases, since the last on every version), once that session's own checks
+are done; it does not hold a release back, and what it finds is traced
+before the next release - and `--files LIST` the pick for the files listed.
+Big suites elsewhere run in full on one or two versions and a short named
+set on the others, with the whole matrix on a schedule (Firefox, DuckDuckGo,
+AndroidX; the oldest plus a recent version per change in Now in Android,
+NewPipe and AntennaPod; read 2026-11-29). JemRec is two modules, so the pick
+is per check, by path. `--avds` names the AVDs to run, each with its own
+part of the pick, or alone every check; `--serial emulator-5554` checks an
+emulator that is already up.
+
+The script's own decisions are tested off any emulator, in CI too:
+
+    python3 -m unittest discover -s tools/tests
+
+Those 83 tests cover the picks it would have made for releases on main (1.10
+on two AVDs, 1.13.1 in depth and breadth, 1.3 and 1.12 everything), what
+each Android version runs, the version-specific checks against the checks'
+own code, each covered check's coverers reaching what it calls, every
+tracked file held to a pattern, the diffs read from where the branch left
+main, the readers of the emulator's faults on real lines kept from the 17
+and 16 AVDs (`tools/tests/fixtures`), Android 14's refusal of the question's
+window on its own lines, every version's job line for wifi_back's retry,
+a diag broadcast Android never took, the history's rows, and
+the kept logcat joined again after adbd restarts: what it prints again
+dropped once, two lines alike in one millisecond both kept, and a stream
+adb leaves hanging ended and joined again, on the emulator's own transport
+when it answers.
 
 Each one is started with `-no-snapshot -memory 4096 -no-boot-anim -camera-back
 none -camera-front none -no-window -crash-report-mode never` (`EMULATOR_FLAGS`, with
@@ -267,9 +342,27 @@ data wiped too (`-wipe-data`), so a run is not shaped by the runs before it: by
 install's - and is given until its load settles after the boot, up to three
 minutes. Then it is set up with
 animations off, as Android's testing guide sets a device up for UI tests.
-Every line of each run is printed after its AVD's name, and kept in
-`app/build/emulator-checks/<avd>.log`. The run ends with one line for each
-AVD. `--serial emulator-5554` checks an emulator that is already up instead.
+Every line of each run is printed after its AVD's name, with each check's
+seconds, and the run ends with one line for each AVD.
+
+Each run keeps a folder of its own, `app/build/emulator-checks/<time>/`, the
+last five kept: each AVD's output; its logcat - main, system, crash and
+events at Info, JemRec and the recorder in full - and its radio log at every
+level, kept from the start of the run to its end across every adbd restart
+and gzipped then (`LogKeeper`) - a stream with no line for 30 s ended and
+joined again from its last line, and said in the AVD's output, as is one
+with nothing from the run's last 30 s: a stream begun on a port adb had
+just dropped printed nothing and never ended, and in the fifth full run of
+2026-11-30 the kept logs of three AVDs stopped in a port check, without the
+four or five checks after it; and for each failed try, a file of its own
+lines, Telecom's state and the tombstones there are (`keep_evidence`). Before,
+each run wrote over the last one's log and kept no logcat: what a failure
+left was gone by the next run. One FATAL there is the checks' own:
+`allow_this_wifi` restarts Android (`stop`, then `start`) to take back a
+Wi-Fi allow, and on the Android 16 AVD, in both full runs of 2026-11-30, the
+first system server after the start died 50 to 60 ms in, as zygote's restart
+of the native services was under way; init started it again about 5 s later,
+and the check passed.
 
 Cold, not `-no-snapshot-save` alone, which still loads the AVD's quick-boot
 snapshot at every start and throws away whatever happened since it was taken:
@@ -279,23 +372,98 @@ run installed the current build first, so the results were for it).
 Any crash of the app during a check fails that check, whatever else it found,
 and so does an "isn't responding" of its own (Android's DropBox keeps both).
 
-A check that fails is run again, with the others that failed, on the same
-emulator shut down and booted cold again by the script itself; it fails only
-if it fails both times, and its first failure stays in the output - unless
-Joseph crashed or stopped responding during it, which fails the run whatever
-the retry does, as a retry is for the emulator's bad moments, not the app's
-(the 12 AVD's "isn't responding" in `usb_debugging`, 2026-11-18, passed on its
-retry and was found only so); a setup
-that fails before any check is tried once more the same way (`--no-retry`
-turns both off, for working on a check). Every check's first try and retry is
-kept across runs with retries, with the tree it ran on
-(`~/.cache/jemrec/emulator-checks.tsv`; a `--no-retry` run is not kept), the
-summary names each check that passed only on its retry and in how many of its
-last runs it did so, and one that did so in 2 of the last 3 runs on an
-Android version fails the run - Android's guide: "keep track of and fix flaky
-tests". A check that failed both times failed as it was, and counts as no
-flake. Three past "flakes" here were bugs (answer_during_voip on Android 12
-failed 4 runs of 5, 0.24). And for the whole run, every few
+A check that fails is not run again on a fresh boot: a failure is a FAIL,
+the run goes on, and it exits 1, the failure's evidence named - unless it
+carries the signature of one of the emulator's own faults (below). Then the
+script puts the emulator right, checks that it did, and runs the check once
+more on that boot: `EMU` in the output, the fault named. Twice; the third
+time on a fresh boot; and a fourth fault fails it, naming the fault. Android's
+guide to big tests retries at the device level - a lost connection, an
+emulator that stops answering - and says to fix flaky tests. The blanket
+rerun before (to 1.13.1) failed runs on a repeating emulator fault as
+"chronic" (a check passing only on its retry in 2 of its last 3 runs) and
+could hide a flaky check of JemRec's behind a retry that passed. A crash or
+"isn't responding" of JemRec's own during any try fails the check whatever a
+try after it does (the 12 AVD's "isn't responding" in `usb_debugging`,
+2026-11-18, passed on its retry and was found only so). A setup that fails
+before any check is tried once more on a fresh boot. `--no-retry` turns off
+that and the reruns, for working on a check: a fault is then named and not
+put right.
+
+Every check's tries are kept across runs (`~/.cache/jemrec/emulator-checks.tsv`,
+with the tree, the first try's seconds, its fault and its message's first
+line, and the run's tier; a `--no-retry` run is not kept) - Android's guide:
+"keep track of and fix flaky tests". Three past "flakes" here were bugs
+(answer_during_voip on Android 12 failed 4 runs of 5, 0.24).
+
+**The emulator's own faults** (`FAULTS`), each known by a signature, with a
+repair that is checked:
+
+- **The radio race** (`radio_race`, the 16 and 17 images). Their radio HAL
+  answers a call, and hangs one up, without waiting for the modem's OK; a
+  late OK is read as an empty list of calls, and Android drops a call the
+  modem keeps (traced 2026-11-29: AOSP's `RadioVoice::acceptCall`). That call
+  then failed the next two to five checks. The signature, in the radio log:
+  the first list of calls read after an answer is empty, within 100 ms of
+  it - 4 ms on 2026-11-29 - or after a hang-up with two calls up. The repair:
+  the end key, and `gsm cancel` of the two numbers the checks ring in from,
+  until the radio's next list is empty. The 16 and 17 images' console knows
+  none of the modem's calls - `gsm list` answers only OK with two calls up,
+  `gsm accept` "no current call" - and its cancel ends a call ringing in or
+  answered, not one dialled out (the Android 16 AVD, 2026-11-29). So a race
+  as another call is hung up, which may leave one dialled out, boots the AVD
+  afresh. The two numbers are cancelled before every check too, and a race in
+  a check that passed is put right before the next.
+- **The audio server's crash** (`audioserver_patchtrack`, the 17 image):
+  SIGSEGV in `PatchTrack::getNextBuffer` as a call ends, Telecom giving up
+  its audio focus - 25 times in 66 minutes of 1.13.1's run - or under it a
+  CFI check failing, 4 of 23 in a run of 2026-11-30, or a pure virtual
+  call, 1 of 26 in the next. It is the
+  emulator's: with JemRec's recorder stopped and the app force-stopped, it
+  came 8 times in 3.7 minutes of plain calls, against 14 in 4.4 minutes of
+  calls JemRec recorded, on two cold boots (2026-11-29). The signature: its
+  backtrace's frame there, in the crash buffer, within 30 s before the
+  failure - it comes at about every other call's end there, so one anywhere
+  in a long check would name almost any failure. The repair: the server
+  back, and started afresh.
+- **adb lost** (`adb_lost`): an adb command hung its full timeout, and the
+  emulator's shell does not answer for 15 s after, its process still up. On
+  the Android 16 AVD in 1.13.1's run, every command after `port_other_used`
+  hung its 120 s, and the four checks after it failed so. The repair: adb
+  reconnected, or the AVD booted afresh; adb's server is never killed, as the
+  phone and other sessions' emulators use it. An adb that says at once that
+  the emulator is gone - as when debugging is switched off, which is JemRec's
+  to put back - is no fault: its check fails. adb waits 60 s for a command
+  now, 120 s for an install, a push or a snapshot.
+- **A save line lost** (`save_line_lost`): logcat never kept the app's line
+  saying it wrote a recording, the line the checks read a save by. On the
+  Android 16 AVD, 2026-11-30, in `battery_restricted`: the same thread's
+  lines on either side of it were there, the file was written and
+  published, and the app's log library counted no drop (liblog's own
+  event); one of some 45,000 of the app's lines in that run. The signature,
+  only for a check that waited for a save: the app saying a recording is
+  saved (`monitor:`, `reconcile:` or `part: saved`), after its fetch or its
+  packet count, with no line of the saver's saying it wrote it. Nothing to
+  put right: the check runs again. A check that nothing was saved looks for
+  both lines.
+- **Bluetooth**, prevented: set up turns it off, as no check uses it. On the
+  Android 13 AVD, 2026-11-27, its virtual controller stopped answering and
+  Bluetooth crashed in a loop, its "Application Error" window taking every
+  tap of the checks after it. Android keeps the off for the boots after, and
+  set up turns it off only while it is on: on the Android 12 AVD, `svc`
+  turned it off and then died reading the reply, a FATAL in every run's log.
+- **The emulator ending** (GONE, LOST): booted afresh, the check under way
+  run on it, and the Mac's crash report named.
+
+**Quarantined** (`QUARANTINE`): a check not run on one image for a defect of
+its emulator, by the user's decision, each listed in every run's summary;
+`--with-quarantined` runs them, reported apart. `greeting_moves` on 17, since
+2026-11-29: it moves a test call's greeting across the call's audio paths, and
+the 17 image's audio server crashes as they close. It failed 14 first tries
+of 23 there from 2026-11-19, both tries in 9; its Android 14 and later path
+runs on 16, where it passed 22 of 22.
+
+And for the whole run, every few
 seconds, an Android "isn't responding" dialog - System UI's, on a loaded
 emulator, or Joseph's own, which fails its check as above - is answered Wait, as it would otherwise hold the screen from the
 check under way. Android's own `hide_error_dialogs` is left off: with it on,
@@ -311,10 +479,10 @@ ends mid-run - ten crash reports between 2026-11-12 and 2026-11-18, all
 the emulator's own: four its hang detector ending it with its sound output
 on the Mac deadlocked in CoreAudio, three its GPU renderer freeing what a
 process that ended had drawn with (gfxstream), three its window on the Mac,
-which the AVDs are now booted without (`-no-window`) - stops the pass: the check under way and those left
-are run on the fresh boot, kept in the history as LOST rather than as their
-failures; the lines where the emulator ended - GONE, or the check's own
-failure - name the Mac's crash report and what it says.
+which the AVDs are now booted without (`-no-window`) - is booted afresh, the
+check under way run on it, and kept in the history as LOST rather than as its
+failure; the lines where the emulator ended - GONE, or LOST - name the Mac's
+crash report and what it says.
 Since 1.3 the AVDs boot without sound (`-no-audio`), which avoids that, and
 a run is no longer heard on the Mac: a call's own sound - a tone the
 emulator's audio HAL makes - played in full whatever the volumes, Android's
@@ -363,7 +531,8 @@ places simulated calls: the ringing cut, the same cut with nothing captured
 until the answer (as over Wi-Fi Calling on a Pixel, issue #40: the recorder
 is stopped while the call rings), an unanswered call not kept, an incoming
 call kept to the second, a stranger skipped before recording, two calls in
-quick succession, a caller-ID name, a contact dialled without the
+quick succession (in both, a file the rules had the recorder delete is not
+fetched after), a caller-ID name, a contact dialled without the
 country code named by the number with it (the number format, issue #71)
 and a call that the call log says was made in Ukraine named with
 Ukraine's code, the self-test, and the answering machine: a message
@@ -514,7 +683,10 @@ PIN-locked phone, and not while it rings or on the lock screen itself; the
 question in the shade and no banner while it is up, unlocked and locked; its
 permission taken back, the question a banner again, which the power key makes a
 window over the call's screen, and a tap outside its dialog gives the call's
-back, unanswered; and switched off, the permission taken back by the recorder.
+back, unanswered - on Android 14's first release, whose SystemUI is refused that
+window (fixed in 14 QPR1; the 14 AVD's image is that release), the refusal read
+from Android's log and the question still posted; and switched off, the
+permission taken back by the recorder.
 Then setup's last step on a phone that refuses its grant, as an OPPO, OnePlus
 or realme does until *Disable system optimization* is on (issues #61, #64;
 the debug build answers with #64's refusal, as an emulator grants): told that
@@ -564,6 +736,38 @@ first, and load it if adb never comes back - taken before any change of window,
 as saving one stops the emulator for seconds (`usb_debugging` pressed Home and
 then saved: Joseph's window took its focus event late, an "isn't responding" on
 the Android 12 AVD, 2026-11-18).
+After start_without_wifi, a port 5555 someone else opened (1.10): with the switch off,
+the host's `adb tcpip 5555`; JemRec's revive leaves it open, the switch's line
+says a computer or another app opened it - on the screen left open across
+the change, which is reported, and reopened, which is required - and When
+JemRec is off says Back on: anywhere; after `adb usb` the plain line is back.
+Then whose port it is, told by its number (1.11): JemRec's own opened, then,
+away from Wi-Fi with the switch off, the host's `adb usb` and `adb tcpip 5555`
+back to back - back on Wi-Fi JemRec leaves 5555 and Settings names it as a
+computer's or another app's (1.10 took it for its own and closed it); and a
+port someone else opened on a number of its own, set before the switch goes
+on - JemRec leaves it, Settings names it, and with Wi-Fi off the recorder
+comes back over it. An emulator has no cable to have the recorder looked at
+after adbd's restarts, as a phone's cable watch does, so these ask for
+revives themselves. And every adb session shown to be the phone's shell before
+use (1.11): with the debug build's stand-in on, a revive starts nothing and
+its log says the session did not show itself as the phone's shell, and a
+connect on the classic port is let go, one answering wrong at once and one
+silent once the proof's 10 s are up; with it off, the next revive starts the
+recorder. A run cut short inside one of these can leave the switch
+on with JemRec's number set: the next cold boot opens that port before the
+checks begin, and the emulator's own adb transport is gone. The number is
+the AVD's own, the same at every run, so the run follows adbd to it and
+set_up closes it once the switch is off; an AVD reached neither way is
+booted with `--wipe`.
+One cut short in a lock check (ask_button, usb_default_lock) leaves its PIN,
+and the user locked after every cold boot: set_up clears it and fails, and
+its retry boots unlocked.
+Whatever else a check changes and its `finally` puts back, set_up puts back
+too: a reinstall keeps it. On the Android 16 AVD, 2026-11-29, a run stopped
+in number_names left the app's call service off, and the next run's first
+six checks passed with every wake of the app refused, saved by the backup
+collector.
 And, run before those Wi-Fi checks (they come late - stopped_early, wifi_back,
 start_without_wifi: they turn the emulator's Wi-Fi off and on, and only
 battery_restricted, audio_server_restart and stall_told, which start the
@@ -585,9 +789,12 @@ JobScheduler says; and in the restricted bucket a kick bringing an ended
 recorder back (`battery_restricted`); the audio server ended in the middle of a call and
 the recording going on, its sound after the kill as before it - Android's own
 AudioRecord restores itself (a gap of 1.1 to 1.5 s - 4.7 s once beside
-another AVD under load, held under 6 s - the Android 12 and 17
-AVDs, 2026-11-18; held down 2 and 5 s on the 12 AVD, and 20 s on the 12 and
-17, it restored itself too, no read failing) (`audio_server_restart`); held
+another AVD under load - the Android 12 and 17 AVDs, 2026-11-18; held down 2
+and 5 s on the 12 AVD, and 20 s on the 12 and 17, it restored itself too, no
+read failing). The gap is held under 5 s past the server's own return, which
+the check times: Android started it again within 0.2 s on the 15 AVD most
+times, and after 4.8 to 5.5 s now and then (2026-11-30)
+(`audio_server_restart`); held
 down mid-call, the call's notification saying the recording stopped within
 seconds and that it goes on once the server does - the stall watch, no read
 failing, the same recorder throughout saying the stop itself, and the saved
@@ -634,10 +841,10 @@ a call's recording is a valid Ogg Opus stream by RFC 7845 - each page's position
 where its last packet ends, the last page marked - read from its bytes without
 the app's code, and every recording this install owns so after the pass over
 ones saved before 1.2 (`opus_valid`).
-It turns the emulator's sounds down to about half before it starts - ringtone,
-notifications, system, alarms and media, never the call's, which the checks
-measure - and it
-refuses to run on anything but an emulator, and needs a `google_apis` image.
+It sets the emulator's sounds to their lowest before it starts - the call's,
+the ringtone, notifications, system and alarms at 1, media muted (`QUIET`) -
+though the AVDs it boots have no sound at all (`-no-audio`); and it refuses
+to run on anything but an emulator, and needs a `google_apis` image.
 
 A pre-push hook runs the tests and lint before anything leaves the machine:
 

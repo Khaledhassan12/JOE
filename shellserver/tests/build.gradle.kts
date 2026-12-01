@@ -17,6 +17,7 @@ sourceSets {
             setSrcDirs(listOf("../src"))
             include("com/jemcik/jemrec/shell/AnswerMachine.java")
             include("com/jemcik/jemrec/shell/AnswerSettings.java")
+            include("com/jemcik/jemrec/shell/Arrivals.java")
             include("com/jemcik/jemrec/shell/CallDecisions.java")
             include("com/jemcik/jemrec/shell/CallForm.java")
             include("com/jemcik/jemrec/shell/CallPath.java")
@@ -45,6 +46,8 @@ sourceSets {
             // scrcpy's chunk stamps, shared by the stereo and mono call
             // captures (ChunkStampsTest).
             include("com/genymobile/scrcpy/audio/ChunkStamps.java")
+            // And when each packet's audio was captured (CaptureTimesTest).
+            include("com/genymobile/scrcpy/audio/CaptureTimes.java")
         }
     }
     test {

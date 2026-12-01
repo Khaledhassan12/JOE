@@ -1300,7 +1300,21 @@ each only on a phone that has such a screen (none on a Pixel):
   as a net for a stop the daemon's wake did not land — the recorder down, say.
   Starting clears the stopped flag, but from Android 15 Android's record of
   the process's own start says whether it began stopped
-  (`ApplicationStartInfo.wasForceStopped`). Measured on the same Honor: the
+  (`ApplicationStartInfo.wasForceStopped`). Its own record is the process
+  start launched closest before the process started, within a minute. The
+  stamps leave out the time the phone sleeps - on the Honor its records'
+  launch stamps advanced 8,506 s while Android's creation times advanced
+  12,934 s - so each is set against the process's start in uptime and in
+  elapsed time (`Process.getStartUptimeMillis`, `getStartElapsedRealtime`;
+  AOSP stamps a service's start on the second). Android keeps the
+  records across a restart, and a launch stamp counts from its own boot, so
+  neither the latest launch (until 1.13.3) nor the list's order picks it:
+  after a restart the latest launch was a boot before's on the Android 17
+  emulator, and a stop went unwarned; Android 15 sorts the list by those
+  stamps, and on its emulator after a cold boot the first process start was
+  a boot before's, marked stopped - a false warning (both 2026-11-30). On a
+  full list Android 15 drops the smallest stamp, after a restart this boot's
+  own: then nothing is warned of. Measured on the same Honor: the
   open at about 14:00, eight minutes after the 13:52 kill and with no exit
   between, was marked so. And after a Force stop, Android started Joseph
   again for its notification listener within a second, with no activity and
@@ -1553,6 +1567,20 @@ under it. Since 1.8 it is a dialog over the call's screen, and a tap outside it
 closes it and answers nothing; it closes by itself once its question is answered
 elsewhere or the call is over.
 
+Android 14's first release does not let that one case through. Its SystemUI
+sends the full-screen intent there without opting in to background starts,
+which Android 14 asks of a sender, and Android blocks the start ("Without BAL
+hardening this activity start would be allowed!"). The question stays posted,
+to be answered from its notification. Seen on the Android 14 emulator, whose
+image is UE1A.230829.050 (`ask_button`, 2026-11-30), with the overlay
+permission taken back: JemRec itself may start a window from the background
+only with it. Fixed in 14 QPR1 (AOSP commit 17f7c255, "Opt in systemui for
+BAL", from android-14.0.0_r16); the same step opens the window on 15, 16 and
+17. Nothing in the app can stand in: Android 14 lets the app that made the
+intent through only by its own exemptions, and a broadcast that starts the
+window instead is refused to apps targeting 12 or later
+(`NotificationTrampolineCallback`).
+
 ## Quality and size
 
 A recording takes about 12 MB an hour since 1.2, a fifth of what it did.
@@ -1723,6 +1751,16 @@ Pixel, with 0.21, the reporter's outgoing Wi-Fi call that rang about 33
 seconds was saved whole from its answer, 52 seconds with speech from the first
 second, and a second Wi-Fi call kept both voices (2026-10-26).
 
+A packet's time is when its first sample was captured (1.13.2): the capture's
+own clock gives a frame's capture time and its place among the frames it
+made, and the encoder's count of samples leads each packet back to the chunk
+it came from (`ChunkStamps`, `CaptureTimes` in the recorder). Before, it was
+the time the packet left the encoder, scrcpy's way: audio the capture held in
+its buffer through a stall came stamped as late as it was read, and a gap was
+counted that much too long - 0.08 to 0.18 seconds on the Android 13 emulator,
+where `ringing_gap` failed for it (2026-11-29). The messenger copy, whose
+chunks are counted rather than read off a clock, keeps the encoder's time.
+
 ## Whose calls to keep
 
 Settings can narrow down which calls are kept: your contacts - all, all but
@@ -1731,6 +1769,10 @@ contacts, and hidden ones. Nothing is narrowed until you choose.
 
 With exact call tracking, Joseph knows who a call is with while it still rings
 or is being dialled, and a call your choice leaves out is not recorded at all.
+When that word comes only after the call has gone off-hook, the recorder stops
+the recording it began and deletes it, and names the file in the end it sends
+the app, so the app does not ask for it: until 1.13.2 it did, and found it
+gone (the Android 17 AVD, 2026-11-29; nothing was lost).
 With a second call already up, the shared recording is split instead, and only
 the calls your choice keeps are saved.
 
@@ -1982,6 +2024,23 @@ own (2026-10-24), so what plays cannot tell. A call that went to the mixer this
 way is asked again every second. Whatever Android will not answer, the call
 stays as 0.23 recorded it.
 
+Android 14 lets only the system ask Telecom whether a package is in a call of
+its own (`isInSelfManagedCall` in AOSP's `TelecomServiceImpl`,
+android14-release: "Only the system can call this API"); from 15 the shell's
+`READ_PRIVILEGED_PHONE_STATE` will do. There the recorder reads Telecom's
+list of its calls in `dumpsys telecom`, where an app's own call is marked
+self-managed (`prop=[ self_mng]`, Telecom's mark for `PROPERTY_SELF_MANAGED`) -
+most of what Telecom itself answers from: an app's call still being set up is
+not listed yet, and is read a second later at most. The dump is read on a
+thread of its own and capped at 2 s; the answering machine, on the thread the
+call watch shares, waits for it at most 100 ms and otherwise takes the last
+answer (8 to 13 ms each on the 14 emulator, a call up or not). A list it cannot
+read, or one with no marks printed, leaves the call as 0.23 recorded it. Before 1.13.3 the refusal itself did, so on
+Android 14 a call turned "communication" mid-call stayed on the call capture:
+found by the first run of the checks on the Android 14 emulator (2026-11-30),
+where a stand-in app call over a held phone call was marked so, and the phone
+call alone was not.
+
 On the Android 17 emulator (2026-10-27), with a stand-in call taking the mode
 from a phone call for five seconds and playing a tone: the recording went to
 the mixer 0.6 seconds after the change, the tone at -13 dB in its copy, and
@@ -2145,6 +2204,20 @@ on; Gmail and Slack are not. The answering machine never counts such a ring
 either - nor could it act on one: Joseph's call tracker is not bound for
 self-managed calls (`dumpsys telecom`, the same day), so no go-ahead comes.
 
+- **A state handled late** is judged by Telecom as it arrived, too. The
+  states wait on the recorder's main thread, behind whatever it is doing. On
+  the Android 13 AVD, 2026-11-30, the answering machine's mute waited 1.7 s
+  on a busy audio service. The caller hung up meanwhile, and the off-hook,
+  handled after the call had ended, found no phone call in Telecom: taken for
+  an app's call, the answered call was read as a ring that ended unanswered.
+  So Telecom is also looked at on the binder thread each state arrives on
+  (`Arrivals`), and a state is another app's only on Telecom's own evidence:
+  a call held (`isInCall`) that is not a phone call (`isInManagedCall`), at
+  arrival or now, and a phone call at neither. "No phone call" alone is not
+  enough: telephony tells a ring before Telecom has added its call (the same
+  AVD, 5 ms before), and both looks can fall in that gap. A look Telecom
+  would not answer counts as a phone call, as before: a phone call taken for
+  an app's would go unrecorded.
 - **A phone call during an app's call** is a phone call: it rings with
   Telecom holding it, and is recorded on its own - once the Meet call ends, if
   that one is being recorded, as with any messenger call.
