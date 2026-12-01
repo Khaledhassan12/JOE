@@ -22,7 +22,7 @@ No root, no computer, no second app. The phone sets itself up.
 <tr>
 <td width="38%" align="center" valign="top">
 
-https://github.com/user-attachments/assets/21f8121f-96c7-4ef7-93e6-eb9b5b722c04
+https://github.com/user-attachments/assets/d5503485-3c3f-4040-95e5-c1597a72ec03
 
 <sub><b>See it in 60 seconds.</b><br>Tap play, and unmute for the voiceover.</sub>
 
