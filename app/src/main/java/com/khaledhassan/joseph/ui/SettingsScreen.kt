@@ -1197,7 +1197,7 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
                             checked = false,
                             enabled = false,
                             onCheckedChange = {},
-                            leading = { AppIcon(app.pkg) },
+                            leading = { AppIcon(app) },
                         )
                     }
                 }
@@ -1221,7 +1221,7 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
                         summary = app.note?.let { Strings.get(it) },
                         checked = app.pkg in state.voipEnabled,
                         onCheckedChange = { vm.setVoipApp(app.pkg, it) },
-                        leading = { AppIcon(app.pkg) },
+                        leading = { AppIcon(app) },
                     )
                 }
             }
@@ -1256,11 +1256,13 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
 
 /**
  * The installed app's own icon, so each switch is recognisable at a glance.
- * Falls back to a blank tile of the same size if the icon cannot be read.
+ * An app that is not installed has no icon to read: it gets its first letter
+ * on a quiet tile of the same size, rather than a blank square that reads as
+ * broken (Khaled's report, 2026-12-02: nine dimmed apps, nine dark squares).
  */
 @Composable
-private fun AppIcon(pkg: String) {
-    val bitmap = rememberAppIcon(listOf(pkg), 40.dp)
+private fun AppIcon(app: VoipApps.App) {
+    val bitmap = rememberAppIcon(listOf(app.pkg), 40.dp)
     if (bitmap != null) {
         Image(bitmap, contentDescription = null, modifier = Modifier.size(40.dp))
     } else {
@@ -1269,7 +1271,14 @@ private fun AppIcon(pkg: String) {
                 .size(40.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                app.label.first().uppercase(),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
