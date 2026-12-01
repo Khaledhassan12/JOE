@@ -3261,9 +3261,23 @@ phone - Android's words and order for an in-app choice ("Implement dark
 theme"), told to Android as the app starts (`setApplicationNightMode`, from
 API 31, the minimum here), so the launch screen is drawn in it too.
 
+The colours are one scheme under all three looks, as the user set them
+(2026-12-01). **As the phone** takes Android's dynamic colours from the
+wallpaper (`dynamicLightColorScheme`, `dynamicDarkColorScheme`, API 31 and
+later, the minimum here), so the app wears the phone's colours as the system
+apps beside it do, and a new wallpaper repaints it; a dark taken from a
+wallpaper is still put on true black, the wallpaper giving the accent and not
+the background. **Light** and **Dark**, the user's own, are the app's colours
+and nothing of the wallpaper's, the same on every phone: white, or AMOLED
+black (`#000000`, the pixel off) rather than a dark grey, under a light
+emerald for the components, buttons and controls - `#22B96D` in light and
+`#3FDC8A` in dark, the launcher icon's own green. The light green carries a
+dark ink, not white: white on `#22B96D` is 2.5:1 and would have failed every
+button label. The Theme screen says so where it is true, under the choices.
+
 They are one app drawn three ways, not three apps: the same screens from the
-same state, and only the colours, the type and the home screen's own pieces -
-the header, the rows, the player - and Settings' bar and groups differ. What
+same state, and only the type and the home screen's own pieces - the header,
+the rows, the player - and Settings' bar and groups differ. What
 each look shows is the same: the header's one strip (the record control, the
 state, a line of marks or of what to do, the gear, the tabs) is one height in
 every state and at every text size, and each setting the header marks -

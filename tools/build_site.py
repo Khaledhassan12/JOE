@@ -2172,10 +2172,13 @@ SETUP = [
           "**Memo**, the default, is calm and simple, with one big record button; "
           "**Deck** is a pocket recorder, with a REC key and an LCD; "
           "**Multitrack** is a sound editor, each caller in a colour of their "
-          "own. Under them, **Light**, **Dark** or **System**, as the phone is "
-          "set. The preview at the top shows the look you pick, with invented "
-          "calls, and the app changes at once. Notifications and the Quick "
-          "Settings tile always follow the phone."),
+          "own. Under them, **Light**, **Dark** or **System**. **System** takes "
+          "Joseph's colours from your wallpaper, as the rest of your phone does; "
+          "**Light** and **Dark** are Joseph's own - white, or true black on an "
+          "AMOLED screen, with its emerald green for buttons and controls. The "
+          "preview at the top shows the look you pick, with invented calls, and "
+          "the app changes at once. Notifications and the Quick Settings tile "
+          "always follow the phone."),
     ("p", "The header holds the same things in every look: the record button, "
           "which turns recording on and off; whether Joseph can record right "
           "now, and if not, what to do; a line of what is on - in Memo in words "
@@ -2594,7 +2597,7 @@ SETUP = [
     ]),
     ("p", "**Look**"),
     ("ul", [
-        "**Theme** — Memo, Deck or Multitrack, and light, dark or as the phone; "
+        "**Theme** — Memo, Deck or Multitrack, and light, dark or the wallpaper's colours; "
         "see Three looks.",
     ]),
     ("p", "**Playing**"),
@@ -3549,8 +3552,8 @@ FEATURES = [
      "the-answering-machine"),
     ("Three looks",
      "Memo, calm and simple; Deck, a pocket recorder with an LCD and a REC key; "
-     "Multitrack, a sound editor with a colour for each caller. Each light, dark "
-     "or as the phone, in Settings &rarr; Theme.",
+     "Multitrack, a sound editor with a colour for each caller. Light, true "
+     "black, or your wallpaper's colours, in Settings &rarr; Theme.",
      "three-looks"),
     ("Open your banking app",
      "Some banking apps won&rsquo;t open while Developer options or debugging "

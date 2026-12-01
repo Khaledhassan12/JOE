@@ -70,6 +70,10 @@ class UpdateCheckWorker(
          *  goes with them. */
         fun disarm(context: Context) {
             runCatching { WorkManager.getInstance(context).cancelUniqueWork(WORK) }
+            // The notices that come back are part of the same feature: switched
+            // off means nothing is posted, not even about a version already
+            // found.
+            UpdateNudge.stop(context)
         }
     }
 }

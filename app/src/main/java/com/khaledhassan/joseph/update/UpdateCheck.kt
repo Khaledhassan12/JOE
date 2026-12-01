@@ -58,19 +58,35 @@ internal object UpdateCheck {
     fun run(context: Context, notify: Boolean): Result<Release?> {
         val installed = installedCode(context)
         val answer = UpdateSource.newest(installed)
-        answer.onSuccess { release ->
+        answer.onSuccess { found ->
             UpdateStore.checked(context, System.currentTimeMillis())
+            // What Settings can be opened to read later, whatever this phone
+            // runs: the newest few releases, one line each.
+            UpdateStore.recent(context, found.recent.map { ReleaseLine.of(it) })
+            val release = found.newest
             if (release == null) {
                 UpdateStore.forget(context)
                 UpdateNotice.cancel(context)
+                UpdateNudge.stop(context)
             } else {
                 UpdateStore.save(context, release)
-                if (notify && UpdateStore.told(context) < release.versionCode) {
-                    UpdateNotice.show(context, release)
-                    UpdateStore.told(context, release.versionCode)
+                // The versions this phone never ran, one line each, so the
+                // sheet can say what it missed without a page of notes.
+                UpdateStore.skipped(context, found.skipped.map { ReleaseLine.of(it) })
+                if (notify) {
+                    if (UpdateStore.told(context) < release.versionCode) {
+                        UpdateNotice.show(context, release)
+                        UpdateStore.told(context, release.versionCode)
+                    }
+                    // And the chain that brings it back until it is installed
+                    // (UpdateNudge). Armed here, where a newer release is
+                    // first known, and again if the chain that was recorded is
+                    // gone - a force stop clears WorkManager's jobs and keeps
+                    // nothing else, and a phone should still be reminded.
+                    if (UpdateNudge.missing(context)) UpdateNudge.scheduleNext(context)
                 }
             }
         }
-        return answer
+        return answer.map { it.newest }
     }
 }

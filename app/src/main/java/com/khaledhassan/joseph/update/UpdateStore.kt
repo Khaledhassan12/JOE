@@ -3,6 +3,8 @@ package com.khaledhassan.joseph.update
 import android.content.Context
 import androidx.core.content.edit
 import com.khaledhassan.joseph.Prefs
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * What the app remembers about updates between one look and the next: the
@@ -35,9 +37,25 @@ internal object UpdateStore {
     private const val KEY_SIZE = "update_size"
     private const val KEY_PUBLISHED = "update_published"
 
+    /** The versions a phone skipped on the way to the one offered, and the
+     *  newest few releases whatever it runs - one line each, so the sheet can
+     *  say what changed without the whole changelog. */
+    private const val KEY_SKIPPED = "update_skipped"
+    private const val KEY_RECENT = "update_recent"
+
     /** The version the notification was posted for, so one release is not
      *  announced twice. */
     private const val KEY_TOLD = "update_told"
+
+    /** Which of the returning notice's lines was used last, and how long the
+     *  last one waited - so the next notice reads differently and comes after
+     *  a different wait (UpdateNudge). */
+    private const val KEY_NUDGE_MESSAGE = "update_nudge_message"
+    private const val KEY_NUDGE_WAITED = "update_nudge_waited"
+
+    /** When the next returning notice should arrive, so a chain that a force
+     *  stop cleared can be seen to be missing (UpdateNudge). */
+    private const val KEY_NUDGE_AT = "update_nudge_at"
 
     /** The download in flight or finished (its id is the version code), and the version it
      *  is for. */
@@ -91,7 +109,9 @@ internal object UpdateStore {
 
     /** Nothing newer to offer any more: the version was installed, or GitHub
      *  says this phone is up to date. The download's own record is left to
-     *  [forgetDownload], because an install in flight outlives this. */
+     *  [forgetDownload], because an install in flight outlives this - and so
+     *  is the recent list, which is what Settings reads when there is nothing
+     *  to install. */
     fun forget(context: Context) = Prefs.of(context).edit {
         remove(KEY_VERSION)
         remove(KEY_CODE)
@@ -101,11 +121,68 @@ internal object UpdateStore {
         remove(KEY_APK)
         remove(KEY_SIZE)
         remove(KEY_PUBLISHED)
+        remove(KEY_SKIPPED)
+    }
+
+    fun skipped(context: Context): List<ReleaseLine> = lines(context, KEY_SKIPPED)
+
+    fun skipped(context: Context, lines: List<ReleaseLine>) = putLines(context, KEY_SKIPPED, lines)
+
+    fun recent(context: Context): List<ReleaseLine> = lines(context, KEY_RECENT)
+
+    fun recent(context: Context, lines: List<ReleaseLine>) = putLines(context, KEY_RECENT, lines)
+
+    private fun lines(context: Context, key: String): List<ReleaseLine> {
+        val stored = Prefs.of(context).getString(key, null) ?: return emptyList()
+        return runCatching {
+            val array = JSONArray(stored)
+            (0 until array.length()).mapNotNull { index ->
+                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                val version = item.optString("v")
+                if (version.isBlank()) return@mapNotNull null
+                ReleaseLine(
+                    versionName = version,
+                    english = item.optString("e"),
+                    arabic = item.optString("a"),
+                )
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun putLines(context: Context, key: String, lines: List<ReleaseLine>) {
+        val array = JSONArray()
+        for (line in lines) {
+            array.put(
+                JSONObject()
+                    .put("v", line.versionName)
+                    .put("e", line.english)
+                    .put("a", line.arabic),
+            )
+        }
+        Prefs.of(context).edit { putString(key, array.toString()) }
     }
 
     fun told(context: Context): Int = Prefs.of(context).getInt(KEY_TOLD, 0)
 
     fun told(context: Context, code: Int) = Prefs.of(context).edit { putInt(KEY_TOLD, code) }
+
+    fun nudgeMessage(context: Context): Int = Prefs.of(context).getInt(KEY_NUDGE_MESSAGE, -1)
+
+    fun nudgeMessage(context: Context, index: Int) = Prefs.of(context).edit { putInt(KEY_NUDGE_MESSAGE, index) }
+
+    fun nudgeWaited(context: Context): Int = Prefs.of(context).getInt(KEY_NUDGE_WAITED, -1)
+
+    fun nudgeWaited(context: Context, minutes: Int) = Prefs.of(context).edit { putInt(KEY_NUDGE_WAITED, minutes) }
+
+    fun nudgeAt(context: Context): Long = Prefs.of(context).getLong(KEY_NUDGE_AT, 0L)
+
+    fun nudgeAt(context: Context, at: Long) = Prefs.of(context).edit { putLong(KEY_NUDGE_AT, at) }
+
+    fun forgetNudge(context: Context) = Prefs.of(context).edit {
+        remove(KEY_NUDGE_MESSAGE)
+        remove(KEY_NUDGE_WAITED)
+        remove(KEY_NUDGE_AT)
+    }
 
     fun downloadId(context: Context): Long = Prefs.of(context).getLong(KEY_DOWNLOAD, 0L)
 

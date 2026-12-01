@@ -65,6 +65,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.update.Release
+import com.khaledhassan.joseph.update.ReleaseLine
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -119,7 +120,11 @@ internal fun UpdateSheet(state: UiState, vm: MainViewModel) {
             Header(update, release, state.appVersion.ifBlank { update.installedVersion }, pulse = locked)
 
             when {
-                release != null -> ReleaseBody(release, notesMax = if (locked) 110.dp else 220.dp)
+                release != null -> ReleaseBody(
+                    release,
+                    skipped = update.skipped,
+                    notesMax = if (locked) 110.dp else 220.dp,
+                )
                 update.checking -> Waiting()
                 update.failed -> Text(
                     stringResource(R.string.update_check_failed),
@@ -127,12 +132,19 @@ internal fun UpdateSheet(state: UiState, vm: MainViewModel) {
                     color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(top = 20.dp),
                 )
-                else -> Text(
-                    stringResource(R.string.settings_up_to_date),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 20.dp),
-                )
+                else -> Column(Modifier.fillMaxWidth()) {
+                    Text(
+                        stringResource(R.string.settings_up_to_date),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 20.dp),
+                    )
+                    // What Settings is opened to read later, in the same short
+                    // form: the newest few versions and one line each.
+                    if (update.recent.isNotEmpty()) {
+                        CompactLines(update.recent, stringResource(R.string.update_recent_changes), top = 16.dp)
+                    }
+                }
             }
 
             val progress = update.download
@@ -285,7 +297,7 @@ private fun Header(update: UpdateUi, release: Release?, installed: String, pulse
  *  it was published. The notes scroll in a box of their own - a release can be
  *  a page long, and the button must stay reachable under it. */
 @Composable
-private fun ReleaseBody(release: Release, notesMax: Dp) {
+private fun ReleaseBody(release: Release, skipped: List<ReleaseLine>, notesMax: Dp) {
     Column(Modifier.fillMaxWidth().padding(top = 20.dp)) {
         Text(stringResource(R.string.update_whats_new), style = MaterialTheme.typography.titleSmall)
         Text(
@@ -307,6 +319,34 @@ private fun ReleaseBody(release: Release, notesMax: Dp) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+        // The versions this phone never ran, one line each: a phone that
+        // jumped from 1.12 to 1.15 sees what it missed, briefly.
+        if (skipped.isNotEmpty()) {
+            CompactLines(skipped, stringResource(R.string.update_also_new), top = 16.dp)
+        }
+    }
+}
+
+/**
+ * A version and one line about it, each: what a phone that jumped versions
+ * missed, and what Settings shows when there is nothing to install. Short on
+ * purpose - the whole changelog is on the release's own page.
+ */
+@Composable
+private fun CompactLines(lines: List<ReleaseLine>, heading: String, top: Dp) {
+    val arabic = Language.isArabic(LocalContext.current)
+    Column(Modifier.fillMaxWidth().padding(top = top)) {
+        Text(heading, style = MaterialTheme.typography.titleSmall)
+        for (line in lines) {
+            val said = line.line(arabic)
+            if (said.isBlank()) continue
+            Text(
+                stringResource(R.string.update_line, line.versionName, said),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
             )
         }
     }

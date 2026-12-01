@@ -947,6 +947,7 @@
     <string name="theme_a_sound_editor_a_colour">محرّر صوت، ولون لكل متصل</string>
     <string name="theme_all_three_work_the_same_only">التلاتة بيشتغلوا بنفس الطريقة، المظهر بس هو اللي بيتغيّر.</string>
     <string name="theme_calm_and_simple_one_big">هادي وبسيط، وزرار تسجيل كبير</string>
+    <string name="theme_colours_from_wallpaper">لما تختار النظام، ألوان التطبيق بتتاخد من خلفية التليفون.</string>
     <string name="theme_dark">داكن</string>
     <string name="theme_deck">Deck</string>
     <string name="theme_light">فاتح</string>
@@ -1116,6 +1117,7 @@
     </plurals>
     <!-- Check Updates: the sheet, its download and the notification. -->
     <string name="update_allow_installs">أندرويد محتاج إذنك قبل ما Joseph يثبّت تحديث. فعّل «السماح من هذا المصدر»، وبعدين اضغط ثبّت Joseph تاني.</string>
+    <string name="update_also_new">جديد كمان بعد آخر تحديث عندك</string>
     <string name="update_cancel">إلغاء</string>
     <string name="update_cancelled_note">التحميل اتلغى. اضغط ثبّت Joseph عشان تبدأ من جديد.</string>
     <string name="update_channel">التحديثات</string>
@@ -1137,6 +1139,7 @@
     <string name="update_install">ثبّت Joseph</string>
     <string name="update_signature_differs">النسخة دي متوقّعة بمفتاح مختلف عن اللي على موبايلك، فأندرويد مش هيثبّتها فوق الحالية. شيل جوزيف الحالي الأول (الإعدادات، التطبيقات، جوزيف، إلغاء التثبيت)، وبعدين ثبّت النسخة الجديدة. التسجيلات هتفضل في فولدر التسجيلات، لكن الإعدادات والربط هيبدأوا من الأول.</string>
     <string name="update_install_failed">المثبّت مفتحش. جرّب تاني.</string>
+    <string name="update_line">%1$s · %2$s</string>
     <string name="update_locked_note">سيب الشاشة دي مفتوحة لحد ما يخلص، أو اضغط تصغير.</string>
     <string name="update_minimize">تصغير</string>
     <string name="update_minimize_needs_notifications">فعّل إشعارات Joseph عشان تقدر تصغّر التحميل.</string>
@@ -1145,11 +1148,22 @@
     <string name="update_notification_public">فيه نسخة جديدة من Joseph جاهزة</string>
     <string name="update_notification_text">نسخة جديدة جاهزة للتثبيت</string>
     <string name="update_notification_title">Joseph %1$s</string>
+    <string name="update_nudge_1">اضغط عشان تحدّث جوزيف دلوقتي.</string>
+    <string name="update_nudge_2">النسخة الجديدة لسه مستنياك.</string>
+    <string name="update_nudge_3">تحديث جوزيف بياخد ثواني.</string>
+    <string name="update_nudge_4">نسخة أحسن من جوزيف على بُعد ضغطة.</string>
+    <string name="update_nudge_5">متسيبهاش: النسخة الجديدة جاهزة.</string>
+    <string name="update_nudge_6">التحديث جاهز لما تكون جاهز.</string>
+    <string name="update_nudge_7">ثبّت النسخة الجديدة دلوقتي.</string>
+    <string name="update_nudge_8">جوزيف فيه حاجة جديدة ليك.</string>
+    <string name="update_nudge_9">ضغطة واحدة ويثبت التحديث.</string>
+    <string name="update_nudge_10">التحديث لسه موجود، مستنيك.</string>
     <string name="update_open_on_github">افتح الصفحة</string>
     <string name="update_progress_size">%1$s من %2$s ميجا</string>
     <string name="update_progress_text">اتحمّل %1$s%%</string>
     <string name="update_progress_title">بيحمّل Joseph %1$s</string>
     <string name="update_published">نُشرت في %1$s</string>
+    <string name="update_recent_changes">آخر التغييرات</string>
     <string name="update_size">حوالي %1$s ميجا</string>
     <string name="update_status_done">التحميل خلص. اضغط ثبّت Joseph.</string>
     <string name="update_status_early">بيحمّل…</string>

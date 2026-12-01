@@ -68,10 +68,58 @@ data class Release(
             .filter { it.isNotEmpty() }
             .joinToString(" ")
             .replace(Regex("\\s+"), " ")
-        if (plain.length <= max) return plain
-        val cut = plain.take(max)
-        val lastSpace = cut.lastIndexOf(' ')
-        return (if (lastSpace > max / 2) cut.take(lastSpace) else cut).trimEnd() + "…"
+        return cut(plain, max)
+    }
+
+    /**
+     * The first thing the notes say, in one line, in the language asked for:
+     * what a list of versions shows beside each number. Headings, section
+     * labels, bullets and emphasis come off, and the line is cut at [max] - a
+     * version's one line, not its changelog.
+     */
+    fun headline(arabic: Boolean, max: Int = 90): String {
+        val first = ReleaseNotesText.forLanguage(notes, arabic).lineSequence()
+            .map { it.trim() }
+            .firstOrNull { line ->
+                line.isNotEmpty() && !line.startsWith("#") && !line.matches(RULE) && !line.matches(LABEL)
+            } ?: return ""
+        val plain = first
+            .removePrefix("-").removePrefix("*").removePrefix(">").trim()
+            .replace("**", "").replace("__", "").replace("`", "")
+            .replace(Regex("\\s+"), " ")
+        return cut(plain, max)
+    }
+
+    /** [text] cut at [max] on a word, with an ellipsis when anything is left out. */
+    private fun cut(text: String, max: Int): String {
+        if (text.length <= max) return text
+        val head = text.take(max)
+        val lastSpace = head.lastIndexOf(' ')
+        return (if (lastSpace > max / 2) head.take(lastSpace) else head).trimEnd() + "…"
+    }
+}
+
+private val RULE = Regex("""([-*_]\s*){3,}""")
+private val LABEL = Regex("""\*\*[^*]+\*\*""")
+
+/**
+ * One release as a compact line, in both languages: what the sheet shows
+ * beside a version number, read in whichever language the app is set to.
+ * Stored, so a phone with no network can still show what it missed.
+ */
+data class ReleaseLine(
+    val versionName: String,
+    val english: String,
+    val arabic: String,
+) {
+    fun line(arabic: Boolean): String = if (arabic) this.arabic else english
+
+    companion object {
+        fun of(release: Release): ReleaseLine = ReleaseLine(
+            versionName = release.versionName,
+            english = release.headline(arabic = false),
+            arabic = release.headline(arabic = true),
+        )
     }
 }
 

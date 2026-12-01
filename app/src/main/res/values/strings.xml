@@ -946,6 +946,7 @@
     <string name="theme_a_sound_editor_a_colour">A sound editor, a colour for each caller</string>
     <string name="theme_all_three_work_the_same_only">All three work the same; only the look changes.</string>
     <string name="theme_calm_and_simple_one_big">Calm and simple, one big record button</string>
+    <string name="theme_colours_from_wallpaper">Following the phone takes its colours from your wallpaper.</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_deck">Deck</string>
     <string name="theme_light">Light</string>
@@ -1083,6 +1084,7 @@
     </plurals>
     <!-- Check Updates: the sheet, its download and the notification. -->
     <string name="update_allow_installs">Android needs your OK before Joseph can install an update. Turn on \u201cAllow from this source\u201d, then tap Install Joseph again.</string>
+    <string name="update_also_new">Also new since you last updated</string>
     <string name="update_cancel">Cancel</string>
     <string name="update_cancelled_note">The download was cancelled. Tap Install Joseph to start again.</string>
     <string name="update_channel">Updates</string>
@@ -1104,6 +1106,7 @@
     <string name="update_install">Install Joseph</string>
     <string name="update_signature_differs">This version is signed with a different key than the one on your phone, so Android will not install it over the current one. Remove the current Joseph first (Settings, Apps, Joseph, Uninstall), then install the new version. Your recordings stay in the Recordings folder, but settings and pairing start again.</string>
     <string name="update_install_failed">The installer did not open. Try again.</string>
+    <string name="update_line">%1$s · %2$s</string>
     <string name="update_locked_note">Keep this open until it finishes, or tap Minimize.</string>
     <string name="update_minimize">Minimize</string>
     <string name="update_minimize_needs_notifications">Turn on notifications for Joseph to minimize the download.</string>
@@ -1112,11 +1115,22 @@
     <string name="update_notification_public">A new version of Joseph is ready</string>
     <string name="update_notification_text">A new version is ready to install</string>
     <string name="update_notification_title">Joseph %1$s</string>
+    <string name="update_nudge_1">Tap to update Joseph now.</string>
+    <string name="update_nudge_2">The new version is still waiting for you.</string>
+    <string name="update_nudge_3">Updating Joseph takes a few seconds.</string>
+    <string name="update_nudge_4">A better Joseph is one tap away.</string>
+    <string name="update_nudge_5">Don\'t miss the new version.</string>
+    <string name="update_nudge_6">Your update is ready when you are.</string>
+    <string name="update_nudge_7">Install the new version now.</string>
+    <string name="update_nudge_8">Joseph has something new for you.</string>
+    <string name="update_nudge_9">One tap installs the new version.</string>
+    <string name="update_nudge_10">The update is still here, waiting.</string>
     <string name="update_open_on_github">Open the page</string>
     <string name="update_progress_size">%1$s of %2$s MB</string>
     <string name="update_progress_text">%1$s%% downloaded</string>
     <string name="update_progress_title">Downloading Joseph %1$s</string>
     <string name="update_published">Published %1$s</string>
+    <string name="update_recent_changes">Recent changes</string>
     <string name="update_size">About %1$s MB</string>
     <string name="update_status_done">Downloaded. Tap Install Joseph.</string>
     <string name="update_status_early">Downloading…</string>

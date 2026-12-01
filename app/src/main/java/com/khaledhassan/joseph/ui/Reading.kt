@@ -222,6 +222,8 @@ private val SETTINGS: List<Read> = listOf(
                 installedCode = saved.installedCode,
                 automatic = saved.automatic,
                 release = saved.release,
+                skipped = saved.skipped,
+                recent = saved.recent,
             ),
         )
     },
