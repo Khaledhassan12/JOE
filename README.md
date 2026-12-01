@@ -118,17 +118,14 @@ flowchart TB
 ### What happens on a call
 
 ```mermaid
-sequenceDiagram
-    participant P as Call
-    participant R as Recorder
-    participant A as Joseph
-    participant S as Folder
-    P->>R: call starts
-    R->>R: record both sides
-    P->>R: call ends
-    R->>A: finished file<br/>(secure socket)
-    A->>S: save the file
-    A->>A: notify: saved,<br/>or what went wrong
+flowchart TB
+    c1["Phone call starts"]
+    c2["Recorder (shell)<br/>records both sides"]
+    c3["Phone call ends"]
+    c4["Recorder sends the finished file<br/>to the Joseph app<br/>(authenticated socket)"]
+    c5["Joseph app saves the file<br/>to Recordings/Joseph"]
+    c6["Joseph app notifies:<br/>saved, or what went wrong"]
+    c1 --> c2 --> c3 --> c4 --> c5 --> c6
 ```
 
 ### Recordings folder
