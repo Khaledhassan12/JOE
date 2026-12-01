@@ -1,6 +1,6 @@
 A call recorder for unrooted Android — phone and messenger calls. No root, no Shizuku, no computer: the phone sets itself up.
 
-<b>How it works.</b> Android's voice-call audio source carries both sides of a call, but only system identities may read it, ADB's shell user among them. JemRec embeds an ADB client and pairs with the phone's own Wireless debugging over 127.0.0.1. Nothing leaves the phone.
+<b>How it works.</b> Android's voice-call audio source carries both sides of a call, but only system identities may read it, ADB's shell user among them. Joseph embeds an ADB client and pairs with the phone's own Wireless debugging over 127.0.0.1. Nothing leaves the phone.
 
 In a short ADB session the app starts a shell-privileged daemon that writes each call to a file; the app is never on the audio path. Connections are authenticated both ways.
 
@@ -12,12 +12,12 @@ In a short ADB session the app starts a shell-privileged daemon that writes each
 
 <b>Answering machine</b>, off until you switch it on: it answers phone calls you don't take, plays your greeting, your microphone muted, and keeps the caller's message, by the same rules as recording; you can still take the call. It pauses for a day after an emergency call. Experimental: a test call says if it works on yours.
 
-<b>Setup</b> takes two things by hand, once: turn on Developer options, then USB and Wireless debugging (one more switch on ColorOS, OxygenOS, realme UI), and type the pairing code into JemRec's notification. The pairing survives reboots, and Android's 7-day limit if you let it; the recorder restarts on the next Wi-Fi if the phone lets JemRec run on its own - setup asks.
+<b>Setup</b> takes two things by hand, once: turn on Developer options, then USB and Wireless debugging (one more switch on ColorOS, OxygenOS, realme UI), and type the pairing code into Joseph's notification. The pairing survives reboots, and Android's 7-day limit if you let it; the recorder restarts on the next Wi-Fi if the phone lets Joseph run on its own - setup asks.
 
-<b>What stays on.</b> USB debugging, turned back on if it goes off: the recorder needs it. Wireless debugging is on only while JemRec starts the recorder; then a paired computer can connect on Wi-Fi. For banking apps, turning JemRec off can also hide Developer options, or turn all debugging off. Uninstall JemRec to turn debugging off. Start without Wi-Fi, off by default, opens port 5555 to all networks, to start JemRec with no Wi-Fi until a reboot.
+<b>What stays on.</b> USB debugging, turned back on if it goes off: the recorder needs it. Wireless debugging is on only while Joseph starts the recorder; then a paired computer can connect on Wi-Fi. For banking apps, turning Joseph off can also hide Developer options, or turn all debugging off. Uninstall Joseph to turn debugging off. Start without Wi-Fi, off by default, opens port 5555 to all networks, to start Joseph with no Wi-Fi until a reboot.
 
 <b>Requirements.</b> Android 12 or newer, and a phone whose audio hardware hands over the voice-call source. Both sides recorded on Honor Magic 8 Pro, Galaxy S20, S23, M34, A17 and OnePlus on LineageOS. Only your voice? Turn on Phone calls in mono.
 
-<b>Recording calls is your responsibility.</b> Consent law differs by country and state. JemRec warns nobody on your behalf.
+<b>Recording calls is your responsibility.</b> Consent law differs by country and state. Joseph warns nobody on your behalf.
 
-<b>What it does not ask for:</b> no RECORD_AUDIO, no phone state. INTERNET is needed for any TCP socket, even to 127.0.0.1, the only address JemRec uses. READ_MEDIA_AUDIO (on Android 12, READ_EXTERNAL_STORAGE) is asked only to list recordings made before a reinstall. READ_CALL_LOG and READ_CONTACTS are optional: they tell JemRec who a call was with, and let it notice an unrecorded one. MANAGE_ONGOING_CALLS, allowed by the recorder while exact call tracking is on, tells JemRec when a call is answered and ends. SYSTEM_ALERT_WINDOW, off until asked for, draws that button. Notification access, if you ask, hides Android's debugging notification or names a messenger caller; nothing else.
+<b>What it does not ask for:</b> no RECORD_AUDIO, no phone state. INTERNET is needed for any TCP socket, even to 127.0.0.1, the only address Joseph uses. READ_MEDIA_AUDIO (on Android 12, READ_EXTERNAL_STORAGE) is asked only to list recordings made before a reinstall. READ_CALL_LOG and READ_CONTACTS are optional: they tell Joseph who a call was with, and let it notice an unrecorded one. MANAGE_ONGOING_CALLS, allowed by the recorder while exact call tracking is on, tells Joseph when a call is answered and ends. SYSTEM_ALERT_WINDOW, off until asked for, draws that button. Notification access, if you ask, hides Android's debugging notification or names a messenger caller; nothing else.
