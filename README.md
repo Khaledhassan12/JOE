@@ -119,14 +119,14 @@ flowchart TB
 
 ```mermaid
 sequenceDiagram
-    participant P as Phone call
-    participant R as Recorder (shell)
-    participant A as Joseph app
-    participant S as Recordings/Joseph
+    participant P as Call
+    participant R as Recorder
+    participant A as Joseph
+    participant S as Folder
     P->>R: call starts
     R->>R: record both sides
     P->>R: call ends
-    R->>A: finished file<br/>(authenticated socket)
+    R->>A: finished file<br/>(secure socket)
     A->>S: save the file
     A->>A: notify: saved,<br/>or what went wrong
 ```
@@ -146,7 +146,7 @@ JOSEPH/
 │       │   (pairing, recording)
 │       ├── calls/ recordings/
 │       │   playback/
-│       │   (call log, saved files)
+│       │   (call log, files)
 │       ├── answering/ setup/
 │       │   system/
 │       │   (answering machine,
