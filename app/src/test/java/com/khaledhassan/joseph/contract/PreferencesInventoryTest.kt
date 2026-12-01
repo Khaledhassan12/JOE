@@ -175,6 +175,7 @@ class PreferencesInventoryTest {
             "start_without_wifi", "tracked_calls",
             "update_apk", "update_check_auto", "update_checked_at", "update_code", "update_download", "update_download_code",
             "update_notes", "update_nudge_at", "update_nudge_message", "update_nudge_waited", "update_page", "update_published",
+            "update_recent", "update_skipped",
             "update_size", "update_title", "update_told", "update_version",
             "usb_default_dismissed", "usb_default_functions", "usb_default_set_from",
             "usb_default_told_words", "voip_apps", "voip_call_notes", "voip_names",

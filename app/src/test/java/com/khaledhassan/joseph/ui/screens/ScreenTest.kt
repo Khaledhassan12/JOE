@@ -37,6 +37,7 @@ import com.khaledhassan.joseph.ui.forgetAppIcons
 import com.khaledhassan.joseph.ui.iconsLoadOn
 import com.khaledhassan.joseph.ui.theme.JemRecTheme
 import com.khaledhassan.joseph.ui.theme.LightDark
+import com.khaledhassan.joseph.ui.theme.LocalLookChoice
 import com.khaledhassan.joseph.ui.theme.LookChoice
 import com.khaledhassan.joseph.ui.theme.Looks
 import kotlinx.coroutines.cancel
@@ -206,13 +207,20 @@ abstract class ScreenTest {
         }
         compose.setContent {
             val density = LocalDensity.current
+            // The choice the screen is drawn in. A picture pins the colours of
+            // "follow the phone" (pinned), but the screen still says what the
+            // user chose: a golden of the Theme screen shows System picked, in
+            // the platform's light or dark.
+            val chosen = look ?: Looks.changes(RuntimeEnvironment.getApplication()).collectAsState().value
             CompositionLocalProvider(
                 LocalNow provides { Fixtures.NOW },
                 LocalDensity provides Density(density.density, fontScale),
             ) {
-                JemRecTheme(pinned(look ?: Looks.changes(RuntimeEnvironment.getApplication()).collectAsState().value)) {
-                    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-                        content()
+                JemRecTheme(pinned(chosen)) {
+                    CompositionLocalProvider(LocalLookChoice provides chosen) {
+                        Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                            content()
+                        }
                     }
                 }
             }

@@ -45,6 +45,10 @@ internal object UpdateSource {
 
     private const val TIMEOUT_MS = 15_000
 
+    /** How many releases the compact list keeps: the newest few, enough for a
+     *  phone that has been away for a while, and short enough to read. */
+    private const val RECENT = 5
+
     /**
      * The newest published release newer than [installedCode], or null when
      * there is none - the phone is up to date, or nothing has been released
@@ -55,31 +59,50 @@ internal object UpdateSource {
      * JSON - is returned as one, never as "up to date": the two mean different
      * things to the person reading the sheet.
      */
-    fun newest(installedCode: Int): Result<Release?> = runCatching {
+    fun newest(installedCode: Int): Result<Answer> = runCatching {
         parse(get(RELEASES), installedCode)
     }.onFailure { Log.w("JemRec", "update: no answer from GitHub - ${it.javaClass.simpleName}") }
 
     /**
-     * The newest release in [json] that is newer than [installedCode], or
-     * null. Split out from the request so it can be read against a recorded
-     * answer (UpdateSourceTest).
+     * Everything one look found, for the three things the app does with it:
+     * the release to offer, the versions a phone on [installedCode] skipped on
+     * the way to it, and the newest few releases whatever the phone runs -
+     * what Settings can be opened to read later.
      */
-    internal fun parse(json: String, installedCode: Int): Release? {
+    data class Answer(
+        val newest: Release?,
+        val skipped: List<Release>,
+        val recent: List<Release>,
+    )
+
+    /**
+     * What the answer in [json] says about a phone on [installedCode]: the
+     * newest release to offer (or null), the ones it skipped getting there,
+     * and the newest few releases. Split out from the request so it can be
+     * read against a recorded answer (UpdateSourceTest).
+     */
+    internal fun parse(json: String, installedCode: Int): Answer {
         val array = JSONArray(json)
-        var newest: Release? = null
+        val published = ArrayList<Release>()
         for (index in 0 until array.length()) {
-            val release = one(array.optJSONObject(index) ?: continue, installedCode) ?: continue
-            if (newest == null || release.versionCode > newest.versionCode) newest = release
+            published += one(array.optJSONObject(index) ?: continue) ?: continue
         }
-        return newest
+        // GitHub answers newest first, but the order is not the promise the
+        // code compares: versionCode is.
+        val newestFirst = published.sortedByDescending { it.versionCode }
+        val newer = newestFirst.filter { Versions.isNewer(it.versionCode, installedCode) }
+        return Answer(
+            newest = newer.firstOrNull(),
+            skipped = newer.drop(1),
+            recent = newestFirst.take(RECENT),
+        )
     }
 
-    private fun one(release: JSONObject, installedCode: Int): Release? {
+    private fun one(release: JSONObject): Release? {
         if (release.optBoolean("draft")) return null
         if (release.optBoolean("prerelease")) return null
         val tag = release.optString("tag_name")
         val code = Versions.codeOf(tag) ?: return null
-        if (!Versions.isNewer(code, installedCode)) return null
 
         val apk = asset(release.optJSONArray("assets"))
         return Release(

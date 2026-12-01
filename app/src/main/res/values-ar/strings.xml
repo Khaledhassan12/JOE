@@ -1117,6 +1117,7 @@
     </plurals>
     <!-- Check Updates: the sheet, its download and the notification. -->
     <string name="update_allow_installs">أندرويد محتاج إذنك قبل ما Joseph يثبّت تحديث. فعّل «السماح من هذا المصدر»، وبعدين اضغط ثبّت Joseph تاني.</string>
+    <string name="update_also_new">جديد كمان بعد آخر تحديث عندك</string>
     <string name="update_cancel">إلغاء</string>
     <string name="update_cancelled_note">التحميل اتلغى. اضغط ثبّت Joseph عشان تبدأ من جديد.</string>
     <string name="update_channel">التحديثات</string>
@@ -1138,6 +1139,7 @@
     <string name="update_install">ثبّت Joseph</string>
     <string name="update_signature_differs">النسخة دي متوقّعة بمفتاح مختلف عن اللي على موبايلك، فأندرويد مش هيثبّتها فوق الحالية. شيل جوزيف الحالي الأول (الإعدادات، التطبيقات، جوزيف، إلغاء التثبيت)، وبعدين ثبّت النسخة الجديدة. التسجيلات هتفضل في فولدر التسجيلات، لكن الإعدادات والربط هيبدأوا من الأول.</string>
     <string name="update_install_failed">المثبّت مفتحش. جرّب تاني.</string>
+    <string name="update_line">%1$s · %2$s</string>
     <string name="update_locked_note">سيب الشاشة دي مفتوحة لحد ما يخلص، أو اضغط تصغير.</string>
     <string name="update_minimize">تصغير</string>
     <string name="update_minimize_needs_notifications">فعّل إشعارات Joseph عشان تقدر تصغّر التحميل.</string>
@@ -1161,6 +1163,7 @@
     <string name="update_progress_text">اتحمّل %1$s%%</string>
     <string name="update_progress_title">بيحمّل Joseph %1$s</string>
     <string name="update_published">نُشرت في %1$s</string>
+    <string name="update_recent_changes">آخر التغييرات</string>
     <string name="update_size">حوالي %1$s ميجا</string>
     <string name="update_status_done">التحميل خلص. اضغط ثبّت Joseph.</string>
     <string name="update_status_early">بيحمّل…</string>

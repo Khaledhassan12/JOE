@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.khaledhassan.joseph.R
 import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.update.Release
+import com.khaledhassan.joseph.update.ReleaseLine
 import com.khaledhassan.joseph.update.UpdateCheck
 import com.khaledhassan.joseph.update.UpdateCheckWorker
 import com.khaledhassan.joseph.update.UpdateDownload
@@ -36,6 +37,12 @@ data class UpdateUi(
     val installedCode: Int = 0,
     /** The newer release found, or null when there is none to offer. */
     val release: Release? = null,
+    /** The versions this phone skipped on the way to [release], one line each:
+     *  what it missed, said briefly. */
+    val skipped: List<ReleaseLine> = emptyList(),
+    /** The newest few releases, one line each, whatever this phone runs - what
+     *  Settings can be opened to read later, in the same short form. */
+    val recent: List<ReleaseLine> = emptyList(),
     /** A look is in flight. */
     val checking: Boolean = false,
     /** A look has answered in this session - so "nothing newer" can be said
@@ -120,6 +127,8 @@ internal data class SavedUpdate(
     val installedCode: Int,
     val automatic: Boolean,
     val release: Release?,
+    val skipped: List<ReleaseLine>,
+    val recent: List<ReleaseLine>,
 )
 
 internal fun savedUpdate(app: Application): SavedUpdate {
@@ -129,6 +138,8 @@ internal fun savedUpdate(app: Application): SavedUpdate {
         installedCode = code,
         automatic = UpdateStore.automatic(app),
         release = UpdateStore.saved(app, code),
+        skipped = UpdateStore.skipped(app),
+        recent = UpdateStore.recent(app),
     )
 }
 
@@ -173,6 +184,8 @@ internal class UpdateController(
                     installedCode = installed,
                     automatic = UpdateStore.automatic(app),
                     release = saved,
+                    skipped = UpdateStore.skipped(app),
+                    recent = UpdateStore.recent(app),
                     cannotInstall = saved != null && !UpdateInstall.allowed(app),
                     // Opened again - by the row or by the notification's tap -
                     // the sheet is the window on the download once more.
@@ -233,6 +246,8 @@ internal class UpdateController(
                         installedVersion = UpdateCheck.installedName(app),
                         installedCode = installed,
                         release = UpdateStore.saved(app, installed),
+                        skipped = UpdateStore.skipped(app),
+                        recent = UpdateStore.recent(app),
                         cannotInstall = !UpdateInstall.allowed(app),
                     ),
                 )

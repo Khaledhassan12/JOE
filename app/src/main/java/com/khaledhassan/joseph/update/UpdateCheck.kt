@@ -58,14 +58,21 @@ internal object UpdateCheck {
     fun run(context: Context, notify: Boolean): Result<Release?> {
         val installed = installedCode(context)
         val answer = UpdateSource.newest(installed)
-        answer.onSuccess { release ->
+        answer.onSuccess { found ->
             UpdateStore.checked(context, System.currentTimeMillis())
+            // What Settings can be opened to read later, whatever this phone
+            // runs: the newest few releases, one line each.
+            UpdateStore.recent(context, found.recent.map { ReleaseLine.of(it) })
+            val release = found.newest
             if (release == null) {
                 UpdateStore.forget(context)
                 UpdateNotice.cancel(context)
                 UpdateNudge.stop(context)
             } else {
                 UpdateStore.save(context, release)
+                // The versions this phone never ran, one line each, so the
+                // sheet can say what it missed without a page of notes.
+                UpdateStore.skipped(context, found.skipped.map { ReleaseLine.of(it) })
                 if (notify) {
                     if (UpdateStore.told(context) < release.versionCode) {
                         UpdateNotice.show(context, release)
@@ -80,6 +87,6 @@ internal object UpdateCheck {
                 }
             }
         }
-        return answer
+        return answer.map { it.newest }
     }
 }
