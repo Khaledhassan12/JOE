@@ -22,9 +22,9 @@ No root, no computer, no second app. The phone sets itself up.
 <tr>
 <td width="38%" align="center" valign="top">
 
-https://github.com/user-attachments/assets/8adb1132-0dc3-43de-953e-476fee7ee3c0
+https://github.com/user-attachments/assets/21f8121f-96c7-4ef7-93e6-eb9b5b722c04
 
-<sub><b>See it in 70 seconds.</b><br>Tap play, and unmute for the voiceover.</sub>
+<sub><b>See it in 60 seconds.</b><br>Tap play, and unmute for the voiceover.</sub>
 
 </td>
 <td width="62%" align="center" valign="middle">
