@@ -7644,6 +7644,9 @@ FILE_TAGS = [
     (_A + "DeepLink.kt", ("screens",)),
     # Prefs, held by PreferencesInventoryTest; Formats; Cancellation.
     *[(_A + f + ".kt", ("core",)) for f in ("Prefs", "Formats", "Cancellation")],
+    # The home screen widgets and their snapshots of the recordings, the
+    # usage statistics and the engine's state: what the user sees.
+    (_A + "widget/*", ("screens",)),
     ("app/src/main/res/*", ("screens",)),
     # The debug build's diag receiver and its ops: what the checks drive.
     *[(_D + f, ("messenger",)) for f in ("FakeAppCall.kt", "VoipAnswerSpike.kt", "ops/AppCallOp.kt",
