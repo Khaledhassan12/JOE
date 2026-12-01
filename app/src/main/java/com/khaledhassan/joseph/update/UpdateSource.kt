@@ -95,7 +95,7 @@ internal object UpdateSource {
     }
 
     /** The APK among a release's assets - its download URL and size - or null
-     *  when it has none. The release workflow names it jemrec-<version>.apk;
+     *  when it has none. The release workflow names it joseph-<version>.apk;
      *  the name is not relied on, only the extension, so a hand-made release
      *  with an APK of its own still installs. */
     private fun asset(assets: JSONArray?): Pair<String, Long>? {
