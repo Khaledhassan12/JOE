@@ -18,32 +18,21 @@ No root, no computer, no second app. The phone sets itself up.
 
 [Releases](https://github.com/Khaledhassan12/JOE/releases) · [Manual](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [Development](docs/DEVELOPMENT.md) · [Report an issue](https://github.com/Khaledhassan12/JOE/issues)
 
-<table align="center">
-<tr>
-<td width="38%" align="center" valign="top">
-
 https://github.com/user-attachments/assets/d5503485-3c3f-4040-95e5-c1597a72ec03
 
 <sub><b>See it in 60 seconds.</b><br>Tap play, and unmute for the voiceover.</sub>
 
-</td>
-<td width="62%" align="center" valign="middle">
-
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/home-dark.png"><img src="docs/screenshots/memo/home.png" width="135" alt="Memo: the recordings list"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/deck/home-dark.png"><img src="docs/screenshots/deck/home.png" width="135" alt="Deck: the recordings list"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/multitrack/home-dark.png"><img src="docs/screenshots/multitrack/home.png" width="135" alt="Multitrack: the recordings list"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/home-dark.png"><img src="docs/screenshots/memo/home.png" width="190" alt="Memo: the recordings list"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/deck/home-dark.png"><img src="docs/screenshots/deck/home.png" width="190" alt="Deck: the recordings list"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/multitrack/home-dark.png"><img src="docs/screenshots/multitrack/home.png" width="190" alt="Multitrack: the recordings list"></picture>
 
 <sub>Three looks, <b>Memo</b>, <b>Deck</b> and <b>Multitrack</b> - white, AMOLED black, or the phone's own colours from its wallpaper (Settings → Theme).</sub>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/calls-dark.png"><img src="docs/screenshots/memo/calls.png" width="135" alt="The calls tab"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/answering-dark.png"><img src="docs/screenshots/memo/answering.png" width="135" alt="The answering machine"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/settings-dark.png"><img src="docs/screenshots/memo/settings.png" width="135" alt="Settings"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/calls-dark.png"><img src="docs/screenshots/memo/calls.png" width="190" alt="The calls tab"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/answering-dark.png"><img src="docs/screenshots/memo/answering.png" width="190" alt="The answering machine"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/settings-dark.png"><img src="docs/screenshots/memo/settings.png" width="190" alt="Settings"></picture>
 
 <sub>The calls tab, the answering machine and Settings.</sub>
-
-</td>
-</tr>
-</table>
 
 <sub>The people in these screenshots are made up: the debug build invents them, so no real calls are shown.</sub>
 
