@@ -182,6 +182,7 @@ JOSEPH/
 | **Answering machine** | Off until you switch it on. Answers a phone call you have not taken after 5 to 30 seconds - after two rings when Do Not Disturb would silence the caller - plays the greeting you recorded and keeps the message, by the same rules as recording. Take the call or hang up from its notification while they speak. It stands down for a day after you call an emergency number. A test call tells you whether it works on your phone. → [more](docs/ARCHITECTURE.md#the-answering-machine) |
 | **Open your banking app** | Some banking apps won't open while Developer options or debugging is on. Turning Joseph off can hide Developer options too, or switch all debugging off; turning it on puts back what it switched off - away from Wi-Fi too, with *Start without Wi-Fi*. Settings → When Joseph is off. → [more](docs/ARCHITECTURE.md#off-and-debugging-with-it) |
 | **Three looks** | Memo, calm and simple; Deck, a pocket recorder with an LCD and a REC key; Multitrack, a sound editor with a colour for each caller. Light is white with Joseph's emerald green; Dark is true AMOLED black with the same green; System takes its colours from your wallpaper, like the rest of your phone. Settings → Theme. → [more](docs/ARCHITECTURE.md#three-looks) |
+| **Widgets** | Three home-screen widgets, added from your launcher's *Widgets* list under Joseph: *Joseph status* (ready to record, off, cannot record, or setup not finished), *Latest recordings* (the newest few calls, as many as the widget is tall enough for) and *Recording stats* (recordings today, in the last 7 days, in all, and their total time). They wear the theme chosen in Settings → Theme, and a tap opens Joseph. They redraw when a recording is saved or removed, when the switch is turned and when the recorder is checked, and Android refreshes them every 30 minutes besides. → [more](docs/ARCHITECTURE.md#widgets) |
 | **Told about a new version** | *Check Updates* in Settings asks this project's GitHub Releases whether a newer version is out, by hand or in the background every 15 minutes. The notice comes back if you swipe it away, after a wait that changes every time - a minute, a quarter of an hour, half an hour - with a different line each time, until you actually install it. The sheet says what is new, and what changed in the versions you skipped, one short line each; the last few changes stay there to read whenever you open it. |
 
 Recordings are Opus files in the phone's standard `Recordings/Joseph` folder,
@@ -193,7 +194,7 @@ where any file manager or music app can open them - or in a folder you choose.
 
 | | Phone calls | Messenger calls |
 | --- | :---: | :---: |
-| **Android 12 and 13** | ✓ | — Android does not allow it |
+| **Android 12 and 13** | ✓ | — Android does not allow it; Settings lists every supported app, dimmed |
 | **Android 14 and newer** | ✓ | ✓ WhatsApp, Telegram, Viber, Google Meet, Instagram, Messenger, imo, Google Voice, Zoom, WeChat |
 
 Google Meet was tested on the Honor: calls both ways and a meeting. Signal,

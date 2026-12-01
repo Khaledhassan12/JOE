@@ -3251,6 +3251,38 @@ in one earpiece and the interlocutor in the other".
   opening mixed, apart when switched off while it plays and on from where it
   was, and back; what the ears hear, an emulator cannot say.
 
+## Widgets
+
+Three home-screen widgets, each its own receiver (`widget/StatusWidget`,
+`RecordingsWidget`, `StatsWidget`) behind one refresh (`JosephWidgets`). They
+are plain `RemoteViews`: no library, so nothing for the dependency hashes.
+
+- **Status** asks the recorder, with the confirmed ping the setup uses
+  (`CaptureDaemon.isRunningConfirmed`, five tries), and says one of four
+  things: setup not finished, off, ready, cannot record. One missed ping is a
+  busy recorder, which is why it is not one try.
+- **Latest recordings** lists the newest four from `Recordings.list`, as many
+  rows as the widget's height has room for (36 dp for the heading, 46 dp a row,
+  at least one).
+- **Stats** counts today, the last seven days (today and the six before,
+  from their midnights, not 7 x 24 hours), all recordings, and their total
+  length. `UsageStats` is pure and tested on its own, day boundaries included.
+
+Colours: with the theme on System the layouts' own colour resources take the
+wallpaper colours (`system_neutral1`, `system_accent1`), light or dark as the
+phone is, and follow the phone with no help from the app. With Light or Dark
+chosen, `WidgetPalette` paints the app's own colours over them, because a
+resource cannot know the app's choice.
+
+When they redraw: a recording saved or removed (`RecordingLibrary.changed`),
+the switch turned (`RecorderSwitch.set`), the theme changed (`Looks`), and the
+recorder's round of checks (`RecorderHealth.onRevive`), then Android's own
+update every 30 minutes, the shortest it allows, and whenever one is placed or
+resized. Refreshes queue behind one thread and the ones waiting run as one; with
+no widget on the home screen a refresh reads nothing. A widget is not live: a
+recorder that stops where nothing in the process sees it shows at the next of
+these. A refresh is held to 8 s, inside the 10 a broadcast receiver gets.
+
 ## Three looks
 
 The app comes in three looks, picked in Settings → Theme: **Memo**, the
