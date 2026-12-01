@@ -144,7 +144,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="@string/widget_sample_calls"
+            android:text="@string/widget_sample_time"
             android:textColor="@color/widget_accent"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -155,7 +155,7 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="@string/widget_stat_calls"
+            android:text="@string/widget_stat_time"
             android:textColor="@color/widget_dim"
             android:textSize="11sp" />
     </LinearLayout>
