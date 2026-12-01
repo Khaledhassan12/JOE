@@ -791,7 +791,7 @@ changes that file to a version not yet released, the release workflow:
 - builds a release APK signed with the project key held in repository secrets;
 - refuses to publish anything `apksigner` cannot verify, or signed by any
   other key than the one whose SHA-256 the README and the site publish;
-- tags that same merge commit and attaches `jemrec-0.9.apk` to the release.
+- tags that same merge commit and attaches `joseph-0.9.apk` to the release.
 
 F-Droid takes it from there without being asked: its update checker reads
 `gradle.properties` at each new tag, adds a build entry, and publishes once its
