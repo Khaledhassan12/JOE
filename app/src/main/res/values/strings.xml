@@ -1113,6 +1113,16 @@
     <string name="update_notification_public">A new version of Joseph is ready</string>
     <string name="update_notification_text">A new version is ready to install</string>
     <string name="update_notification_title">Joseph %1$s</string>
+    <string name="update_nudge_1">Tap to update Joseph now.</string>
+    <string name="update_nudge_2">The new version is still waiting for you.</string>
+    <string name="update_nudge_3">Updating Joseph takes a few seconds.</string>
+    <string name="update_nudge_4">A better Joseph is one tap away.</string>
+    <string name="update_nudge_5">Don\'t miss the new version.</string>
+    <string name="update_nudge_6">Your update is ready when you are.</string>
+    <string name="update_nudge_7">Install the new version now.</string>
+    <string name="update_nudge_8">Joseph has something new for you.</string>
+    <string name="update_nudge_9">One tap installs the new version.</string>
+    <string name="update_nudge_10">The update is still here, waiting.</string>
     <string name="update_open_on_github">Open the page</string>
     <string name="update_progress_size">%1$s of %2$s MB</string>
     <string name="update_progress_text">%1$s%% downloaded</string>

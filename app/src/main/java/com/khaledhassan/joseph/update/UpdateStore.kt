@@ -39,6 +39,16 @@ internal object UpdateStore {
      *  announced twice. */
     private const val KEY_TOLD = "update_told"
 
+    /** Which of the returning notice's lines was used last, and how long the
+     *  last one waited - so the next notice reads differently and comes after
+     *  a different wait (UpdateNudge). */
+    private const val KEY_NUDGE_MESSAGE = "update_nudge_message"
+    private const val KEY_NUDGE_WAITED = "update_nudge_waited"
+
+    /** When the next returning notice should arrive, so a chain that a force
+     *  stop cleared can be seen to be missing (UpdateNudge). */
+    private const val KEY_NUDGE_AT = "update_nudge_at"
+
     /** The download in flight or finished (its id is the version code), and the version it
      *  is for. */
     private const val KEY_DOWNLOAD = "update_download"
@@ -106,6 +116,24 @@ internal object UpdateStore {
     fun told(context: Context): Int = Prefs.of(context).getInt(KEY_TOLD, 0)
 
     fun told(context: Context, code: Int) = Prefs.of(context).edit { putInt(KEY_TOLD, code) }
+
+    fun nudgeMessage(context: Context): Int = Prefs.of(context).getInt(KEY_NUDGE_MESSAGE, -1)
+
+    fun nudgeMessage(context: Context, index: Int) = Prefs.of(context).edit { putInt(KEY_NUDGE_MESSAGE, index) }
+
+    fun nudgeWaited(context: Context): Int = Prefs.of(context).getInt(KEY_NUDGE_WAITED, -1)
+
+    fun nudgeWaited(context: Context, minutes: Int) = Prefs.of(context).edit { putInt(KEY_NUDGE_WAITED, minutes) }
+
+    fun nudgeAt(context: Context): Long = Prefs.of(context).getLong(KEY_NUDGE_AT, 0L)
+
+    fun nudgeAt(context: Context, at: Long) = Prefs.of(context).edit { putLong(KEY_NUDGE_AT, at) }
+
+    fun forgetNudge(context: Context) = Prefs.of(context).edit {
+        remove(KEY_NUDGE_MESSAGE)
+        remove(KEY_NUDGE_WAITED)
+        remove(KEY_NUDGE_AT)
+    }
 
     fun downloadId(context: Context): Long = Prefs.of(context).getLong(KEY_DOWNLOAD, 0L)
 

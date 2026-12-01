@@ -1146,6 +1146,16 @@
     <string name="update_notification_public">فيه نسخة جديدة من Joseph جاهزة</string>
     <string name="update_notification_text">نسخة جديدة جاهزة للتثبيت</string>
     <string name="update_notification_title">Joseph %1$s</string>
+    <string name="update_nudge_1">اضغط عشان تحدّث جوزيف دلوقتي.</string>
+    <string name="update_nudge_2">النسخة الجديدة لسه مستنياك.</string>
+    <string name="update_nudge_3">تحديث جوزيف بياخد ثواني.</string>
+    <string name="update_nudge_4">نسخة أحسن من جوزيف على بُعد ضغطة.</string>
+    <string name="update_nudge_5">متسيبهاش: النسخة الجديدة جاهزة.</string>
+    <string name="update_nudge_6">التحديث جاهز لما تكون جاهز.</string>
+    <string name="update_nudge_7">ثبّت النسخة الجديدة دلوقتي.</string>
+    <string name="update_nudge_8">جوزيف فيه حاجة جديدة ليك.</string>
+    <string name="update_nudge_9">ضغطة واحدة ويثبت التحديث.</string>
+    <string name="update_nudge_10">التحديث لسه موجود، مستنيك.</string>
     <string name="update_open_on_github">افتح الصفحة</string>
     <string name="update_progress_size">%1$s من %2$s ميجا</string>
     <string name="update_progress_text">اتحمّل %1$s%%</string>

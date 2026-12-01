@@ -74,6 +74,65 @@ internal object UpdateNotice {
             .onFailure { android.util.Log.w("JemRec", "update: the notice was refused - ${it.javaClass.simpleName}") }
     }
 
+    /**
+     * The notice again, after it was swiped away, with a line of its own.
+     *
+     * The same notification id as the first one, so the shade holds one
+     * Joseph update and not a stack of them; posting it again after a swipe
+     * puts it back. The title stays the version - what is on offer does not
+     * change - and the line under it is picked from [NUDGE_LINES], never the
+     * one the last notice used, so the second notice is not the first one
+     * read twice.
+     *
+     * IT ALERTS AGAIN. The first notice alerts once and is not repeated
+     * (`setOnlyAlertOnce`), because a check every fifteen minutes must not
+     * make a sound each time. This one exists to be noticed after it was
+     * dismissed, so it is allowed its sound and its vibration - on the same
+     * channel, which is the one switch that turns all of them off.
+     */
+    fun showNudge(context: Context, release: Release) {
+        ensureChannel(context)
+        val title = Strings.get(R.string.update_notification_title, release.versionName)
+        val text = nextLine(context)
+        val builder = Notification.Builder(context, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setLargeIcon(Icon.createWithResource(context, R.mipmap.ic_launcher))
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setContentIntent(open(context))
+            .setAutoCancel(true)
+            .setOnlyAlertOnce(false)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setPublicVersion(
+                Notification.Builder(context, CHANNEL)
+                    .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                    .setContentTitle(title)
+                    .setContentText(Strings.get(R.string.update_notification_public))
+                    .build(),
+            )
+            .setCategory(Notification.CATEGORY_RECOMMENDATION)
+        runCatching { context.getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, builder.build()) }
+            .onFailure { android.util.Log.w("JemRec", "update: the notice was refused - ${it.javaClass.simpleName}") }
+    }
+
+    /** The many lines a returning notice can wear, in the app's language. */
+    private val NUDGE_LINES = intArrayOf(
+        R.string.update_nudge_1, R.string.update_nudge_2, R.string.update_nudge_3,
+        R.string.update_nudge_4, R.string.update_nudge_5, R.string.update_nudge_6,
+        R.string.update_nudge_7, R.string.update_nudge_8, R.string.update_nudge_9,
+        R.string.update_nudge_10,
+    )
+
+    /** A line that is not the one the last notice used. */
+    private fun nextLine(context: Context): String {
+        val last = UpdateStore.nudgeMessage(context)
+        var pick = kotlin.random.Random.nextInt(NUDGE_LINES.size)
+        while (NUDGE_LINES.size > 1 && pick == last) pick = kotlin.random.Random.nextInt(NUDGE_LINES.size)
+        UpdateStore.nudgeMessage(context, pick)
+        return Strings.get(NUDGE_LINES[pick])
+    }
+
     fun cancel(context: Context) {
         runCatching { context.getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID) }
     }

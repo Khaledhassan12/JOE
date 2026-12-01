@@ -63,11 +63,20 @@ internal object UpdateCheck {
             if (release == null) {
                 UpdateStore.forget(context)
                 UpdateNotice.cancel(context)
+                UpdateNudge.stop(context)
             } else {
                 UpdateStore.save(context, release)
-                if (notify && UpdateStore.told(context) < release.versionCode) {
-                    UpdateNotice.show(context, release)
-                    UpdateStore.told(context, release.versionCode)
+                if (notify) {
+                    if (UpdateStore.told(context) < release.versionCode) {
+                        UpdateNotice.show(context, release)
+                        UpdateStore.told(context, release.versionCode)
+                    }
+                    // And the chain that brings it back until it is installed
+                    // (UpdateNudge). Armed here, where a newer release is
+                    // first known, and again if the chain that was recorded is
+                    // gone - a force stop clears WorkManager's jobs and keeps
+                    // nothing else, and a phone should still be reminded.
+                    if (UpdateNudge.missing(context)) UpdateNudge.scheduleNext(context)
                 }
             }
         }
