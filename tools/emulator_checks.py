@@ -7684,6 +7684,9 @@ VERSION_LINE = re.compile(r"^jemrecVersion(?:Name|Code)=")
 
 def tags_of(path):
     """A changed file's tags (FILE_TAGS), or None for one no pattern maps."""
+    # Joseph's app code lives under com/khaledhassan/joseph; the history of the
+    # original JemRec, kept in this repo, names it com/jemcik/jemrec.
+    path = path.replace("/java/com/jemcik/jemrec/", "/java/com/khaledhassan/joseph/")
     return next((tags for pattern, tags in FILE_TAGS if fnmatch.fnmatchcase(path, pattern)), None)
 
 
