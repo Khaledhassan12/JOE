@@ -74,9 +74,9 @@ system-level identities may read it - and the one an ADB session runs as, the
 helper app like Shizuku. Joseph makes the phone its own computer:
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph phone["Your phone - nothing leaves it"]
-        direction LR
+        direction TB
         app["Joseph app"]
         adb["Wireless debugging<br/>(adbd)"]
         rec["Recorder<br/>runs as the shell"]
@@ -126,9 +126,9 @@ sequenceDiagram
     P->>R: call starts
     R->>R: record both sides
     P->>R: call ends
-    R->>A: finished file, over an authenticated socket
+    R->>A: finished file<br/>(authenticated socket)
     A->>S: save the file
-    A->>A: notify: saved, or what went wrong
+    A->>A: notify: saved,<br/>or what went wrong
 ```
 
 ### Recordings folder
@@ -138,19 +138,26 @@ New recordings are saved to `Recordings/Joseph`. Recordings already in the older
 ## Project structure
 
 ```text
-JOE/
-├── app/              the Android app (Kotlin, Compose)
-│   └── src/main/java/com/khaledhassan/joseph/
-│       ├── adb/  recorder/  capture/  audio/     pairing and recording
-│       ├── calls/  recordings/  playback/        the call log and saved files
-│       ├── answering/  setup/  system/           answering machine, setup, Android glue
-│       └── ui/                                   screens and the three looks
-├── shellserver/      the shell-side recorder (audio-only scrcpy fork)
-├── shellprobe/       a small probe for what the shell can reach
-├── docs/             manual, architecture, screenshots
-├── fastlane/         store listing text and images
-├── tools/            screenshot, icon and docs scripts
-└── gradle/           version catalog and wrapper
+JOSEPH/
+├── app/          the Android app
+│   └── …/joseph/
+│       ├── adb/ recorder/
+│       │   capture/ audio/
+│       │   (pairing, recording)
+│       ├── calls/ recordings/
+│       │   playback/
+│       │   (call log, saved files)
+│       ├── answering/ setup/
+│       │   system/
+│       │   (answering machine,
+│       │   setup, Android glue)
+│       └── ui/ (screens, looks)
+├── shellserver/  shell recorder
+├── shellprobe/   shell probe
+├── docs/         manual, design
+├── fastlane/     store listing
+├── tools/        dev scripts
+└── gradle/       build setup
 ```
 
 ## Get started
