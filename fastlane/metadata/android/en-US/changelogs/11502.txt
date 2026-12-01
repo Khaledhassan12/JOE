@@ -1,0 +1,1 @@
+Fixed: the "stopped in the background" warning now follows what is actually happening. Joseph checks whether the recorder is really running before it warns, speaks up only when a call could truly go unrecorded, and an old warning goes away by itself once everything is fine again.

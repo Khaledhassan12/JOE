@@ -1440,6 +1440,18 @@ each only on a phone that has such a screen (none on a Pixel):
   Android 15 there is no such record, so an idle Joseph stopped while the
   recorder was down is not told. The two share one "last warned" time, so a
   stop is reported once.
+- **And only when it still costs a call (1.15.2).** A stop found by either
+  look is set against the state *now* — the recorder answering its own
+  authenticated ping, asked five times before a "no" counts — before
+  anything is said. A stop the recorder came back from, and the daemon's
+  wake is itself that proof, cost no call: it is logged, kept on a small
+  record of the last eight stops with what each cost
+  (`BackgroundKill.KEY_RECORD`), and never told, and a warning still up from
+  an earlier stop comes down — the notice follows what is, not what was.
+  Only a stop whose recorder is still down is warned of, and says so: "the
+  recorder has not come back". Xiaomi's own report (2026-12-01): the warning
+  kept appearing with Autostart allowed and Joseph running the whole time —
+  the stop was real, but long past, and the warning judged the past alone.
 - **Warns when it is held back.** More often the phone does not kill Joseph
   but freezes it, which leaves no exit record. Tried twice on the same Honor
   (2026-10-25), it froze Joseph both times and killed it in neither; after an

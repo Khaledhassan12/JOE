@@ -214,6 +214,32 @@ class BackgroundKillTest {
         assertEquals(1L, BackgroundKill.heldBackMinutes(10_000))
     }
 
+    // 1.15.2: a kill is judged against the state NOW, not only against the
+    // past. The Xiaomi's warning kept appearing with Autostart allowed and
+    // Joseph running the whole time.
+
+    @Test fun aKillTheRecorderCameBackFromIsNotWarnedOf() {
+        val kill = Exit(OTHER, 1_000, WORKING)
+        assertFalse(BackgroundKill.stillCostsACall(kill, recorderUp = true))
+        assertTrue(BackgroundKill.stillCostsACall(kill, recorderUp = false))
+        assertFalse(BackgroundKill.stillCostsACall(null, recorderUp = false))
+    }
+
+    @Test fun aKillGoesOnTheRecordWithWhatItCost() {
+        val kill = Exit(OTHER, 1_000, WORKING)
+        assertEquals("1000,13,125,back,600000", BackgroundKill.recordLine(kill, recorderUp = true, nowMs = 601_000))
+        assertEquals("1000,13,125,down", BackgroundKill.recordLine(kill, recorderUp = false, nowMs = 601_000))
+    }
+
+    @Test fun theRecordKeepsTheNewestEight() {
+        var record: String? = null
+        for (i in 1..10) record = BackgroundKill.appendRecord(record, "line$i")
+        assertEquals(listOf("line3", "line4", "line5", "line6", "line7", "line8", "line9", "line10"),
+            record!!.split('\n'))
+        // Empty lines from an old value do not take a place.
+        assertEquals("a\nb", BackgroundKill.appendRecord("a\n\n", "b"))
+    }
+
     private companion object {
         const val SLEPT = 4_428.0
     }

@@ -258,7 +258,7 @@
     <string name="backgroundkill_joseph_was_stopped_in_the">Joseph was stopped in the background</string>
     <string name="backgroundkill_tap_below">%1$s Tap %2$s below. %3$s</string>
     <string name="backgroundkill_this_phone_kept_joseph_from">This phone kept Joseph from restarting the recorder for about %1$s min, so a call could go unrecorded.</string>
-    <string name="backgroundkill_this_phone_stopped_joseph_in">This phone stopped Joseph in the background, so a call could go unrecorded.</string>
+    <string name="backgroundkill_this_phone_stopped_joseph_in">This phone stopped Joseph in the background and the recorder has not come back, so a call could go unrecorded.</string>
     <string name="backgroundkill_woken_by_the_recorder">woken by the recorder</string>
 
     <!-- batteryhealth -->

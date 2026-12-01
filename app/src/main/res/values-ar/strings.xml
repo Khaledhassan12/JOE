@@ -257,7 +257,7 @@
     <string name="backgroundkill_joseph_was_stopped_in_the">Joseph اتوقف في الخلفية</string>
     <string name="backgroundkill_tap_below">%1$s اضغط على %2$s تحت. %3$s</string>
     <string name="backgroundkill_this_phone_kept_joseph_from">الموبايل ده منع Joseph من إعادة تشغيل المسجّل لمدة حوالي %1$s دقيقة، فممكن مكالمة تفوت من غير تسجيل.</string>
-    <string name="backgroundkill_this_phone_stopped_joseph_in">الموبايل ده وقّف Joseph في الخلفية، فممكن مكالمة تفوت من غير تسجيل.</string>
+    <string name="backgroundkill_this_phone_stopped_joseph_in">الموبايل ده وقّف Joseph في الخلفية والمسجّل مرجعش، فممكن مكالمة تفوت من غير تسجيل.</string>
     <string name="backgroundkill_woken_by_the_recorder">صحّاه المسجّل</string>
 
     <!-- batteryhealth -->

@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Process
 import android.util.Log
 import androidx.core.content.edit
+import kotlinx.coroutines.runBlocking
 import com.khaledhassan.joseph.DeepLink
 import com.khaledhassan.joseph.Prefs
 import com.khaledhassan.joseph.R
@@ -36,12 +37,22 @@ import com.khaledhassan.joseph.system.AutoStart
  *
  * The DECISION is pure and lives in [systemKill] so it can be tested off the
  * phone; everything around it is the plumbing that reads Android's records and
- * posts the notification.
+ * posts the notification. Since 1.15.2 a kill so found is set against the
+ * state NOW - the recorder answering its own ping - before anything is said
+ * ([stillCostsACall]): a stop it came back from cost no call and is only
+ * kept on a small record ([KEY_RECORD]), and a warning still up comes down.
  */
 object BackgroundKill {
 
     private const val TAG = "JemRec"
     internal const val KEY_LAST = "background_kill_warned_ms"
+
+    /** The kept record of background stops and what each cost: at most
+     *  [RECORD_CAP] lines, oldest first, each "timeMs,reason,importance,state"
+     *  - state "back,<ms>" when the recorder was answering when looked at
+     *  (and how long the stop had lasted by then), "down" when it was not. */
+    internal const val KEY_RECORD = "background_kill_record"
+    private const val RECORD_CAP = 8
     private const val NOTIFICATION_ID = 35
 
     /** Start records to ask for (startedStopped): more than the platform
@@ -278,11 +289,46 @@ object BackgroundKill {
     }
 
     /**
+     * Whether the recorder answers now: its authenticated ping, asked
+     * properly - five tries before a "no" counts (DaemonLauncher), not one.
+     * Runs on the callers' own threads, never the main one.
+     */
+    private fun recorderUp(context: Context): Boolean =
+        runBlocking { DaemonLauncher.isRunningConfirmed(context) }
+
+    /** One line of [KEY_RECORD]: when the system stopped Joseph, why and how
+     *  busy it was, and what it cost when looked at (see KEY_RECORD). */
+    internal fun recordLine(kill: Exit, recorderUp: Boolean, nowMs: Long): String =
+        "${kill.timestampMs},${kill.reason},${kill.importance}," +
+            if (recorderUp) "back,${nowMs - kill.timestampMs}" else "down"
+
+    /** [line] added to [record], the oldest dropped past [cap]. */
+    internal fun appendRecord(record: String?, line: String, cap: Int = RECORD_CAP): String =
+        (((record?.split('\n') ?: emptyList()).filter { it.isNotEmpty() }) + line)
+            .takeLast(cap).joinToString("\n")
+
+    /**
+     * Whether a found kill still costs a call: the recorder not answering
+     * NOW. A stop it came back from - and the daemon's wake is itself that
+     * proof, the daemon being the recorder - is history: kept on the record,
+     * never told. Only a stop whose recorder is still down is warned of, and
+     * says so.
+     */
+    internal fun stillCostsACall(kill: Exit?, recorderUp: Boolean): Boolean = kill != null && !recorderUp
+
+    /**
      * Both of the above. Only while a stop can cost a call ([watching]). The
      * exit records first - one call into the system -
      * and the vendor screens (up to fifteen) only when there is something to
      * tell. Synchronized: the open check and the daemon's wake each run on a
      * thread of their own, and both read and advance KEY_LAST.
+     *
+     * Since 1.15.2 a kill is judged against NOW, not only against the past.
+     * Xiaomi's own report (2026-12-01): the warning kept appearing with
+     * Autostart allowed and Joseph running the whole time - the stop was
+     * real, but the recorder had come back, so it cost no call and the
+     * warning was wrong. So a found kill is set against the recorder's own
+     * answer before anything is said ([recorderUp], [stillCostsACall]).
      */
     @Synchronized
     private fun warnNewKill(context: Context, fromDaemon: Boolean, where: String) {
@@ -304,11 +350,23 @@ object BackgroundKill {
             "started stopped ${if (fromDaemon) "not read (the recorder judged)" else leftStopped}; " +
             (if (kill != null) "warning of ${kill.timestampMs}" else "nothing new"))
         if (kill == null) return
-        // Advanced before the screen check, so a phone with no vendor screen
-        // (nothing to point at, so no warning) does not look again every time.
+        // Advanced before the state and screen checks, so a phone with
+        // nothing to tell does not look again every time.
         prefs.edit { putLong(KEY_LAST, kill.timestampMs) }
+        // What a past stop means hangs on the state NOW, asked of the
+        // recorder itself. Either way the stop goes on the record.
+        val up = recorderUp(context)
+        prefs.edit { putString(KEY_RECORD, appendRecord(prefs.getString(KEY_RECORD, null), recordLine(kill, up, System.currentTimeMillis()))) }
+        if (!stillCostsACall(kill, up)) {
+            // Back already: no call can go unrecorded, so nothing is said -
+            // and a warning still up from an earlier stop comes down, the
+            // notice following what is, not what was.
+            Log.i(TAG, "backgroundkill: system killed Joseph at ${kill.timestampMs} (reason ${kill.reason}, $where), but the recorder is answering; silent")
+            cancel(context)
+            return
+        }
         val screen = AutoStart.screen(context) ?: return
-        Log.i(TAG, "backgroundkill: system killed Joseph at ${kill.timestampMs} (reason ${kill.reason}, $where); warning")
+        Log.i(TAG, "backgroundkill: system killed Joseph at ${kill.timestampMs} (reason ${kill.reason}, $where) and the recorder is not answering; warning")
         post(
             context, screen,
             Strings.get(R.string.backgroundkill_joseph_was_stopped_in_the),
