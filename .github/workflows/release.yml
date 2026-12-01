@@ -87,7 +87,9 @@ jobs:
           released() {
             local names
             names=$(gh release view "$1" --json assets --jq '.assets[].name' 2>/dev/null) || return 1
-            grep -qxF "jemrec-${1#v}.apk" <<<"$names"
+            # Releases through 1.14.0 attached the APK as jemrec-<version>.apk;
+            # both names count, so re-running an old tag still sees it released.
+            grep -qxF -e "joseph-${1#v}.apk" -e "jemrec-${1#v}.apk" <<<"$names"
           }
 
           if [ "$GITHUB_REF_TYPE" = tag ]; then
@@ -299,7 +301,7 @@ jobs:
       - name: Name it after the version
         run: |
           mkdir -p dist
-          cp "$APK" "dist/jemrec-${VERSION}.apk"
+          cp "$APK" "dist/joseph-${VERSION}.apk"
 
       # The notes are written by hand and reviewed before the release: the file
       # release-notes/<tag>.md at the released commit. No generated or
@@ -321,7 +323,7 @@ jobs:
             gh release edit "$TAG" --title "Joseph $VERSION" --notes-file "$NOTES"
           fi
           gh release upload "$TAG" dist/*.apk --clobber
-          want="jemrec-${VERSION}.apk"
+          want="joseph-${VERSION}.apk"
           size=$(gh release view "$TAG" --json assets --jq ".assets[] | select(.name==\"$want\") | .size")
           if [ -z "$size" ] || [ "$size" -lt 1000000 ]; then
             echo "::error::$want is missing from the release or too small ($size bytes): left as a draft."
