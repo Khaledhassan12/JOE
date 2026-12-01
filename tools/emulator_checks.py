@@ -4965,8 +4965,8 @@ def refusal_in(activity_log):
     """Whether [activity_log], ActivityTaskManager's own log - Android's
     words, not JemRec's - has Android refusing SystemUI's start of JemRec's
     question window from the background."""
-    return re.search(r"Background activity launch blocked \[callingPackage: com\.jemcik\.jemrec;[^\n]*"
-                     r"realCallingPackage: com\.android\.systemui;[^\n]*cmp=com\.jemcik\.jemrec/\.RecordPromptActivity",
+    return re.search(r"Background activity launch blocked \[callingPackage: com\.khaledhassan\.joseph;[^\n]*"
+                     r"realCallingPackage: com\.android\.systemui;[^\n]*cmp=com\.khaledhassan\.joseph/\.RecordPromptActivity",
                      activity_log) is not None
 
 
@@ -6680,13 +6680,13 @@ def keepalive_retry_job(within_s):
     # WorkManager job is the same service, and the latency and the time it
     # was queued pick the retry (the USB watch has no latency). The AVDs'
     # lines, 2026-11-30: 12 and 13 "JOB #u0a254/243: c36e40a
-    # com.jemcik.jemrec/androidx.work...", 14 and 15 "JOB
+    # com.khaledhassan.joseph/androidx.work...", 14 and 15 "JOB
     # androidx.work.systemjobscheduler:u0a194/87: 4a82b86
-    # @androidx.work.systemjobscheduler@com.jemcik.jemrec/androidx.work...", 16
+    # @androidx.work.systemjobscheduler@com.khaledhassan.joseph/androidx.work...", 16
     # and 17 "... abcc588 #RecorderKeepAlive#@androidx.work...". Until then
     # this read only 12, 13, 16 and 17's, and wifi_back failed on 14 and 15.
     for m in re.finditer(r"JOB (?:([\w.]+):)?#?u\d+a\d+/(\d+): \S+ (?:#RecorderKeepAlive#|(?:@[\w.]+@)?"
-                         r"com\.jemcik\.jemrec/androidx\.work\.impl\.background\.systemjob\.SystemJobService)", dump):
+                         r"com\.khaledhassan\.joseph/androidx\.work\.impl\.background\.systemjob\.SystemJobService)", dump):
         block = re.split(r"\n\s+JOB ", dump[m.end():m.end() + 3000])[0]
         latency = re.search(r"Minimum latency: (\S+)", block)
         queued = re.search(r"Enqueue time: (\S+)", block)
@@ -7531,8 +7531,8 @@ COVERED_BY = {
 # daemon's and the debug build's by name, so a new one is mapped when it
 # lands; the app's by its package, which names what it does. When unsure, a
 # file gets more tags, not fewer.
-_A = "app/src/main/java/com/jemcik/jemrec/"
-_D = "app/src/debug/java/com/jemcik/jemrec/diag/"
+_A = "app/src/main/java/com/khaledhassan/joseph/"
+_D = "app/src/debug/java/com/khaledhassan/joseph/diag/"
 _S = "shellserver/src/com/jemcik/jemrec/shell/"
 FILE_TAGS = [
     # The tests' own modules, their build files too: no APK is made from them.
@@ -7633,6 +7633,9 @@ FILE_TAGS = [
                                                                "WhenOffScreen", "TurnOffQuestion", "StartsUnderWay")],
     *[(_A + f"ui/{f}.kt", ("play", "screens")) for f in ("Playback", "WaveformScrubber", "EarCover", "EarWatch",
                                                           "RowWaves", "WaveformFill")],
+    # Joseph's own: the language choice and the in-app update.
+    (_A + "language/*", ("screens",)),
+    (_A + "update/*", ("screens", "revive")),
     (_A + "ui/*", ("screens",)),
     (_A + "RecordPromptActivity.kt", ("ask", "screens")),
     (_A + "TurnOffQuestionActivity.kt", ("debugging", "screens")),

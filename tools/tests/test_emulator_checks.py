@@ -314,7 +314,7 @@ class Rejoin(unittest.TestCase):
     millisecond."""
     LAST = "11-30 02:49:35.919"
     BEFORE = "11-30 02:49:35.873  2970  4841 I scrcpy  : session: live capture refused: a call is being recorded or is up\n"
-    REPORT = f"{LAST}  3175  3235 I JemRec  : report written to /storage/emulated/0/Android/data/com.jemcik.jemrec/files/diagnostics.txt\n"
+    REPORT = f"{LAST}  3175  3235 I JemRec  : report written to /storage/emulated/0/Android/data/com.khaledhassan.joseph/files/diagnostics.txt\n"
     BLOCK = f"{LAST}  3175  3235 I JemRec  : diag[selftest] >>>\n"
     AFTER = f"{LAST}   640   660 I ActivityManager: Broadcast completed: result=0\n"
 
@@ -504,11 +504,11 @@ class RetryJob(unittest.TestCase):
     failed there."""
 
     LINES = {
-        "13": "JOB #u0a254/243: c36e40a com.jemcik.jemrec/androidx.work.impl.background.systemjob.SystemJobService",
+        "13": "JOB #u0a254/243: c36e40a com.khaledhassan.joseph/androidx.work.impl.background.systemjob.SystemJobService",
         "14": "JOB androidx.work.systemjobscheduler:u0a194/87: 4a82b86 @androidx.work.systemjobscheduler"
-              "@com.jemcik.jemrec/androidx.work.impl.background.systemjob.SystemJobService",
+              "@com.khaledhassan.joseph/androidx.work.impl.background.systemjob.SystemJobService",
         "16": "JOB androidx.work.systemjobscheduler:u0a299/432: abcc588 #RecorderKeepAlive#@androidx.work"
-              ".systemjobscheduler@com.jemcik.jemrec/androidx.work.impl.background.systemjob.SystemJobService",
+              ".systemjobscheduler@com.khaledhassan.joseph/androidx.work.impl.background.systemjob.SystemJobService",
     }
 
     def dump(self, line, latency="+29s998ms"):
@@ -559,7 +559,7 @@ class DiagReply(unittest.TestCase):
             ec.adb = saved
 
     def test_taken(self):
-        self.send("Broadcasting: Intent { flg=0x400000 cmp=com.jemcik.jemrec/.diag.SpikeReceiver (has extras) }\n"
+        self.send("Broadcasting: Intent { flg=0x400000 cmp=com.khaledhassan.joseph/.diag.SpikeReceiver (has extras) }\n"
                   "Broadcast completed: result=0\n")
 
     def test_not_taken_says_what_am_said(self):
@@ -606,7 +606,7 @@ class Spread(unittest.TestCase):
         self.assertEqual(ec.AT_ONCE, 2)  # more at once overloaded the Mac (CLAUDE.md)
 
     def test_a_change_with_no_platform_tag_runs_on_the_oldest_and_newest(self):
-        names, platform, _ = ec.pick(["app/src/main/java/com/jemcik/jemrec/ui/SettingsScreen.kt"])
+        names, platform, _ = ec.pick(["app/src/main/java/com/khaledhassan/joseph/ui/SettingsScreen.kt"])
         self.assertFalse(platform)
         self.assertEqual(ec.spread(names, platform), {"31": names, "37": names})
 
