@@ -1,0 +1,1 @@
+Call recording now also works in imo, Google Voice, Zoom and WeChat. Starting without Wi-Fi is safer, there is a new mono switch for phone calls, and a case where ending a call could stop the next recording is fixed.
