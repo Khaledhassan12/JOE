@@ -14,6 +14,7 @@ import com.khaledhassan.joseph.capture.CaptureDaemon
 import com.khaledhassan.joseph.language.Strings
 import com.khaledhassan.joseph.system.AdbdState
 import com.khaledhassan.joseph.system.GlobalSettings
+import com.khaledhassan.joseph.widget.JosephWidgets
 
 /**
  * Says so when the recorder is down, instead of leaving the user to find out.
@@ -121,6 +122,8 @@ internal object RecorderHealth {
             )
         }
         judge(context, alive, seen, down)
+        // The recorder's state may have changed, and a widget shows it.
+        JosephWidgets.refresh(context)
     }.onFailure { Log.w(TAG, "health: could not judge the recorder", it) }
 
     /** [onRevive]'s judging, under the alert's lock: the flags only - and,

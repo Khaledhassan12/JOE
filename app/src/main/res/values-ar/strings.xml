@@ -1194,4 +1194,18 @@
     <string name="settings_phone_calls_in_mono_off">شغّله لو مكالمات التليفون بتطلع بصوتك إنت بس</string>
     <string name="answercontroller_not_during_a_call">مينفعش وإنت في مكالمة: المكالمة ماسكة الميكروفون. سجّله بعد المكالمة.</string>
     <string name="answercontroller_the_recorder_thinks_a_call">المسجّل شايف إن في مكالمة لسه شغالة، ومفيش. شغّل «اختبار ذاتي» من التشخيص.</string>
+
+    <string name="widget_status_label">حالة Joseph</string>
+    <string name="widget_status_description">بيوريك لو Joseph جاهز يسجّل مكالماتك.</string>
+    <string name="widget_recordings_label">آخر التسجيلات</string>
+    <string name="widget_recordings_description">أحدث تسجيلات مكالماتك. دوس عشان تفتح Joseph.</string>
+    <string name="widget_stats_label">إحصائيات التسجيل</string>
+    <string name="widget_stats_description">عدد المكالمات اللي Joseph سجّلها وإجمالي مدتها.</string>
+    <string name="widget_setup_needed">الإعداد لسه ماخلصش</string>
+    <string name="widget_stat_today">النهارده</string>
+    <string name="widget_stat_week">آخر 7 أيام</string>
+    <string name="widget_stat_total">كل التسجيلات</string>
+    <string name="widget_stat_time">إجمالي المدة</string>
+    <string name="widget_hours_minutes">%1$s س %2$s د</string>
+    <string name="widget_minutes">%1$s د</string>
 </resources>

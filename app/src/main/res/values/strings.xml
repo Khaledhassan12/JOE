@@ -1161,4 +1161,18 @@
     <string name="settings_phone_calls_in_mono_off">Turn on if phone calls come out with only your voice</string>
     <string name="answercontroller_not_during_a_call">Not during a call: the call keeps the microphone. Record it after the call.</string>
     <string name="answercontroller_the_recorder_thinks_a_call">The recorder thinks a call is still going on, and none is. Run Diagnostics\' Self-test.</string>
+
+    <string name="widget_status_label">Joseph status</string>
+    <string name="widget_status_description">Shows whether Joseph is ready to record your calls.</string>
+    <string name="widget_recordings_label">Latest recordings</string>
+    <string name="widget_recordings_description">Your newest call recordings. Tap to open Joseph.</string>
+    <string name="widget_stats_label">Recording stats</string>
+    <string name="widget_stats_description">How many calls Joseph recorded, and for how long.</string>
+    <string name="widget_setup_needed">Setup not finished</string>
+    <string name="widget_stat_today">Today</string>
+    <string name="widget_stat_week">Last 7 days</string>
+    <string name="widget_stat_total">All recordings</string>
+    <string name="widget_stat_time">Total time</string>
+    <string name="widget_hours_minutes">%1$s h %2$s min</string>
+    <string name="widget_minutes">%1$s min</string>
 </resources>

@@ -602,6 +602,48 @@
                 android:value="true" />
         </service>
 
+        <!--
+          The home-screen widgets (widget/): the recorder's state, the newest
+          recordings, and what has been recorded. Exported because the launcher
+          that hosts a widget sends it APPWIDGET_UPDATE, and exported receivers
+          of this kind are the only way a widget is offered at all. They show
+          what the app's own screens show and take no input but a tap, which
+          opens Joseph; a broadcast to one only makes it redraw.
+        -->
+        <receiver
+            android:name=".widget.StatusWidget"
+            android:exported="true"
+            android:label="@string/widget_status_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_status_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.RecordingsWidget"
+            android:exported="true"
+            android:label="@string/widget_recordings_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_recordings_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.StatsWidget"
+            android:exported="true"
+            android:label="@string/widget_stats_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_stats_info" />
+        </receiver>
+
     </application>
 
 </manifest>

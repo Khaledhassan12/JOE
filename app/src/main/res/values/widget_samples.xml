@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      What the widget picker shows before a widget is placed, and what a placed
+      one shows for the instant before its first update: numbers and a few
+      names that mean nothing, so the preview is not empty. A placed widget
+      never shows them for longer than that.
+    -->
+    <string name="widget_sample_today" translatable="false">3</string>
+    <string name="widget_sample_week" translatable="false">14</string>
+    <string name="widget_sample_total" translatable="false">128</string>
+    <string name="widget_sample_time" translatable="false">9 h 40 min</string>
+    <string name="widget_sample_caller_1" translatable="false">Mona</string>
+    <string name="widget_sample_caller_2" translatable="false">Omar</string>
+    <string name="widget_sample_caller_3" translatable="false">Dina</string>
+    <string name="widget_sample_line_1" translatable="false">Today 6:12 PM · 4:08</string>
+    <string name="widget_sample_line_2" translatable="false">Today 1:30 PM · 0:52</string>
+    <string name="widget_sample_line_3" translatable="false">Yesterday 9:05 PM · 12:31</string>
+</resources>

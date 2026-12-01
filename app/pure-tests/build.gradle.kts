@@ -46,6 +46,7 @@ val pure = listOf(
     "recordings/WriteOutcome",
     "system/SystemProperty",
     "ui/DaySections",
+    "widget/UsageStats",
 )
 
 val pureTests = listOf(
@@ -67,6 +68,7 @@ val pureTests = listOf(
     "recordings/TrashNamesTest",
     "recordings/WriteOutcomeTest",
     "ui/DaySectionsTest",
+    "widget/UsageStatsTest",
 )
 
 sourceSets {

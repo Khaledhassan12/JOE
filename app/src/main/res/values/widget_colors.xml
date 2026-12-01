@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The home-screen widgets' colours when the app's theme is System: the
+      phone's own, from the wallpaper (Material You), light here and dark in
+      values-night. Light or Dark chosen in Theme is painted over these in code
+      (widget/WidgetPalette), because a resource cannot know the app's choice.
+    -->
+    <color name="widget_text">@android:color/system_neutral1_900</color>
+    <color name="widget_dim">@android:color/system_neutral2_700</color>
+    <color name="widget_accent">@android:color/system_accent1_600</color>
+    <color name="widget_alarm">#BE3A2D</color>
+</resources>

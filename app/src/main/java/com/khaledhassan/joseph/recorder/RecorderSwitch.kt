@@ -11,6 +11,7 @@ import com.khaledhassan.joseph.calls.MissedCalls
 import com.khaledhassan.joseph.capture.CallMonitorService
 import com.khaledhassan.joseph.capture.CaptureDaemon
 import com.khaledhassan.joseph.ui.RecorderTile
+import com.khaledhassan.joseph.widget.JosephWidgets
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -63,6 +64,8 @@ object RecorderSwitch {
         // a change made in the app is not contradicted the next time the
         // panel is pulled down.
         runCatching { TileService.requestListeningState(context, ComponentName(context, RecorderTile::class.java)) }
+        // And the home-screen widgets that show it (widget/JosephWidgets).
+        runCatching { JosephWidgets.refresh(context) }
     }
 
     /**

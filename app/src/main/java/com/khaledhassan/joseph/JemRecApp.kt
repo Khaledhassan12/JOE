@@ -26,6 +26,9 @@ class JemRecApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Strings.init(this)
+        // The home-screen widgets redraw when a recording is saved or removed,
+        // and when the theme changes (JosephWidgets.keepFresh).
+        com.khaledhassan.joseph.widget.JosephWidgets.keepFresh(this)
         // Off the main thread: binder calls, and a call's wake may be what
         // started this process.
         val app = this

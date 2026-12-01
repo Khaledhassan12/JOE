@@ -1184,6 +1184,24 @@ fun MessengerCallsScreen(state: UiState, vm: MainViewModel, modifier: Modifier =
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
+            // Every app that is recorded on Android 14 and later, by name, with
+            // its switch dimmed and off: so it is plain which apps Joseph
+            // records, and what this phone is missing. One row for each name
+            // (Telegram's builds and imo's are one row), and an app added to
+            // VoipApps.KNOWN later shows here with no change to this screen.
+            SettingsGroup(stringResource(R.string.settings_record_calls_in)) {
+                VoipApps.KNOWN.distinctBy { it.label }.forEach { app ->
+                    row {
+                        SwitchRow(
+                            title = app.label,
+                            checked = false,
+                            enabled = false,
+                            onCheckedChange = {},
+                            leading = { AppIcon(app.pkg) },
+                        )
+                    }
+                }
+            }
             return@Column
         }
         if (state.voipInstalled.isEmpty()) {

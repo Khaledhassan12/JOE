@@ -154,6 +154,9 @@ class FrozenNamesTest {
             ".ui.RecorderTile",
             ".recordings.RecordingsFileProvider",
             ".update.UpdateReceiver",
+            ".widget.RecordingsWidget",
+            ".widget.StatsWidget",
+            ".widget.StatusWidget",
         )
 
         val DEBUG_COMPONENTS = setOf(
