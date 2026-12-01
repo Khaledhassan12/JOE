@@ -97,6 +97,17 @@ internal fun ThemeScreen(vm: MainViewModel) {
             label = ::lightDarkWord,
             onChoose = vm::setLightDark,
         )
+        // Said only while it is true: with a Light or Dark of the user's own
+        // the app is its own colours and nothing of the wallpaper's, which is
+        // the whole reason the two modes exist beside System (the user,
+        // 2026-12-01).
+        if (chosen.lightDark == LightDark.PHONE) {
+            Text(
+                stringResource(R.string.theme_colours_from_wallpaper),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             stringResource(R.string.theme_notifications_and_the_tile_always_follow),
             style = MaterialTheme.typography.bodySmall,

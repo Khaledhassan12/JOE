@@ -302,7 +302,7 @@ dependencies {
     // connected through it on the Honor from a fresh setup.
     implementation("org.conscrypt:conscrypt-android:2.9.0")
 
-    implementation(platform("androidx.compose:compose-bom:2026.08.00"))
+    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
     implementation("androidx.compose.material3:material3")
     // Play and Share glyphs for the recordings list. The -core set, not
     // -extended: extended is thousands of vectors for the two we use.
@@ -352,16 +352,16 @@ dependencies {
     // CallTrackerTest). The inline mock maker in Mockito 5 mocks abstract and
     // final classes without extra setup. Nothing else in the tests needs a
     // framework.
-    testImplementation("org.mockito:mockito-core:5.24.0")
+    testImplementation("org.mockito:mockito-core:5.25.0")
 
     // The screen tests: Robolectric runs the real Compose UI on the JVM, and
     // Roborazzi turns what it draws into a PNG to compare. Test-only, so the
     // release APK - and F-Droid's reproducible build of it - is untouched;
     // no Gradle plugin either, so a release build resolves nothing new.
-    testImplementation("org.robolectric:robolectric:4.18")
-    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.79.0")
-    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.79.0")
-    testImplementation(platform("androidx.compose:compose-bom:2026.08.00"))
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.80.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.80.0")
+    testImplementation(platform("androidx.compose:compose-bom:2026.11.01"))
     testImplementation("androidx.compose.ui:ui-test-junit4")
     // WorkManager's test driver, for the keep-alive's and the USB watch's
     // doWork and for what each trigger enqueues: an in-process WorkManager

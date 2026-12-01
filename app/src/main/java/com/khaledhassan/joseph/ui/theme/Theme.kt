@@ -5,6 +5,8 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -20,101 +22,108 @@ import androidx.compose.ui.unit.sp
 import com.khaledhassan.joseph.language.Language
 
 /**
- * The app's colours, in one place instead of two.
+ * The app's colours, in one place.
  *
- * WHAT WAS WRONG BEFORE
+ * WHAT THE USER ASKED FOR (2026-12-01). In the mode that follows the phone,
+ * Material You's colours taken from the phone's wallpaper, light or dark, as
+ * a professional app takes them. Any dark the app draws - his own Dark, or
+ * the phone's while following it - on true black, AMOLED black, not the dark
+ * blue-grey this file used to hold. A chosen Light on white, with a light
+ * emerald for the components, buttons and controls. A chosen Dark on that
+ * same black, with the same emerald. The wallpaper's colours are the phone's,
+ * so they belong to the mode that follows the phone and to no other: a chosen
+ * Light or Dark is the app's own colours, the same on every phone.
  *
- * Both activities called MaterialTheme with lightColorScheme() or
- * darkColorScheme() and nothing else, which is not "no theme" - it is Material
- * 3's REFERENCE theme, the violet one every screenshot in the spec uses. It is
- * meant as a starting point and reads, correctly, as a starting point: every
- * heading, every icon and every button in the app came out the same lilac.
+ * ONE SCHEME, THREE LOOKS. The looks keep what makes them looks - their type,
+ * their shapes and their own pieces: Deck's face and its LCD, Multitrack's
+ * lanes and its LEDs, Memo's record button (LookColors.kt). The scheme under
+ * all three is this one, so a button, a switch or a chip is the app's colour
+ * whichever look is on.
  *
- * Defining it twice was the other half of the problem. Two activities, two
- * copies, and any change to one silently not applying to the other.
+ * EMERALD IS THE ICON'S OWN GREEN. #22B96D is the disc in values/colors.xml
+ * and #3FDC8A the microphone in values-night, so the app's one accent is the
+ * colour its launcher icon already wears. The light green carries a dark ink
+ * rather than white: white on #22B96D is 2.5:1 and would have failed every
+ * button label in the app, where #00291A on it is 6.2:1. #3FDC8A carries
+ * #052E16 at 8.4:1.
  *
- * WHAT THIS IS
+ * WHAT WAS WRONG BEFORE. Both activities called MaterialTheme with
+ * lightColorScheme() or darkColorScheme() and nothing else, which is not "no
+ * theme" - it is Material 3's REFERENCE theme, the violet one every
+ * screenshot in the spec uses. It was defined twice, too: two activities, two
+ * copies, and a change to one silently not applying to the other. The blue
+ * scheme that replaced it, and a scheme per look after that, are gone with
+ * this one scheme, from the rules above.
  *
- * A blue scheme, with the full set of Material 3 roles filled in rather than a
- * primary swapped and the rest left violet - the neutrals and surfaces carry
- * the reference hue too, which is why changing only the primary leaves an app
- * looking faintly purple in every shadow and divider.
- *
- * Blue rather than a green or a teal on purpose: the two colours this app most
- * needs to be unmistakable are the green that starts playback and the red that
- * deletes, and a primary from either of those families would blunt one of them.
- *
- * Tertiary is teal, not the reference violet, so nothing in the app is purple.
+ * The error role stays the icon's coral, in both modes and every look: red is
+ * the one colour that must not be the theme's, or a delete stops reading as a
+ * delete. Same hue throughout, only the tone shifting for contrast.
  */
 
-// Light
-private val LightPrimary = Color(0xFF0061A4)
-private val LightOnPrimary = Color(0xFFFFFFFF)
-private val LightPrimaryContainer = Color(0xFFD1E4FF)
-private val LightOnPrimaryContainer = Color(0xFF001D36)
-private val LightSecondary = Color(0xFF535F70)
+// LIGHT: WHITE UNDER IT, EMERALD ON WHAT IS TOUCHED.
+private val LightPrimary = Color(0xFF22B96D)
+private val LightOnPrimary = Color(0xFF00291A)
+private val LightPrimaryContainer = Color(0xFFA9F0C6)
+private val LightOnPrimaryContainer = Color(0xFF00210F)
+private val LightSecondary = Color(0xFF43655A)
 private val LightOnSecondary = Color(0xFFFFFFFF)
-private val LightSecondaryContainer = Color(0xFFD7E3F7)
-private val LightOnSecondaryContainer = Color(0xFF101C2B)
+private val LightSecondaryContainer = Color(0xFFC8E8D8)
+private val LightOnSecondaryContainer = Color(0xFF082018)
 private val LightTertiary = Color(0xFF00696B)
 private val LightOnTertiary = Color(0xFFFFFFFF)
 private val LightTertiaryContainer = Color(0xFF6FF6F8)
 private val LightOnTertiaryContainer = Color(0xFF002020)
-// ERROR IS CORAL, NOT CRIMSON.
-//
-// Material's default error ramp is a pure red (#BA1A1A), a different red from
-// the coral (#E8564B) the icon and the record switch use - so a red delete
-// icon and a red "Start fresh" clashed with the app's own red. The error role
-// is retuned to the icon's hue, so everything red in the app is one red: the
-// record mark, the delete action, the destructive button, the "cannot record"
-// state. Same hue throughout, only the tone shifting for contrast.
 private val LightError = Color(0xFFBE3A2D)
 private val LightOnError = Color(0xFFFFFFFF)
 private val LightErrorContainer = Color(0xFFFBDAD4)
 private val LightOnErrorContainer = Color(0xFF43110A)
-private val LightBackground = Color(0xFFFDFCFF)
-private val LightOnBackground = Color(0xFF1A1C1E)
-private val LightSurface = Color(0xFFFDFCFF)
-private val LightOnSurface = Color(0xFF1A1C1E)
-private val LightSurfaceVariant = Color(0xFFDFE2EB)
-private val LightOnSurfaceVariant = Color(0xFF43474E)
-private val LightOutline = Color(0xFF73777F)
-private val LightOutlineVariant = Color(0xFFC3C7CF)
+private val LightBackground = Color(0xFFFFFFFF)
+private val LightOnBackground = Color(0xFF141414)
+private val LightSurface = Color(0xFFFFFFFF)
+private val LightOnSurface = Color(0xFF141414)
+private val LightSurfaceVariant = Color(0xFFE2E7E2)
+private val LightOnSurfaceVariant = Color(0xFF414942)
+private val LightOutline = Color(0xFF6F776F)
+private val LightOutlineVariant = Color(0xFFC1C9C2)
 
-// Dark
-private val DarkPrimary = Color(0xFF9ECAFF)
-private val DarkOnPrimary = Color(0xFF003258)
-private val DarkPrimaryContainer = Color(0xFF00497D)
-private val DarkOnPrimaryContainer = Color(0xFFD1E4FF)
-private val DarkSecondary = Color(0xFFBBC7DB)
-private val DarkOnSecondary = Color(0xFF253140)
-private val DarkSecondaryContainer = Color(0xFF3B4858)
-private val DarkOnSecondaryContainer = Color(0xFFD7E3F7)
+// DARK: TRUE BLACK UNDER IT, THE SAME EMERALD, LIT.
+//
+// Every surface role is black or a step off it. On an OLED panel a #000000
+// surface is the pixel switched off, which is what "AMOLED black" means: the
+// app is not a very dark grey pretending, and no blue-grey tint is left in a
+// shadow or a divider. The steps between the container roles are kept small
+// and equal so a card still reads as a card, without lighting the panel up.
+private val DarkPrimary = Color(0xFF3FDC8A)
+private val DarkOnPrimary = Color(0xFF052E16)
+private val DarkPrimaryContainer = Color(0xFF00522F)
+private val DarkOnPrimaryContainer = Color(0xFFA9F0C6)
+private val DarkSecondary = Color(0xFFB2CCBD)
+private val DarkOnSecondary = Color(0xFF1E3527)
+private val DarkSecondaryContainer = Color(0xFF334C3D)
+private val DarkOnSecondaryContainer = Color(0xFFCEE9D9)
 private val DarkTertiary = Color(0xFF4CD9DB)
 private val DarkOnTertiary = Color(0xFF003737)
 private val DarkTertiaryContainer = Color(0xFF004F51)
 private val DarkOnTertiaryContainer = Color(0xFF6FF6F8)
-// Coral in dark too. error is a bright coral that reads as red rather than the
-// pale salmon Material's ramp produces; errorContainer is a restrained brick,
-// not the blood-crimson the default gave the "Start fresh" button.
 private val DarkError = Color(0xFFFF7A6B)
 private val DarkOnError = Color(0xFF5F160C)
 private val DarkErrorContainer = Color(0xFF7C2E22)
 private val DarkOnErrorContainer = Color(0xFFFFDBD3)
-private val DarkBackground = Color(0xFF1A1C1E)
-private val DarkOnBackground = Color(0xFFE2E2E6)
-private val DarkSurface = Color(0xFF1A1C1E)
-private val DarkOnSurface = Color(0xFFE2E2E6)
-private val DarkSurfaceVariant = Color(0xFF43474E)
-private val DarkOnSurfaceVariant = Color(0xFFC3C7CF)
-private val DarkOutline = Color(0xFF8D9199)
-private val DarkOutlineVariant = Color(0xFF43474E)
+private val DarkBackground = Color(0xFF000000)
+private val DarkOnBackground = Color(0xFFE6E6E6)
+private val DarkSurface = Color(0xFF000000)
+private val DarkOnSurface = Color(0xFFE6E6E6)
+private val DarkSurfaceVariant = Color(0xFF1A1D1B)
+private val DarkOnSurfaceVariant = Color(0xFFC3C9C4)
+private val DarkOutline = Color(0xFF8B948C)
+private val DarkOutlineVariant = Color(0xFF2A2F2B)
 
-private val LightScheme = lightColorScheme(
+private val BrandLightScheme = lightColorScheme(
     primary = LightPrimary,
     onPrimary = LightOnPrimary,
     primaryContainer = LightPrimaryContainer,
     onPrimaryContainer = LightOnPrimaryContainer,
+    inversePrimary = DarkPrimary,
     secondary = LightSecondary,
     onSecondary = LightOnSecondary,
     secondaryContainer = LightSecondaryContainer,
@@ -123,32 +132,53 @@ private val LightScheme = lightColorScheme(
     onTertiary = LightOnTertiary,
     tertiaryContainer = LightTertiaryContainer,
     onTertiaryContainer = LightOnTertiaryContainer,
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer,
     background = LightBackground,
     onBackground = LightOnBackground,
     surface = LightSurface,
     onSurface = LightOnSurface,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightOnSurfaceVariant,
+    surfaceTint = LightPrimary,
+    inverseSurface = Color(0xFF2E312F),
+    inverseOnSurface = Color(0xFFF0F1EE),
+    error = LightError,
+    onError = LightOnError,
+    errorContainer = LightErrorContainer,
+    onErrorContainer = LightOnErrorContainer,
     outline = LightOutline,
     outlineVariant = LightOutlineVariant,
-    // The container roles matter more than they look: Card uses them, and left
-    // at their defaults every card in the app keeps the reference violet tint.
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFDDE3DE),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF7F9FC),
-    surfaceContainer = Color(0xFFF1F3F7),
-    surfaceContainerHigh = Color(0xFFEBEEF1),
-    surfaceContainerHighest = Color(0xFFE5E8EC),
+    surfaceContainerLow = Color(0xFFF7F9F7),
+    surfaceContainer = Color(0xFFF1F4F1),
+    surfaceContainerHigh = Color(0xFFEBEEEA),
+    surfaceContainerHighest = Color(0xFFE5E8E4),
+    // The fixed roles are the same in both modes by Material's design: a
+    // colour that must not change with the theme. Left at their defaults
+    // they are the reference violet, which is how a stray one shows up
+    // purple in an app that has no purple in it.
+    primaryFixed = Color(0xFFA9F0C6),
+    primaryFixedDim = Color(0xFF6FDD9F),
+    onPrimaryFixed = Color(0xFF00210F),
+    onPrimaryFixedVariant = Color(0xFF00522F),
+    secondaryFixed = Color(0xFFC8E8D8),
+    secondaryFixedDim = Color(0xFFA9CCBB),
+    onSecondaryFixed = Color(0xFF082018),
+    onSecondaryFixedVariant = Color(0xFF2C4A3D),
+    tertiaryFixed = Color(0xFF6FF6F8),
+    tertiaryFixedDim = Color(0xFF4CD9DB),
+    onTertiaryFixed = Color(0xFF002020),
+    onTertiaryFixedVariant = Color(0xFF004F51),
 )
 
-private val DarkScheme = darkColorScheme(
+private val BrandDarkScheme = darkColorScheme(
     primary = DarkPrimary,
     onPrimary = DarkOnPrimary,
     primaryContainer = DarkPrimaryContainer,
     onPrimaryContainer = DarkOnPrimaryContainer,
+    inversePrimary = Color(0xFF14603C),
     secondary = DarkSecondary,
     onSecondary = DarkOnSecondary,
     secondaryContainer = DarkSecondaryContainer,
@@ -157,41 +187,65 @@ private val DarkScheme = darkColorScheme(
     onTertiary = DarkOnTertiary,
     tertiaryContainer = DarkTertiaryContainer,
     onTertiaryContainer = DarkOnTertiaryContainer,
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer,
     background = DarkBackground,
     onBackground = DarkOnBackground,
     surface = DarkSurface,
     onSurface = DarkOnSurface,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkOnSurfaceVariant,
+    surfaceTint = DarkPrimary,
+    inverseSurface = Color(0xFFE2E3DE),
+    inverseOnSurface = Color(0xFF2E312F),
+    error = DarkError,
+    onError = DarkOnError,
+    errorContainer = DarkErrorContainer,
+    onErrorContainer = DarkOnErrorContainer,
     outline = DarkOutline,
     outlineVariant = DarkOutlineVariant,
-    surfaceContainerLowest = Color(0xFF0F1417),
-    surfaceContainerLow = Color(0xFF1A1C1E),
-    surfaceContainer = Color(0xFF1E2022),
-    surfaceContainerHigh = Color(0xFF282A2D),
-    surfaceContainerHighest = Color(0xFF333537),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFF262926),
+    surfaceDim = Color(0xFF000000),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF0A0A0A),
+    surfaceContainer = Color(0xFF121412),
+    surfaceContainerHigh = Color(0xFF1A1C1A),
+    surfaceContainerHighest = Color(0xFF222422),
+    primaryFixed = Color(0xFFA9F0C6),
+    primaryFixedDim = Color(0xFF6FDD9F),
+    onPrimaryFixed = Color(0xFF00210F),
+    onPrimaryFixedVariant = Color(0xFF00522F),
+    secondaryFixed = Color(0xFFC8E8D8),
+    secondaryFixedDim = Color(0xFFA9CCBB),
+    onSecondaryFixed = Color(0xFF082018),
+    onSecondaryFixedVariant = Color(0xFF2C4A3D),
+    tertiaryFixed = Color(0xFF6FF6F8),
+    tertiaryFixedDim = Color(0xFF4CD9DB),
+    onTertiaryFixed = Color(0xFF002020),
+    onTertiaryFixedVariant = Color(0xFF004F51),
 )
 
 /**
- * Two colours Material 3 has no role for, and this app needs.
+ * The true black the app stands on whenever it is drawn dark.
  *
- * The scheme has `error`, which is why deleting was already red-ish, but it has
- * nothing that means "this starts playing" - so play was drawn in `primary`,
- * the same colour as every heading and every button, and read as decoration
- * rather than as a control.
- *
- * Material 3 accounts for exactly this: a scheme is meant to be extended with
- * custom colours where an app has a meaning the roles do not cover. Green for
- * go and red for destroy are older than Material and understood without being
- * taught, which is the entire argument for spending two colours on them.
- *
- * They are defined here, with the rest, rather than as hex literals at the call
- * site. A colour written into a composable is a colour nobody can find later.
+ * A palette taken from a wallpaper brings its own surfaces: a very dark grey
+ * with the wallpaper's hue in it, which is the blue-grey the user saw and
+ * asked away. Following the phone keeps the wallpaper's colours - that is
+ * what "Material You" is - but not its surfaces: every surface role is put on
+ * black, and the wallpaper's hue stays in the primary, secondary and tertiary
+ * where it is the app's accent rather than its background.
  */
+private fun ColorScheme.onTrueBlack(): ColorScheme = copy(
+    background = Color(0xFF000000),
+    surface = Color(0xFF000000),
+    surfaceDim = Color(0xFF000000),
+    surfaceBright = Color(0xFF262926),
+    surfaceContainerLowest = Color(0xFF000000),
+    surfaceContainerLow = Color(0xFF0A0A0A),
+    surfaceContainer = Color(0xFF121412),
+    surfaceContainerHigh = Color(0xFF1A1C1A),
+    surfaceContainerHighest = Color(0xFF222422),
+)
+
 object JemRecColors {
 
     /**
@@ -236,139 +290,6 @@ object JemRecColors {
         @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme.error
 }
 
-// Deck: warm paper under a graphite-and-aluminium recorder. Primary is the
-// face's graphite in light and the LCD's glow in dark, so a switch in
-// Settings is the same object as the header.
-private val DeckLightScheme = lightColorScheme(
-    primary = Color(0xFF4A5058),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFDDE5C2),
-    onPrimaryContainer = Color(0xFF1E2A12),
-    secondary = Color(0xFF50555C),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE4E6E9),
-    onSecondaryContainer = Color(0xFF1A1C1E),
-    tertiary = Color(0xFF4E6B26),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFDDE5C2),
-    onTertiaryContainer = Color(0xFF1E2A12),
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer,
-    background = Color(0xFFF6F5F2),
-    onBackground = Color(0xFF1A1C1E),
-    surface = Color(0xFFF6F5F2),
-    onSurface = Color(0xFF1A1C1E),
-    surfaceVariant = Color(0xFFE4E6E9),
-    onSurfaceVariant = Color(0xFF50555C),
-    outline = Color(0xFF7A8088),
-    outlineVariant = Color(0xFFCCD0D5),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF1F0EC),
-    surfaceContainer = Color(0xFFECEBE6),
-    surfaceContainerHigh = Color(0xFFE7E6E1),
-    surfaceContainerHighest = Color(0xFFE0DFDA),
-)
-
-private val DeckDarkScheme = darkColorScheme(
-    primary = Color(0xFFB6F27A),
-    onPrimary = Color(0xFF1E2A12),
-    primaryContainer = Color(0xFF2A3A1A),
-    onPrimaryContainer = Color(0xFFD6F7B0),
-    secondary = Color(0xFFA3A9B0),
-    onSecondary = Color(0xFF1A1C1E),
-    secondaryContainer = Color(0xFF2C3137),
-    onSecondaryContainer = Color(0xFFE3E5E8),
-    tertiary = Color(0xFFB6F27A),
-    onTertiary = Color(0xFF1E2A12),
-    tertiaryContainer = Color(0xFF2A3A1A),
-    onTertiaryContainer = Color(0xFFD6F7B0),
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer,
-    background = Color(0xFF111315),
-    onBackground = Color(0xFFE3E5E8),
-    surface = Color(0xFF111315),
-    onSurface = Color(0xFFE3E5E8),
-    surfaceVariant = Color(0xFF2A2E33),
-    onSurfaceVariant = Color(0xFFA3A9B0),
-    outline = Color(0xFF6E747B),
-    outlineVariant = Color(0xFF2C3137),
-    surfaceContainerLowest = Color(0xFF0C0E10),
-    surfaceContainerLow = Color(0xFF16191C),
-    surfaceContainer = Color(0xFF1C1F23),
-    surfaceContainerHigh = Color(0xFF23272B),
-    surfaceContainerHighest = Color(0xFF2A2E33),
-)
-
-// Multitrack: a sound editor. Primary is the LED green - a switch that is on
-// is lit - and the panels are white on grey in light, as an editor's lanes.
-private val MultitrackLightScheme = lightColorScheme(
-    primary = Color(0xFF12803F),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFCFEEDB),
-    onPrimaryContainer = Color(0xFF002110),
-    secondary = Color(0xFF555D68),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE1E4E8),
-    onSecondaryContainer = Color(0xFF1B1F24),
-    tertiary = Color(0xFF8A6400),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFFFE08F),
-    onTertiaryContainer = Color(0xFF2B1F00),
-    error = LightError,
-    onError = LightOnError,
-    errorContainer = LightErrorContainer,
-    onErrorContainer = LightOnErrorContainer,
-    background = Color(0xFFF3F4F6),
-    onBackground = Color(0xFF1B1F24),
-    surface = Color(0xFFF3F4F6),
-    onSurface = Color(0xFF1B1F24),
-    surfaceVariant = Color(0xFFE7EAEE),
-    onSurfaceVariant = Color(0xFF555D68),
-    outline = Color(0xFF8A929C),
-    outlineVariant = Color(0xFFE1E4E8),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFAFBFC),
-    surfaceContainer = Color(0xFFFFFFFF),
-    surfaceContainerHigh = Color(0xFFFFFFFF),
-    surfaceContainerHighest = Color(0xFFE7EAEE),
-)
-
-private val MultitrackDarkScheme = darkColorScheme(
-    primary = Color(0xFF3DDC84),
-    onPrimary = Color(0xFF003919),
-    primaryContainer = Color(0xFF1B3A28),
-    onPrimaryContainer = Color(0xFFB6F5CF),
-    secondary = Color(0xFFA3ABB6),
-    onSecondary = Color(0xFF0E1014),
-    secondaryContainer = Color(0xFF232831),
-    onSecondaryContainer = Color(0xFFE6E9EE),
-    tertiary = Color(0xFFF5C542),
-    onTertiary = Color(0xFF3F2E00),
-    tertiaryContainer = Color(0xFF5B4300),
-    onTertiaryContainer = Color(0xFFFFE08F),
-    error = DarkError,
-    onError = DarkOnError,
-    errorContainer = DarkErrorContainer,
-    onErrorContainer = DarkOnErrorContainer,
-    background = Color(0xFF0E1014),
-    onBackground = Color(0xFFE6E9EE),
-    surface = Color(0xFF0E1014),
-    onSurface = Color(0xFFE6E9EE),
-    surfaceVariant = Color(0xFF1B1F26),
-    onSurfaceVariant = Color(0xFFA3ABB6),
-    outline = Color(0xFF5A626E),
-    outlineVariant = Color(0xFF232831),
-    surfaceContainerLowest = Color(0xFF0A0C10),
-    surfaceContainerLow = Color(0xFF12151A),
-    surfaceContainer = Color(0xFF161A20),
-    surfaceContainerHigh = Color(0xFF161A20),
-    surfaceContainerHighest = Color(0xFF1E232B),
-)
-
 /** Whether the app is drawn dark: the phone's mode, or the user's own choice
  *  (LightDark). Read this, never isSystemInDarkTheme(), which only knows the
  *  phone's. */
@@ -386,10 +307,29 @@ val LocalLook = staticCompositionLocalOf { Look.MEMO }
  */
 val LocalLookChoice = staticCompositionLocalOf { LookChoice() }
 
-internal fun schemeFor(look: Look, dark: Boolean): ColorScheme = when (look) {
-    Look.MEMO -> if (dark) DarkScheme else LightScheme
-    Look.DECK -> if (dark) DeckDarkScheme else DeckLightScheme
-    Look.MULTITRACK -> if (dark) MultitrackDarkScheme else MultitrackLightScheme
+/**
+ * The scheme the app is drawn in: the rules at the top of this file, as the
+ * user set them.
+ *
+ * Following the phone takes the phone's own palette - Android's dynamic
+ * colours, read from the wallpaper (dynamicLightColorScheme and
+ * dynamicDarkColorScheme, API 31 and later, which is the minimum here) - so
+ * the app wears the phone's colours as the system apps beside it do, and a
+ * new wallpaper repaints it. Dark from a wallpaper is still put on true
+ * black (onTrueBlack): the wallpaper gives the accent, not the background.
+ *
+ * A chosen Light or Dark is the app's own colours and nothing of the
+ * wallpaper's, the same on every phone: white or true black, and the icon's
+ * emerald.
+ */
+@Composable
+internal fun schemeFor(choice: LookChoice, dark: Boolean): ColorScheme = when (choice.lightDark) {
+    LightDark.PHONE -> {
+        val context = LocalContext.current
+        if (dark) dynamicDarkColorScheme(context).onTrueBlack() else dynamicLightColorScheme(context)
+    }
+    LightDark.LIGHT -> BrandLightScheme
+    LightDark.DARK -> BrandDarkScheme
 }
 
 /**
@@ -467,7 +407,7 @@ fun JemRecTheme(choice: LookChoice = LookChoice(), content: @Composable () -> Un
     CompositionLocalProvider(LocalDark provides dark, LocalLook provides choice.look, LocalLookChoice provides choice) {
         val arabic = Language.isArabic(LocalContext.current)
         MaterialTheme(
-            colorScheme = schemeFor(choice.look, dark),
+            colorScheme = schemeFor(choice, dark),
             typography = typographyFor(choice.look, arabic),
             content = content,
         )

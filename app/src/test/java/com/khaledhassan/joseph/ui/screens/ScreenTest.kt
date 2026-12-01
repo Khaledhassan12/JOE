@@ -36,6 +36,7 @@ import com.khaledhassan.joseph.ui.UiState
 import com.khaledhassan.joseph.ui.forgetAppIcons
 import com.khaledhassan.joseph.ui.iconsLoadOn
 import com.khaledhassan.joseph.ui.theme.JemRecTheme
+import com.khaledhassan.joseph.ui.theme.LightDark
 import com.khaledhassan.joseph.ui.theme.LookChoice
 import com.khaledhassan.joseph.ui.theme.Looks
 import kotlinx.coroutines.cancel
@@ -159,6 +160,26 @@ abstract class ScreenTest {
      */
     var messengersInstalled = true
 
+    /**
+     * A picture cannot hold the phone's wallpaper colours: "follow the phone"
+     * takes its palette from a wallpaper no two phones share, so a golden
+     * taken in that mode would be a different picture on every machine. A
+     * screen drawn for a picture therefore takes that mode as the platform's
+     * own light or dark - the screen the app draws on a phone in it, in the
+     * colours the app's own choice gives it (the theme's rules, Theme.kt).
+     */
+    private fun pinned(choice: LookChoice): LookChoice = if (choice.lightDark != LightDark.PHONE) {
+        choice
+    } else {
+        choice.copy(lightDark = if (night()) LightDark.DARK else LightDark.LIGHT)
+    }
+
+    private fun night(): Boolean {
+        val mode = RuntimeEnvironment.getApplication().resources.configuration.uiMode
+        return mode and android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+    }
+
     /** Draws [content] as the app would: its theme - [look], Memo unless
      *  said, or with null the saved choice as it changes, as the activity
      *  draws it - its background, the fixed clock, and the text at
@@ -189,7 +210,7 @@ abstract class ScreenTest {
                 LocalNow provides { Fixtures.NOW },
                 LocalDensity provides Density(density.density, fontScale),
             ) {
-                JemRecTheme(look ?: Looks.changes(RuntimeEnvironment.getApplication()).collectAsState().value) {
+                JemRecTheme(pinned(look ?: Looks.changes(RuntimeEnvironment.getApplication()).collectAsState().value)) {
                     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
                         content()
                     }

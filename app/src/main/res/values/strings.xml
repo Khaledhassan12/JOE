@@ -946,6 +946,7 @@
     <string name="theme_a_sound_editor_a_colour">A sound editor, a colour for each caller</string>
     <string name="theme_all_three_work_the_same_only">All three work the same; only the look changes.</string>
     <string name="theme_calm_and_simple_one_big">Calm and simple, one big record button</string>
+    <string name="theme_colours_from_wallpaper">Following the phone takes its colours from your wallpaper.</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_deck">Deck</string>
     <string name="theme_light">Light</string>

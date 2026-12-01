@@ -947,6 +947,7 @@
     <string name="theme_a_sound_editor_a_colour">محرّر صوت، ولون لكل متصل</string>
     <string name="theme_all_three_work_the_same_only">التلاتة بيشتغلوا بنفس الطريقة، المظهر بس هو اللي بيتغيّر.</string>
     <string name="theme_calm_and_simple_one_big">هادي وبسيط، وزرار تسجيل كبير</string>
+    <string name="theme_colours_from_wallpaper">لما تختار النظام، ألوان التطبيق بتتاخد من خلفية التليفون.</string>
     <string name="theme_dark">داكن</string>
     <string name="theme_deck">Deck</string>
     <string name="theme_light">فاتح</string>

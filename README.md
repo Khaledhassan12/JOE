@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/8adb1132-0dc3-43de-953e-476fee7ee3c0
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/deck/home-dark.png"><img src="docs/screenshots/deck/home.png" width="135" alt="Deck: the recordings list"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/multitrack/home-dark.png"><img src="docs/screenshots/multitrack/home.png" width="135" alt="Multitrack: the recordings list"></picture>
 
-<sub>Three looks, <b>Memo</b>, <b>Deck</b> and <b>Multitrack</b>, each light, dark or as the phone (Settings → Theme).</sub>
+<sub>Three looks, <b>Memo</b>, <b>Deck</b> and <b>Multitrack</b> - white, AMOLED black, or the phone's own colours from its wallpaper (Settings → Theme).</sub>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/calls-dark.png"><img src="docs/screenshots/memo/calls.png" width="135" alt="The calls tab"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/memo/answering-dark.png"><img src="docs/screenshots/memo/answering.png" width="135" alt="The answering machine"></picture>
@@ -188,7 +188,7 @@ JOE/
 | **Hear about problems** | A notification after each call, which also says when its recording came out silent, stopped early or is in parts; and one when the recorder is down, a call went unrecorded or was saved away from your folder, or the phone stopped Joseph or held it back in the background. The home screen says so while Joseph's notifications are off, its battery use is Restricted, its folder is out of reach, or a screen lock would stop the recorder - that one fixed with a tap. A call that came out wrong? *Copy a report* in Diagnostics says how it was recorded, for an issue on GitHub. → [more](docs/ARCHITECTURE.md#after-the-call-and-when-something-is-wrong) |
 | **Answering machine** | Off until you switch it on. Answers a phone call you have not taken after 5 to 30 seconds - after two rings when Do Not Disturb would silence the caller - plays the greeting you recorded and keeps the message, by the same rules as recording. Take the call or hang up from its notification while they speak. It stands down for a day after you call an emergency number. A test call tells you whether it works on your phone. → [more](docs/ARCHITECTURE.md#the-answering-machine) |
 | **Open your banking app** | Some banking apps won't open while Developer options or debugging is on. Turning Joseph off can hide Developer options too, or switch all debugging off; turning it on puts back what it switched off - away from Wi-Fi too, with *Start without Wi-Fi*. Settings → When Joseph is off. → [more](docs/ARCHITECTURE.md#off-and-debugging-with-it) |
-| **Three looks** | Memo, calm and simple; Deck, a pocket recorder with an LCD and a REC key; Multitrack, a sound editor with a colour for each caller. Each light, dark or as the phone, in Settings → Theme. → [more](docs/ARCHITECTURE.md#three-looks) |
+| **Three looks** | Memo, calm and simple; Deck, a pocket recorder with an LCD and a REC key; Multitrack, a sound editor with a colour for each caller. White or AMOLED black, or the phone's own colours from its wallpaper, in Settings → Theme. → [more](docs/ARCHITECTURE.md#three-looks) |
 
 Recordings are Opus files in the phone's standard `Recordings/Joseph` folder,
 where any file manager or music app can open them - or in a folder you choose.
