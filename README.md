@@ -163,6 +163,14 @@ JOSEPH/
 2. **Follow the setup.** Joseph walks you through it and checks each step. The full manual is in [docs/SETUP.md](docs/SETUP.md).
 3. **Make a call.** The recording shows up in the list, and a notification says it was saved.
 
+https://github.com/user-attachments/assets/73644c5b-4ac5-4fef-b319-7a7830e370ef
+
+<sub><b>First Run: from opening Joseph to the first recording.</b><br>Every setup step, with voiceover - tap play, and unmute.</sub>
+
+<img src="https://github.com/user-attachments/assets/e86cff8f-e0c4-4f17-8077-b2abcce4fcf2" width="340" alt="First Run: the setup screens in order, connected by arrows">
+
+<sub>The setup screens in order: permissions, battery, About phone, developer options, wireless debugging, pairing, the USB fix, and the first recording.</sub>
+
 ## What you can do
 
 | | |
