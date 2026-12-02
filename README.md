@@ -194,7 +194,7 @@ where any file manager or music app can open them - or in a folder you choose.
 
 | | Phone calls | Messenger calls |
 | --- | :---: | :---: |
-| **Android 12 and 13** | ✓ | — Android does not allow it; Settings lists every supported app, dimmed |
+| **Android 12 and 13** | ✓ | — Android does not allow it; Settings lists every supported app, dimmed, with its real icon |
 | **Android 14 and newer** | ✓ | ✓ WhatsApp, Telegram, Viber, Google Meet, Instagram, Messenger, imo, Google Voice, Zoom, WeChat |
 
 Google Meet was tested on the Honor: calls both ways and a meeting. Signal,

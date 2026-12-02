@@ -2009,7 +2009,9 @@ whose own code may stop a recording), both sides, each app switched on separatel
 Google Meet's calls and meetings, though Meet reaches the recorder another way
 (below). Nothing is recorded from any of them until you do. Instagram and
 Messenger are drawn with the marks supplied with the app in 2026-11-27, which
-stay the same in every look and theme.
+stay the same in every look and theme - and since 1.15.3 every other app's
+real launcher art is supplied the same way, so an app that is not installed
+still shows its own icon, dimmed, instead of a blank square.
 
 Each build of an app is an app of its own to Android, and has to be named in
 the manifest's `<queries>` or Android 11 and later hide it from Joseph.

@@ -1,0 +1,1 @@
+Fixed: messenger apps you don't have installed no longer show as blank dark squares in Settings - every app Joseph can record now shows its real icon, dimmed until the app is installed.
