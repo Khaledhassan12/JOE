@@ -1,0 +1,1 @@
+Samsung Wi-Fi Calling calls no longer come out silent, and a messenger call that only rings or is on hold no longer takes a phone call's recording away.
