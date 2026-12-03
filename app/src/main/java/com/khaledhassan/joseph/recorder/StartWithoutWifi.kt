@@ -5,9 +5,8 @@ import androidx.core.content.edit
 import com.khaledhassan.joseph.Prefs
 import com.khaledhassan.joseph.adb.AdbTransport
 import com.khaledhassan.joseph.system.GlobalSettings
+import com.khaledhassan.joseph.system.LoopbackSocket
 import com.khaledhassan.joseph.system.SystemProperty
-import java.net.InetSocketAddress
-import java.net.Socket
 import java.security.SecureRandom
 
 /**
@@ -246,7 +245,7 @@ object StartWithoutWifi {
 
     /** Whether anything answers on 127.0.0.1:[port] now - adbd, once it is up. */
     fun answers(port: Int): Boolean = runCatching {
-        Socket().use { it.connect(InetSocketAddress(AdbTransport.LOOPBACK, port), PROBE_MS) }
+        LoopbackSocket.connect(port, PROBE_MS).close()
         true
     }.getOrDefault(false)
 
