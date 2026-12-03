@@ -139,6 +139,6 @@ class LoopbackSocketTest {
             File(root).walkTopDown().filter { it.extension == "kt" || it.extension == "java" }.toList()
         }.filter { it.name != "LoopbackSocket.kt" && raw.containsMatchIn(it.readText()) }.map { it.path }
         assertEquals(emptyList<String>(), found)
-        assertTrue("the scan found the sources", File("src/main/java/com/jemcik/jemrec/system/LoopbackSocket.kt").exists())
+        assertTrue("the scan found the sources", File("src/main/java/com/khaledhassan/joseph/system/LoopbackSocket.kt").exists())
     }
 }
