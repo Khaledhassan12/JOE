@@ -1,0 +1,1 @@
+No change in the app: the code scanner that checks Joseph had one query switched off, because it misread a field the Compose compiler adds to the app's classes.
